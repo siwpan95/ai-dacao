@@ -31,6 +31,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "packages" / "paixu"))
 
 from paixu.textpipe.annotate import annotate  # noqa: E402
+from paixu.textpipe.provider import get_provider, run_provider  # noqa: E402
+from paixu.textpipe.segment import build_document  # noqa: E402
 from paixu.textpipe.labels import normalize_chunk  # noqa: E402
 from paixu.textpipe.segment import verify_spans  # noqa: E402
 
@@ -46,7 +48,7 @@ def load_gold(path: pathlib.Path) -> list[dict]:
     return rows
 
 
-def score(rows: list[dict], show_errors: bool = False) -> dict:
+def score(rows: list[dict], show_errors: bool = False, lexicon=None) -> dict:
     correct = total = unknown = 0
     hit = pred_total = gold_total = 0
     span_problems: list[str] = []
@@ -54,7 +56,12 @@ def score(rows: list[dict], show_errors: bool = False) -> dict:
 
     for row in rows:
         text = row["text"]
-        document = annotate(text, "rule")
+        if lexicon:
+            # 带自动词表时走 provider 路径（annotate() 不支持 lexicon）
+            document = build_document(text)
+            run_provider(document, get_provider("rule", {"lexicon": lexicon}))
+        else:
+            document = annotate(text, "rule")
         span_problems.extend(verify_spans(document))
 
         predicted = [(token.text, token.pos) for sentence in document.sentences()
@@ -121,6 +128,7 @@ def main() -> int:
     parser.add_argument("--gold", default=str(ROOT / "eval" / "textpipe_gold.jsonl"))
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--show-errors", action="store_true")
+    parser.add_argument("--lexicon", default=None)
     args = parser.parse_args()
 
     path = pathlib.Path(args.gold)
@@ -132,7 +140,7 @@ def main() -> int:
         print("gold 集为空", file=sys.stderr)
         return 2
 
-    report = score(rows, args.show_errors)
+    report = score(rows, args.show_errors, args.lexicon)
     ok = (report["pos_accuracy"] >= POS_FLOOR
           and report["chunk_f1"] >= CHUNK_FLOOR
           and not report["span_problems"])

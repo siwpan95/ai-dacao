@@ -78,7 +78,7 @@ def analyze_one(name: str, texts: list[str]) -> dict:
             if pos == "UNK":
                 unknown += 1
 
-    return {"provider": name, "available": True, "tokens": total,
+    return {"provider": name, "available": True, "license": info.license_note, "tokens": total,
             "unk": unknown, "unk_rate": round(unknown / total, 4) if total else 0.0,
             "splits": splits, "skipped": skipped, "span_problems": problems,
             "labels": dict(labels.most_common(8)), "per_text": per_text}
@@ -132,7 +132,8 @@ def main() -> int:
                   f"{item['skipped']:>6}{agree:>12}")
         for item in results:
             if item["available"] and item["provider"] != "rule":
-                print(f"\n{item['provider']} 的许可提示：{item['license'] or '未记录'}")
+                note = item.get("license") or "未记录"
+                print(f"\n{item['provider']} 的许可提示：{note}")
         print("\n标签分布（可用 provider）：")
         for item in usable:
             print(f"  {item['provider']}: {item['labels']}")

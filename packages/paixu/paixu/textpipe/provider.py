@@ -55,12 +55,47 @@ class L2Provider:
 
 
 class RuleProvider(L2Provider):
-    """规则版：包装 `RuleAnnotator`，输出字级片段。零依赖，永远可用。"""
+    """规则版：包装 `RuleAnnotator`，输出字级片段。零依赖，永远可用。
+
+    `lexicon` 可选：自动生成的高频字表（`tools/build_lexicon.py` 产出）。
+    **只用 `setdefault` 补缺**，绝不覆盖手写词典 —— 手写的 300 字有明确依据，
+    自动推断只有「末字规则 + 默认 n」，可靠性差一档。
+    """
 
     name = "rule"
 
-    def __init__(self) -> None:
+    def __init__(self, lexicon: dict | str | None = None) -> None:
         self._rule = RuleAnnotator()
+        self.lexicon_size = 0
+        if lexicon:
+            self._load_lexicon(lexicon)
+
+    def _load_lexicon(self, lexicon: dict | str) -> None:
+        import json
+        import pathlib
+
+        if isinstance(lexicon, str):
+            path = pathlib.Path(lexicon)
+            if not path.is_file():
+                return
+            data = json.loads(path.read_text(encoding="utf-8"))
+        else:
+            data = lexicon
+        entries = data.get("entries", data if isinstance(data, list) else [])
+        for item in entries:
+            word = item.get("word") if isinstance(item, dict) else None
+            pos = item.get("pos") if isinstance(item, dict) else None
+            if not word or not pos:
+                continue
+            if word not in self._rule_lexicon:
+                self._rule_lexicon[word] = pos
+                self.lexicon_size += 1
+
+    @property
+    def _rule_lexicon(self) -> dict:
+        from .annotate import LEXICON
+
+        return LEXICON
 
     def analyze(self, text: str) -> list[tuple[str, str]]:
         tokens = tokenize(text, "char")
@@ -130,14 +165,21 @@ class HanLPProvider(ExternalProvider):
         model = self.config.get("model")
         if model:
             return hanlp.load(model)
-        # 默认用小模型；下载体积与耗时都小，够做三方对比
-        return hanlp.load(hanlp.pretrained.tok.COARSE_ELECTRA_SMALL_ZH)
+        # 分词 + 词性两个小模型。不用 mtl 联合模型：那个体积大得多，
+        # 而三方对比只需要 tok + pos 两项。
+        tok = hanlp.load(hanlp.pretrained.tok.COARSE_ELECTRA_SMALL_ZH)
+        pos = hanlp.load(hanlp.pretrained.pos.CTB9_POS_ELECTRA_SMALL)
+        return {"tok": tok, "pos": pos}
 
     def _analyze(self, text: str):
-        output = self._impl(text)
-        # HanLP 的 tokenizer 返回 [tokens]；POS 需要另一个 pipeline
-        tokens = output[0] if isinstance(output, (list, tuple)) and output else output
-        return [(str(token), "UNK") for token in tokens]
+        bundle = self._impl
+        tokens = bundle["tok"](text)
+        flat = [str(token) for token in (tokens[0] if tokens and isinstance(tokens[0], list)
+                                         else tokens)]
+        tags = bundle["pos"](flat)
+        if tags and isinstance(tags[0], list):
+            tags = tags[0]
+        return [(word, str(tag)) for word, tag in zip(flat, tags)]
 
 
 class LTPProvider(ExternalProvider):
@@ -170,7 +212,9 @@ def get_provider(name: str = "rule", config: dict | None = None) -> L2Provider:
     key = (name or "rule").lower()
     if key not in PROVIDERS:
         raise KeyError(f"未知 provider：{name}（可选 {sorted(PROVIDERS)}）")
-    return PROVIDERS[key](config) if key != "rule" else RuleProvider()
+    if key == "rule":
+        return RuleProvider((config or {}).get("lexicon"))
+    return PROVIDERS[key](config)
 
 
 def available_providers(config: dict | None = None) -> dict[str, ProviderInfo]:

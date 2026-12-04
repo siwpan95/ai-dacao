@@ -71,11 +71,12 @@ def gold_texts() -> list[str]:
             if line.strip()]
 
 
-def measure(name: str, texts: list[str], provider_name: str = "rule") -> dict:
+def measure(name: str, texts: list[str], provider_name: str = "rule",
+            lexicon: str | None = None) -> dict:
     if not texts:
         return {"group": name, "docs": 0, "tokens": 0, "unk": 0, "unk_rate": 0.0,
                 "top_unknown": []}
-    provider = get_provider(provider_name)
+    provider = get_provider(provider_name, {"lexicon": lexicon} if lexicon else None)
     unknown = collections.Counter()
     total = unk = 0
     for text in texts:
@@ -99,12 +100,15 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--provider", default="rule")
+    parser.add_argument("--lexicon", default=None,
+                        help="自动词表路径（tools/build_lexicon.py 产出）")
     args = parser.parse_args()
 
     groups = [
-        measure("正文语料（目标域）", corpus_texts(ROOT / "packages" / "write"), args.provider),
-        measure("生成产物（生产域）", product_texts(), args.provider),
-        measure("gold（评测域）", gold_texts(), args.provider),
+        measure("正文语料（目标域）", corpus_texts(ROOT / "packages" / "write"),
+                args.provider, args.lexicon),
+        measure("生成产物（生产域）", product_texts(), args.provider, args.lexicon),
+        measure("gold（评测域）", gold_texts(), args.provider, args.lexicon),
     ]
 
     if args.json:
