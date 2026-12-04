@@ -57,18 +57,20 @@ class Textpipe:
         return TextpipeResult(text=clean, changes=changes)
 
     # ---------------- L1 + L3 ----------------
-    def document(self, text: str, path: str = "", line_filter=None) -> Document:
+    def document(self, text: str, path: str = "", line_filter=None,
+                 clause_filter=None) -> Document:
         """构建结构。
 
         **关闭时也构建** —— L3 是基础设施（切分），不是可选增强（L0 规范化、L2 标注才是）。
         这样调用方永远只调这一个方法，不需要「开了走新路、关着走旧路」的分叉；
         关闭时得到的就是「纯切分」，与旧的 load_paragraphs 语义一致。
         """
-        key = f"{path}\x00{len(text)}\x00{hash(text)}"
+        key = f"{path}\x00{len(text)}\x00{hash(text)}\x00{line_filter is not None}\x00{clause_filter is not None}"
         cached = self._cache.get(key)
         if cached is not None:
             return cached
-        document = build_document(text, path=path, line_filter=line_filter)
+        document = build_document(text, path=path, line_filter=line_filter,
+                                  clause_filter=clause_filter)
         if len(self._cache) > 32:
             self._cache.clear()
         self._cache[key] = document
@@ -87,10 +89,12 @@ class Textpipe:
         return annotate_document(document, self.annotator)
 
     # ---------------- 一步到位 ----------------
-    def process(self, text: str, path: str = "", line_filter=None) -> Document:
+    def process(self, text: str, path: str = "", line_filter=None,
+                clause_filter=None) -> Document:
         """规范化 → 切分 → 标注。关闭时返回空 Document（零成本）。"""
         clean = self.normalize(text).text
-        document = self.document(clean, path=path, line_filter=line_filter)
+        document = self.document(clean, path=path, line_filter=line_filter,
+                                 clause_filter=clause_filter)
         return self.annotate(document)
 
     def describe(self) -> dict:

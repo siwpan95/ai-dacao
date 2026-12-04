@@ -98,16 +98,21 @@ def split_clauses(sentence: str) -> list[str]:
     return [item for item in CLAUSE_SPLIT.split(sentence) if item.strip()]
 
 
-def build_block(text: str, offset: int = 0, line_filter=None) -> Block:
+def build_block(text: str, offset: int = 0, line_filter=None, clause_filter=None) -> Block:
     """一个自然段 → Block。整段在对白引号内时标 dialogue。"""
     sentences = []
     cursor = offset
     for raw in split_sentences(text):
         stripped = raw.strip()
         quote = stripped[:1] in "「‘“\"'" and stripped[-1:] in "」’”:："
+        # clause_filter 是可选的下限筛：旧实现要求「≥4 字且括号配对」，
+        # 那是过滤器不是切分器。做成参数后，两种口径可以共用同一条切分链。
+        pieces = split_clauses(stripped)
+        if clause_filter is not None:
+            pieces = [piece for piece in pieces if clause_filter(piece)]
         clauses = [
             Clause(text=piece, start=cursor, end=cursor + len(piece))
-            for piece in split_clauses(stripped)
+            for piece in pieces
         ]
         sentences.append(Sentence(text=stripped, clauses=clauses, quote=quote,
                                   start=cursor, end=cursor + len(stripped)))
@@ -124,7 +129,7 @@ def build_block(text: str, offset: int = 0, line_filter=None) -> Block:
 
 
 def build_document(text: str, path: str = "", meta: dict | None = None,
-                   line_filter=None) -> Document:
+                   line_filter=None, clause_filter=None) -> Document:
     """组装 Document。
 
     line_filter(line) -> bool：传了就只保留通过的句子，整块被滤掉的直接丢掉。
@@ -136,7 +141,7 @@ def build_document(text: str, path: str = "", meta: dict | None = None,
         position = text.find(raw, cursor)
         if position < 0:
             position = cursor
-        block = build_block(raw, position, line_filter)
+        block = build_block(raw, position, line_filter, clause_filter)
         if line_filter is not None and not block.sentences:
             cursor = position + len(raw)
             continue

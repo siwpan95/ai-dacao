@@ -32,6 +32,7 @@ import skeleton_gen as sg  # noqa: E402
 
 TV_MAX = 0.10
 FAIL_MAX = 0.02
+CONT = __import__("re").compile(r"[，。！？、；：]{2,}")
 
 
 def check(corpus: pathlib.Path, samples: int = 500, max_clauses: int = 6,
@@ -71,6 +72,11 @@ def check(corpus: pathlib.Path, samples: int = 500, max_clauses: int = 6,
     over = sum(v for k, v in prod_dist.items() if k > max_clauses)
     fail_rate = 1 - len(items) / attempts
 
+    # 连续标点：`。，`、`，，`、`。。` 这类拼接缺陷。
+    # 这条是补盲区 —— 实测切分器换成保留句号后，`。，` 大量出现，
+    # 而当时的三条判据（分布/越界/失败率）全部通过。分布对了不等于输出能看。
+    cont_defects = sum(1 for item in items if CONT.findall(item["text"]))
+
     checks = [
         {"name": "形状总变差距离", "value": round(tv, 3), "limit": TV_MAX,
          "ok": tv <= TV_MAX, "note": "产出与语料的句形分布偏离"},
@@ -78,6 +84,8 @@ def check(corpus: pathlib.Path, samples: int = 500, max_clauses: int = 6,
          "ok": over == 0, "note": f"超过 {max_clauses} 分句的句子数"},
         {"name": "抽样失败率", "value": round(fail_rate, 4), "limit": FAIL_MAX,
          "ok": fail_rate <= FAIL_MAX, "note": "compose 抽不到可拼分句的比例"},
+        {"name": "连续标点", "value": cont_defects, "limit": 0,
+         "ok": cont_defects == 0, "note": "拼接产生的 。， / ，， / 。。 等"},
     ]
     return {
         "ok": all(c["ok"] for c in checks),

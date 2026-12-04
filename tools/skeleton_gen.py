@@ -34,9 +34,34 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "packages" / "paixu"))
 
+from paixu.textpipe import build_document  # noqa: E402
 from textfilters import acceptable, is_narrative_line, is_narrative_name  # noqa: E402
 
 SPLIT = re.compile(r"[，。！？；：]")
+
+
+SENTENCE_END = "。！？…"
+CLOSERS = "」』”）"
+
+
+def join_clauses(pieces: list[str]) -> str:
+    """把子句拼成一句。
+
+    **不能简单用「，」连接**：新的 L1 切分会把句号留在子句末尾
+    （`他推开门。`），直接 `"，".join` 会拼出 `。，` 这种双标点。
+    规则：前一片以句末标点或收尾引号结尾就不再插入逗号，末尾也不重复加句号。
+    """
+    out = ""
+    for piece in pieces:
+        text = piece.strip()
+        if not text:
+            continue
+        if out and out[-1] not in SENTENCE_END + CLOSERS:
+            out += "，"
+        out += text
+    if out and out[-1] not in SENTENCE_END + CLOSERS:
+        out += "。"
+    return out
 
 
 def bucket(n: int) -> str:
@@ -60,18 +85,16 @@ def load_paragraphs(corpus, textpipe=None) -> list[list[str]]:
             continue
         text = path.read_text("utf-8-sig", errors="ignore")
         if textpipe is not None:
-            # 只取规范化结果，不用它的 Document：粒度不同（见 docstring）
             text = textpipe.normalize(text).text
-        for block in re.split(r"\n\s*\n", text):
-            clauses: list[str] = []
-            for raw in block.split("\n"):
-                if not is_narrative_line(raw):
-                    continue
-                for piece in SPLIT.split(raw.strip()):
-                    piece = piece.strip()
-                    if len(piece) < 4 or not acceptable(piece + "。"):
-                        continue
-                    clauses.append(piece)
+        # 切分改走 textpipe 的 L1（块 → 句 → 子句）。与旧实现在同款过滤下
+        # 长度分布总变差 0.017（`tools/f2b_compare.py` 实测），所以替换是安全的；
+        # 差异主要在「引号内的句号不再断句」——旧实现会把 `他说。` 并进前一句。
+        document = build_document(
+            text, path=str(path), line_filter=is_narrative_line,
+            clause_filter=lambda piece: len(piece) >= 4 and acceptable(piece + "。"))
+        for block in document.blocks:
+            clauses = [clause.text.strip() for sentence in block.sentences
+                       for clause in (sentence.clauses or []) if clause.text.strip()]
             if len(clauses) >= 2:
                 paragraphs.append(clauses)
     return paragraphs
@@ -266,7 +289,7 @@ def compose(shapes, paragraphs, global_pool, rng: random.Random, weights=None,
             pick = rng.choice(options)
             used.add(pick)
             picked.append(pick)
-        return {"text": "，".join(picked) + "。",
+        return {"text": join_clauses(picked),
                 "skeleton": f"{n_clause}分句/" + "+".join(buckets),
                 "same_paragraph": same_paragraph}
 
@@ -278,7 +301,7 @@ def compose(shapes, paragraphs, global_pool, rng: random.Random, weights=None,
         pick = rng.choice(options)
         used.add(pick)
         picked.append(pick)
-    return {"text": "，".join(picked) + "。",
+    return {"text": join_clauses(picked),
             "skeleton": f"{n_clause}分句/" + "+".join(buckets),
             "same_paragraph": False}
 

@@ -618,4 +618,11 @@ main.py eval --gold gold.v2     → v2 金标 125 条：accuracy 0.672（v2 未�
     分句数分布整体变化，`shape_check` 三阈值需重新校准，必须单独一批
   - 踩坑：`from paixu.textpipe import build` 遮蔽模块级 `build()` → UnboundLocalError，
     改 `build as build_pipe`
+- **F2b 切分统一**：`skeleton_gen.load_paragraphs` 改走 `build_document`（L1）
+  - 先量后切：同款过滤下长度分布 TV **0.017**（第一轮 0.154 是因为两边过滤器不同，
+    不是切分器差异 —— 过滤器做成 `clause_filter` 参数后立刻对齐）
+  - 单元数 −19.7%：新切分把「引号内句号」当句末（`他说。` 独立成句）
+  - 暴露真回归：新子句保留句号 → `"，".join` 拼出 `。，`；修 `join_clauses()`
+  - **shape_check 补第四判据「连续标点 = 0」**：上面那个回归原三判据全过，是盲区；
+    反向验证退回旧拼接立刻 rc=1
 
