@@ -181,7 +181,7 @@ python main.py eval                                     # 记录 accuracy / ece 
 | `docs/PLAN-V2.md`（本文） | 接下来做什么 | 会，做完即更新 |
 | `docs/CONSTRUCTION-PLAN.md` | T01–T23 的执行口径 | 已冻结（历史） |
 | `docs/CONSTRUCTION-LOG.md` | 每项的改前 → 改后与实测 | 否（追加） |
-| `docs/BASELINE-2026-12-04.md` | 摸底快照 | 已部分过期，带日期 |
+| `docs/archive/BASELINE-2026-12-04.md` | 摸底快照 | 已过期，2026-12-05 归档 |
 | `docs/ABILITY-TRACK.md` | 调研依据、E1 负结果、E2/E3 路线 | 会 |
 | `docs/PIPELINE-GAPS.md` | 流水线断点与通用域分析 | 会 |
 | `docs/REPO-SPLIT-DECISION.md` | 拆仓决策与触发条件 | 否（带触发条件） |

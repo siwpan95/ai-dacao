@@ -52,7 +52,7 @@ G:/_archive-ai-dacao/paixu/.venv/Scripts/python.exe main.py pipeline --resume
 
 ## 摸底基线（2026-12-04）
 
-`docs/BASELINE-2026-12-04.md`：实测数据 + 六个结构性问题 + 能力层判断。
+`docs/archive/BASELINE-2026-12-04.md`：实测数据 + 六个结构性问题 + 能力层判断（已归档；活数据在 `output/eval/baseline.json`）。
 结论：结构是**调整**（装配层 615 行、82% 代码是纯库），能力是**换路线**（698 条数据锁死判官上限）。
 
 `docs/CONSTRUCTION-PLAN.md`：整合调研报告与改造计划书后的**唯一执行口径**，

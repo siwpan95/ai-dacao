@@ -79,7 +79,7 @@ ports/ adapters/ app/   # 端口 / 适配器 / 装配（quality 支持进程内�
 vendor/tokenizer/       # 评测用词表（2 MB，含来源与许可记账）
 docs/CONSTRUCTION-PLAN.md    # 施工清单：唯一执行口径，T01–T23 + 能力轨 E1–E3
 docs/CONSTRUCTION-LOG.md     # 施工流水：每项的改前 → 改后与实测
-docs/BASELINE-2026-12-04.md  # 摸底基线：实测数据与「调整 or 大改」的判定
+docs/archive/BASELINE-2026-12-04.md  # 摸底基线（已归档；活数据在 output/eval/baseline.json）
 docs/ABILITY-TRACK.md        # 能力轨：调研依据、E1 负结果、E2/E3 路线
 docs/PEASY_CONTRACT.md       # 与 peasy-ai 的契约边界（peasy.quality.v1）
 docs/GOLD-REVIEW.md          # 金标复核判据与操作

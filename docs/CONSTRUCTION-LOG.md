@@ -461,4 +461,13 @@ accept 的段子写不进任何一本书；用《蜀山》正文做 rerank 语�
 - **B15 input_hash 指向不存在的文件**：写的是 `archive/gen.jsonl`，实际是
   `products-<date>.jsonl` → 恒为 `"missing"`，review/select 的 resume 语义从 T15 起是假的；
   改 `_dir_sha()` 目录聚合
+- **B16 反馈启动验证**：290 条真实证据、93 种骨架 → `adjusted_shapes` 0 → **14**
+  （机制通了）；但 prior 0.928、权重仅 x0.93~x1.08 → 新增 `signal` 三档诊断
+  （insufficient / weak / ok），把「机制没通」与「信号弱」分开
+- **B17 `load_feedback` 默认指向旧文件名**：改了 5 处读取点漏了第 6 处
+  （skeleton_gen 的 `--feedback` 默认还是 `selected.jsonl`），证据攒到 43 条仍 adjusted=0；
+  改为接受目录、扫 `selected*.jsonl`
+- **W9 文档收尾**：`BASELINE-2026-12-04.md` 归档（快照过期，活数据在 `output/eval/baseline.json`），
+  docs 顶层 10 → 9；`PEASY_CONTRACT` 补「`train(promote=)` 必须显式传」，
+  默认值保持 `auto` 不动（改默认是破坏性变更，保护应落在有评测集的一方）
 

@@ -73,3 +73,20 @@ best = min(pairs, key=lambda pair: self.rank.get("".join(pair), 1 << 60))
 
 长期修法：评测也应走 `peasy.quality.v1` 的 tokenizer spec（`kind=file` 或插件式 `custom`），
 而不是给模型塞对象。这条留待 peasy P9 的插件机制落地后一起做。
+
+## `train(promote=...)` 必须显式传（2026-12-05）
+
+peasy 1.13.0 的 `promote` 默认是 `auto`，即「按 peasy 自己的判据自动上线」。
+本仓**不要依赖这个默认值**，理由不是它错，而是它不知道自己是否可信：
+
+- peasy 的判据是「不低于历史最优 `test_accuracy`」，而 `test` 与训练集同源 →
+  棘轮效应，且它看不到本仓的金标；
+- 判断「这个模型该不该上线」需要**独立评测集**，只有调用方有。
+
+所以本仓固定写 `promote="never"`，产出候选留在 `versions/`，由本仓用金标评估后
+调 `promote(root, version)`。默认值保持 `auto` 不动 —— 改默认是破坏性变更，
+所有现有调用方的行为都会变；保护应该落在有评测集的一方，不在库。
+
+顺带一条：`save(promote=False)` 不写 `meta.json`（它描述的是 current），
+候选只落 `versions/`，版本号由返回值带给调用方。
+

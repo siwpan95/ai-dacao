@@ -103,31 +103,43 @@ def shape_id(shape) -> str:
     return f"{n_clause}分句/" + "+".join(buckets)
 
 
-def load_feedback(path: pathlib.Path) -> dict[str, dict]:
-    """从 selected.jsonl 统计每个骨架的产出结果。
+def load_feedback(path) -> dict[str, dict]:
+    """统计每个骨架的产出结果。path 可以是单个文件，也可以是目录。
+
+    传目录时扫 `selected*.jsonl`：template 与 skeleton 各自写一份
+    （`selected.jsonl` / `selected-skeleton.jsonl`），只读其中一份会漏掉
+    另一个模式的证据 —— 实测默认指向 `selected.jsonl` 时，骨架证据攒到
+    43 条、`adjusted_shapes` 仍然是 0。
 
     用 selected 而不是 evolution.json：后者是每轮快照，跨轮累加会重复计数；
     selected 是当前集合去重后的结果，role 是人工改档后的最终结论。
     """
-    if not path.is_file():
+    path = pathlib.Path(path)
+    if path.is_dir():
+        files = sorted(path.glob("selected*.jsonl"))
+    elif path.is_file():
+        files = [path]
+    else:
         return {}
+
     stats: dict[str, dict] = {}
-    for line in path.read_text("utf-8").splitlines():
-        if not line.strip():
-            continue
-        row = json.loads(line)
-        template = str(row.get("template") or "")
-        if not template.startswith("skeleton:"):
-            continue
-        role = row.get("role")
-        if role not in ROLE_REWARD:
-            continue
-        slot = stats.setdefault(template.split(":", 1)[1],
-                                {"reward": 0.0, "total": 0, "accept": 0, "negative": 0})
-        slot["reward"] += ROLE_REWARD[role]
-        slot["total"] += 1
-        slot["accept"] += 1 if role == "accept" else 0
-        slot["negative"] += 1 if role == "negative" else 0
+    for source in files:
+        for line in source.read_text("utf-8").splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            template = str(row.get("template") or "")
+            if not template.startswith("skeleton:"):
+                continue
+            role = row.get("role")
+            if role not in ROLE_REWARD:
+                continue
+            slot = stats.setdefault(template.split(":", 1)[1],
+                                    {"reward": 0.0, "total": 0, "accept": 0, "negative": 0})
+            slot["reward"] += ROLE_REWARD[role]
+            slot["total"] += 1
+            slot["accept"] += 1 if role == "accept" else 0
+            slot["negative"] += 1 if role == "negative" else 0
     return stats
 
 
@@ -148,6 +160,7 @@ def shape_weights(shapes, feedback: dict, alpha: float = 5.0, gain: float = 1.5,
 
     weights: dict = {}
     adjusted = 0
+    ratios: list[float] = []
     for shape, freq in shapes.items():
         key = shape_id(shape)
         slot = feedback.get(key)
@@ -155,11 +168,31 @@ def shape_weights(shapes, feedback: dict, alpha: float = 5.0, gain: float = 1.5,
             weights[shape] = float(freq)
             continue
         shrunk = (slot["reward"] + alpha * prior) / (slot["total"] + alpha)
-        weights[shape] = freq * math.exp(gain * (shrunk - prior))
+        factor = math.exp(gain * (shrunk - prior))
+        weights[shape] = freq * factor
+        ratios.append(factor)
         adjusted += 1
+
+    # 信号质量：权重是否真的在区分好坏。
+    # 实测教训：证据攒到 93 种骨架、adjusted=14，但 prior 0.928、p 全落在
+    # 71%~100%，权重只变化 x0.93~x1.08 —— 机制通了，信号没有区分度。
+    # 根因是判官过于宽松（对语法通顺但语义空转的文本给高分），不在权重公式。
+    # 所以这里把「信号弱」显式报出来，而不是静默做一次看不出效果的调整。
+    spread = (max(ratios) - min(ratios)) if ratios else 0.0
+    if adjusted == 0:
+        signal = "insufficient"      # 证据不足，未做调整
+    elif spread < 0.20:
+        signal = "weak"              # 有证据但区分度低，权重几乎不改变产出
+    else:
+        signal = "ok"
+
     info = {"prior": round(prior, 3), "evidence_shapes": len(feedback),
             "adjusted_shapes": adjusted, "alpha": alpha, "gain": gain,
-            "min_samples": min_samples}
+            "min_samples": min_samples, "signal": signal,
+            "factor_range": [round(min(ratios), 3), round(max(ratios), 3)] if ratios else []}
+    if signal == "weak":
+        info["advice"] = ("判官产出率过于集中（先验 %.2f），权重变化不足以改变产出分布；"
+                          "要提升的是判官区分度，不是加大 gain" % prior)
     return weights, info
 
 
@@ -249,8 +282,8 @@ def main() -> int:
     parser.add_argument("-n", type=int, default=5)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--rerank-k", type=int, default=3, help="每条位子生成几倍候选再挑")
-    parser.add_argument("--feedback", default=str(ROOT / "output" / "pipeline" / "selected.jsonl"),
-                        help="产出率来源（selected.jsonl）；不存在则纯按频次")
+    parser.add_argument("--feedback", default=str(ROOT / "output" / "pipeline"),
+                        help="产出率来源：目录则扫 selected*.jsonl，文件则读该文件")
     parser.add_argument("--no-feedback", action="store_true", help="关掉产出率加权，做对照")
     parser.add_argument("--gain", type=float, default=1.5, help="产出率对权重的影响强度")
     parser.add_argument("--min-samples", type=int, default=5, help="骨架至少几条样本才参与调整")
