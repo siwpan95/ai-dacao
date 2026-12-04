@@ -32,12 +32,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - name: Install write deps
         working-directory: packages/write
         run: npm ci --no-audit --no-fund
+      - name: Add github remote for sync checker
+        run: git remote add github https://github.com/siwpan95/ai-dacao.git || true; git fetch github master
       - name: Build PKM index (gitignored cache)
         working-directory: packages/write
         run: npm run pkm:build
