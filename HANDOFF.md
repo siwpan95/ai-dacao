@@ -32,9 +32,13 @@ G:/_archive-ai-dacao/paixu/.venv/Scripts/python.exe main.py pipeline --resume
 ## 已知缺口（按优先级）
 
 1. ~~运行时未 vendoring~~：Cordis 已入 `vendor/cordis`（MIT，源 allin `d088374`）；`CORDIS_SRC` 仅作覆盖。
-2. **独立 venv 已建**：`.venv` 装 PyYAML/numpy/pypinyin/tree-sitter/gguf，`status` 通过；**CI 仍未做**。
+2. **CI 已存在但曾长期为红**：`.github/workflows/ci.yml` 锁 `peasy-ai==1.1.0`，而 1.1.0 没有
+   `easy_ai.quality`，`main.py status` 必失败。2026-12-04 已改为 `peasy-ai>=1.8,<2`，
+   并在干净 venv（1.12.0 + pypinyin/PyYAML/numpy）实测 status rc=0、eval 数字不变。
 3. ~~write 全量门禁未接~~：已进 pipeline `gate` 阶段；换机仍需先 `npm install`。
+   **但 gate 21.2 s 里 76% 与内容质量无关**（dse_check 8.3 s + sync_check 5.8 s），见摸底 S2。
 4. **pipeline 已接 train/review/select/evolve**：三档评审 + 进化动作记录；质量标签、权重更新仍未接。
+   `train` 阶段每次 `promoted: false`，只产指标不产模型（摸底 S4）。
 5. tokenizer 路径可用 `AI_DACAO_TOKENIZER` 覆盖；缓存 `.pkl` 首载 13s→0.44s。
 6. ~~span 首载 13s~~：默认只验 AST，token 扫描按需；实测 467ms。
 7. 资料已归档 `docs/references/大模型/`（6 份）与 `docs/references/audits/`（DeepSeek/元宝/尽调 4 份）。
@@ -45,6 +49,11 @@ G:/_archive-ai-dacao/paixu/.venv/Scripts/python.exe main.py pipeline --resume
 - 代码回退：`git clone bundles/write.bundle`、`paixu.bundle`、`peasy-ai.bundle`；
 - 本地旧目录仍完整，未删；
 - 旧远端已 404，不能从平台恢复。
+
+## 摸底基线（2026-12-04）
+
+`docs/BASELINE-2026-12-04.md`：实测数据 + 六个结构性问题 + 能力层判断。
+结论：结构是**调整**（装配层 615 行、82% 代码是纯库），能力是**换路线**（698 条数据锁死判官上限）。
 
 ## 下一阶段建议
 
