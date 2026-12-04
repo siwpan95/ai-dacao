@@ -97,10 +97,24 @@ class PipelineService(Service):
         return digest.hexdigest()[:12]
 
     def _eval(self) -> dict:
-        result = subprocess.run([sys.executable, str(ROOT / "tools" / "eval_gold.py")],
-                                cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        """评测 stage 只做**回归门**，不做绝对门。
+
+        绝对门（accuracy >= 0.75）是发布门，属于人的决定；pipeline 每次跑都卡它，
+        会让「模型还没达标」变成「流水线不能用」。回归门管的是另一件事：
+        这次比上次差了吗。两者分开，各自的失败才有明确含义。
+
+        绝对门仍可用 `python main.py eval` 手动跑（默认 0.75）。
+        """
+        args = [sys.executable, str(ROOT / "tools" / "eval_gold.py"),
+                "--gold", str(self.ctx.peasy.gold_path()), "--min-accuracy", "0"]
+        baseline = ROOT / "output" / "eval" / "baseline.json"
+        if baseline.is_file():
+            args += ["--baseline", str(baseline)]
+        result = subprocess.run(args, cwd=ROOT, capture_output=True, text=True,
+                                encoding="utf-8", errors="replace")
         if result.returncode != 0:
-            raise RuntimeError(f"gold eval failed: {result.stdout[-300:]} {result.stderr[-200:]}")
+            detail = (result.stderr or result.stdout or "").strip().splitlines()[-2:]
+            raise RuntimeError(f"gold eval failed(rc={result.returncode}): {' / '.join(detail)}")
         return json.loads(result.stdout.strip().splitlines()[-1])
 
     def _gate(self) -> dict:

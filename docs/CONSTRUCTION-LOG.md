@@ -195,3 +195,59 @@ cwd=/tmp 跑绝对路径     → 0.781 / 0.192                       不依赖�
 v2 未经人工复核，绝对值可能有波动，但趋势明确：**T18 的基线必须建在 v2 上**。
 建在 v1 上等于继续自欺。
 
+| T18 | 2026-12-05 | 只有绝对值门 → 基线对比 + 报告落盘 + 三条退出码 | 本轮 | 见下方 |
+| T20（补） | 2026-12-05 | 只拦「变差」→ 分三档决策（明确提升 / 连续三次 / 回滚） | 本轮 | 判据已落地，但触发不到，原因见下 |
+
+## T18 的三条退出码（都实测过）
+
+| 场景 | 退出码 | 实测 |
+|---|---|---|
+| 同金标、同口径、无劣化 | 0 | v2 比 v2 基线 → 0 |
+| 准确率跌 > 0.02 或 ECE 涨 > 0.05 | 1 | 伪造 accuracy 0.95 的基线 → 1 |
+| 口径不同（tokenizer 或金标不同） | 2 | v1 比 v2 基线 → 2 |
+
+第三条是刻意的：**拿 char 口径的结果去比 hybrid 口径的基线，差值没有意义**。
+32 条和 125 条上的 0.78 也不是同一件事，所以 `dataset_sha256` 不同同样拒绝比较。
+
+报告落盘 `output/eval/<日期>-<模型版本>.json`，符合 `report.v1`（含 `tokenizer`、
+`dataset_sha256`、`created_at`）。基线 `output/eval/baseline.json` 带 `provisional: true`
+——**它是 v2 上建的，而 v2 还没人工复核**，字段写明，不冒充正式基线。
+
+pipeline 的 eval stage 只做**回归门**（`--min-accuracy 0` + `--baseline`），不做绝对门：
+绝对门（0.75）是发布门，属于人的决定；每次跑 pipeline 都卡它，会让「模型还没达标」
+变成「流水线不能用」。
+
+## T20 触发不到的原因（重要）
+
+给 train 加了分三档的晋级决策（提升 ≥0.02 直接保留；否则看最近三次；都不满足则回滚），
+但实测两次 `--stage train` 都是 `promoted: False` 且 `rejected` 为空 —— 说明
+**peasy 在晋级前就把候选模型丢了**：
+
+```python
+# peasy facade.train()
+baseline_test = load_meta(model_dir).get("test_accuracy")
+if test_accuracy < baseline_test:
+    promoted = False
+if promoted:
+    save(best[2], ...)      # ← 不晋级就不 save，候选模型根本没落盘
+```
+
+两个后果：
+
+1. 判据是「不低于历史最优 test_accuracy」，而 test 来自同一份数据，**棘轮效应**：
+   历史最优越来越难被超过，训练会永久冻结在现役模型上。这就是摸底时看到的
+   「train 空转」的真正机制。
+2. 不晋级的模型不落盘，本仓拿不到候选，无法「主动晋升」。
+
+当前状态：**防污染目标已达成**（peasy 不晋升更差的，本仓金标门再兜一层），
+但「连续三次优于现役」这条判据触发不到。
+
+解法需要改 peasy：`train(..., promote="auto"|"never"|"force")`，
+`never` 时也落盘候选，由调用方决定晋级。属于 peasy 1.13.0，不在本轮。
+
+## 顺带修掉的参数透传 bug
+
+`main.py eval --gold x` 报 `expected one argument`：`nargs=REMAINDER` 与
+`parse_known_args` 组合会把 `--gold x` 拆成 `extra=["--gold"]` 与 `rest=["x"]`，
+值丢失。改成直接透传 `sys.argv[2:]`，不再维护两份参数表。
+

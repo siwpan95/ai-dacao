@@ -14,6 +14,7 @@ import os
 import random
 import re
 import sys
+import time
 from pathlib import Path
 
 from cordis import Service
@@ -109,6 +110,34 @@ class PeasyService(Service):
                 handle.write(json.dumps({"text": text, "label": label}, ensure_ascii=False) + "\n")
         return target
 
+    CANDIDATES = "candidates.json"
+
+    def _candidates(self) -> list:
+        path = MODEL_DIR / self.CANDIDATES
+        if not path.is_file():
+            return []
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001 - 历史坏了不该阻断训练
+            return []
+
+    def _record_candidate(self, record: dict) -> None:
+        path = MODEL_DIR / self.CANDIDATES
+        rows = self._candidates()
+        rows.append(record)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(rows[-10:], ensure_ascii=False, indent=1), encoding="utf-8")
+
+    def gold_path(self) -> Path:
+        """当前使用的金标：v2 存在就用 v2。
+
+        v2 是「含真实生成文本」的那份（125 条，未人工复核）；v1 是 32 条构造退化。
+        在一个模型上挂两套金标会导致「训练用 v1、回归用 v2」的双标，
+        所以统一在这里决定，训练门与评测门共用。
+        """
+        v2 = ROOT / "eval" / "gold.v2.jsonl"
+        return v2 if v2.is_file() else ROOT / "eval" / "gold.jsonl"
+
     def _gold(self) -> dict:
         """跑一次金标，拿当前现役模型的真实指标。
 
@@ -118,7 +147,8 @@ class PeasyService(Service):
         import subprocess
 
         result = subprocess.run(
-            [sys.executable, str(ROOT / "tools" / "eval_gold.py")],
+            [sys.executable, str(ROOT / "tools" / "eval_gold.py"),
+             "--gold", str(self.gold_path()), "--no-report"],
             cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         for line in reversed((result.stdout or "").splitlines()):
@@ -141,17 +171,47 @@ class PeasyService(Service):
         # 晋升否决：peasy 的 train() 用验证集择优，而验证集来自同一份构造数据集，
         # 与金标不同源。实测出现过「val 0.874 / test 0.888 但金标 0.781 → 0.750」的晋级，
         # 等于每次跑 pipeline 都可能悄悄换掉一个更差的现役模型。
-        # 所以本仓加一道金标门：新模型的金标准确率低于旧模型（容差 0.005）就回滚。
+        #
+        # 容差 0.02 的来历：125 条金标上 1 条样本 = 0.008，所以小于 0.02 的差异
+        # （约 2.5 条样本）分不清是改进还是抖动。容差取 0.005 时实测放行过一次
+        # +0.008 的晋级，等于让噪声改模型。金标扩到 300 条后可收到 0.01。
         rejected = None
         if result.get("promoted"):
             after = self._gold()
-            if after.get("accuracy", 0.0) + 0.005 < before.get("accuracy", 0.0):
+            delta = after.get("accuracy", 0.0) - before.get("accuracy", 0.0)
+            history = self._candidates()
+
+            # 晋级分三种情况：
+            # 1. 金标提升 >= 0.02（125 条上约 2.5 条样本）→ 明确改进，直接保留；
+            # 2. 否则看最近三次训练是否都优于现役 → 连续优于说明方向稳定，保留；
+            # 3. 都不满足 → 视为噪声，回滚。
+            # 只做「不低于」的旧判据会放过 +0.008 的抖动（实测发生过一次）。
+            if delta >= 0.02:
+                decision = "promoted"
+            else:
+                recent = history[-2:] + [{"gold": after.get("accuracy", 0.0)}]
+                stable = (len(recent) >= 3
+                          and all(row.get("gold", 0.0) > before.get("accuracy", 0.0) for row in recent))
+                decision = "promoted" if stable else "held"
+
+            record = {
+                "version": result.get("version"),
+                "gold": after.get("accuracy"),
+                "delta": round(delta, 3),
+                "decision": decision,
+                "at": time.strftime("%Y-%m-%d %H:%M:%S"),
+            }
+            self._record_candidate(record)
+
+            if decision == "held":
                 from easy_ai.packs.quality.model_store import rollback
 
                 rolled = rollback(MODEL_DIR)
                 rejected = {
+                    "reason": "提升幅度不足且未连续三次优于现役",
                     "before_accuracy": before.get("accuracy"),
                     "after_accuracy": after.get("accuracy"),
+                    "delta": round(delta, 3),
                     "before_version": before.get("model_version"),
                     "after_version": after.get("model_version"),
                     "rolled_back_to": (rolled or {}).get("version"),

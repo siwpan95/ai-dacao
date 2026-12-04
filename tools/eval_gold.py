@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -57,6 +58,57 @@ def sweep(probs, labels) -> str:
     return "\n".join(lines)
 
 
+def compare_with_baseline(current: dict, baseline_path: Path) -> int:
+    """与基线比较。三条规则，顺序即优先级。
+
+    1. 口径不同（tokenizer 不同）→ **拒绝比较**，退出码 2。
+       拿 char 口径的结果去比 hybrid 口径的基线，差值没有意义。
+    2. 准确率跌 > 0.02 或 ECE 涨 > 0.05 → 劣化，退出码 1。
+       阈值按金标规模定：32 条时一条样本就是 3 个百分点，所以 0.02 是「至少一条」；
+       金标扩到 120 条后这个阈值可以收紧。
+    3. 否则通过。
+    """
+    if not baseline_path.is_file():
+        print(f"[eval] 基线不存在：{baseline_path}", file=sys.stderr)
+        return 2
+    baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+
+    if current.get("tokenizer") != baseline.get("tokenizer"):
+        print(
+            f"[eval] 拒绝比较：口径不同（当前 {current.get('tokenizer')} / "
+            f"基线 {baseline.get('tokenizer')}）",
+            file=sys.stderr,
+        )
+        return 2
+
+    # 金标本身换了也不能比：32 条和 125 条上的 0.78 不是同一件事。
+    if baseline.get("dataset_sha256") and current.get("dataset_sha256") != baseline["dataset_sha256"]:
+        print(
+            f"[eval] 拒绝比较：金标不同（当前 {current.get('dataset_sha256')} / "
+            f"基线 {baseline['dataset_sha256']}）",
+            file=sys.stderr,
+        )
+        return 2
+
+    problems = []
+    delta_accuracy = current["accuracy"] - baseline.get("accuracy", 0.0)
+    delta_ece = current["ece"] - baseline.get("ece", 0.0)
+    if delta_accuracy < -0.02:
+        problems.append(f"accuracy {baseline['accuracy']:.3f} → {current['accuracy']:.3f}（跌 {abs(delta_accuracy):.3f}）")
+    if delta_ece > 0.05:
+        problems.append(f"ece {baseline['ece']:.3f} → {current['ece']:.3f}（涨 {delta_ece:.3f}）")
+
+    tag = "（临时基线，未经人工复核）" if baseline.get("provisional") else ""
+    if problems:
+        print(f"[eval] 回归失败{tag}：", file=sys.stderr)
+        for item in problems:
+            print(f"  - {item}", file=sys.stderr)
+        return 1
+    print(f"[eval] 基线通过{tag}：accuracy {delta_accuracy:+.3f} / ece {delta_ece:+.3f}",
+          file=sys.stderr)
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--gold", default=str(ROOT / "eval" / "gold.jsonl"))
@@ -65,6 +117,9 @@ def main() -> int:
     parser.add_argument("--max-ece", type=float, default=0.35)
     parser.add_argument("--sweep-thresholds", action="store_true",
                         help="在 0.50–0.95 上扫置信度阈值，输出 precision/coverage 曲线")
+    parser.add_argument("--baseline", default=None, help="与基线报告比较；劣化则退出码 1，口径不同则 2")
+    parser.add_argument("--write-baseline", default=None, help="把本次结果写成基线文件")
+    parser.add_argument("--no-report", action="store_true", help="不落盘到 output/eval")
     args = parser.parse_args()
     rows = load_gold(Path(args.gold))
     if args.check_only:
@@ -126,7 +181,29 @@ def main() -> int:
               "system_accuracy": round(system_accuracy, 3),
               "model_version": meta.get("version"), "best_mode": meta.get("mode"),
               "tokenizer": tokenizer_tag}
+    result["created_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    result["dataset_sha256"] = hashlib.sha256(Path(args.gold).read_bytes()).hexdigest()[:16]
     print(json.dumps(result, ensure_ascii=False))
+
+    if not args.no_report:
+        report_dir = ROOT / "output" / "eval"
+        report_dir.mkdir(parents=True, exist_ok=True)
+        name = f"{time.strftime('%Y%m%d')}-{str(result.get('model_version') or 'unknown')}.json"
+        (report_dir / name).write_text(json.dumps(result, ensure_ascii=False, indent=1),
+                                       encoding="utf-8")
+
+    if args.write_baseline:
+        target = Path(args.write_baseline)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        payload = dict(result)
+        payload["baseline_of"] = str(Path(args.gold).name)
+        payload["provisional"] = "v2" in Path(args.gold).name
+        target.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"[eval] 基线已写入 {target}", file=sys.stderr)
+
+    if args.baseline:
+        return compare_with_baseline(result, Path(args.baseline))
+
     return 0 if system_accuracy >= args.min_accuracy and result["ece"] <= args.max_ece else 1
 
 

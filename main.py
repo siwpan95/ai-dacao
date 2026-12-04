@@ -76,7 +76,10 @@ async def run(args) -> int:
         return 0 if result.get("added") else 1
 
     if args.command == "eval":
-        result = subprocess.run([sys.executable, str(ROOT / "tools" / "eval_gold.py"), *args.rest])
+        # 直接透传 argv：之前用 nargs=REMAINDER + parse_known_args，实测会把
+        # `--gold x` 拆成 extra=["--gold"] 与 rest=["x"]，值丢失后 eval_gold 报
+        # "expected one argument"。透传最稳，也不用维护两份参数表。
+        result = subprocess.run([sys.executable, str(ROOT / "tools" / "eval_gold.py"), *sys.argv[2:]])
         return result.returncode
 
     if args.command == "ledger":
@@ -121,17 +124,14 @@ def cli() -> int:
     feedback = sub.add_parser("feedback")
     feedback.add_argument("--role", choices=("good", "bad"), default="good")
     feedback.add_argument("--limit", type=int, default=5)
-    eval_parser = sub.add_parser("eval")
-    eval_parser.add_argument("rest", nargs=argparse.REMAINDER)
+    sub.add_parser("eval")  # 参数直接透传给 tools/eval_gold.py
     sub.add_parser("ledger")
     route_parser = sub.add_parser("route")
     route_parser.add_argument("--text", required=True)
     bench = sub.add_parser("bench")
     bench.add_argument("--data", required=True)
     bench.add_argument("--pretrain", default="output/pretrain")
-    namespace, extra = parser.parse_known_args()
-    if namespace.command == "eval":
-        namespace.rest = extra
+    namespace, _extra = parser.parse_known_args()
     return asyncio.run(run(namespace))
 
 
