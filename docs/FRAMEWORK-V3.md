@@ -203,3 +203,58 @@ class Document: blocks: list[Block]; path: str; meta: dict
 F2 起把 `skeleton_gen.load_paragraphs` 与 `build_lm_corpus` 的切分换成 `build_document`，
 验收标准：在重叠部分与现有实现的段落/句子一致率 ≥ 95%。
 
+## 九、装配层（2026-12-05 补）
+
+### 一次判断纠错
+
+我原本打算「等 F2 有消费方再加 cordis 配置」，理由是怕重演
+「配置看着有值、实际挡死更好路径」。这个判断是错的：
+
+**那个 bug 的成因是配置被启用后把更好的路径挡住了。默认 `off` 时链路根本不同，
+等于不执行，不会造成影响。** 用「等有需求再加」来回避，仍然是「增量替代完整」。
+
+所以改成一次建全，三件都到位：
+
+| 件 | 文件 | 作用 |
+|---|---|---|
+| 配置 | `paixu/textpipe/config.py` | `TextpipeConfig`，支持 cordis dict 与环境变量两种装配 |
+| 装配 | `paixu/textpipe/pipeline.py` | `Textpipe`，`enabled=False` 时**每个方法立刻返回原值** |
+| 服务 | `stack/services/textpipe_service.py` + `registry.py` + `cordis.yml` | 进容器，`ctx.textpipe` 可无条件调用 |
+
+**关键性质**：调用方不需要 `if service:`。关着时 `normalize()` 返回原文、
+`document()` 返回空 `Document`、`tokens()` 返回空表 —— 行为与不接线完全一致，零开销。
+
+### 真正的风险改由 `describe()` 兜住
+
+「开了但配错」（比如把实现写死成一个更差的）才是真风险。对策不是不写配置，而是**可自查**：
+
+```
+$ python main.py status
+textpipe: {'enabled': False, 'normalize': {'profile': 'zh_prose', 'nfkc': False, ...},
+           'annotate': {'pos': 'off', 'chunk': 'off', 'dep': 'off'}}
+```
+
+本项目已经中过两次「配置有值但不生效」：`input_hash` 指向不存在的 `archive/gen.jsonl`、
+`span.tokens` 写死旧词表。两次都是**没有一处能打印实际装配状态**。现在有了。
+
+### 一行开启实测
+
+```
+enabled: false → status 报 enabled: False
+enabled: true  → status 报 enabled: True（其余字段不变）
+还原           → 回到 False
+```
+
+### 调用方接入状态（如实列出，不写成「已完成」）
+
+| 调用方 | 状态 |
+|---|---|
+| `main.py status` | **已接**（`describe()` 输出） |
+| `tools/skeleton_gen.py` 语料加载 | 待接（F2） |
+| `tools/build_lm_corpus.py` | 待接（F2，可用 `TextpipeConfig.from_env()`） |
+| `tools/shape_check.py` | 待接（F5） |
+| `stack/services/span_service.py` | 待接（F5，token 计量改从 Document 取） |
+
+`from_env()` 已经实现（`AI_DACAO_TEXTPIPE` / `_PROFILE` / `_WORD` / `_POS`），
+tools 侧接入时不需要再新增配置机制 —— 这是「框架先建全」的实际用处。
+

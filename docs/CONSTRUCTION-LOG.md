@@ -607,4 +607,10 @@ main.py eval --gold gold.v2     → v2 金标 125 条：accuracy 0.672（v2 未�
 分发即违约，与 MIT-0 冲突。所以 `annotate.ExternalAnnotator` 只留接口：
 未装库时报明确错误并提示许可约束，不静默降级 ——
 静默降级会让人以为在用句法，实际拿的是空结果。
+- **F1.5 装配层**：`TextpipeConfig` + `Textpipe` + `TextpipeService` 一次建全，
+  默认 `enabled: false`（每方法短路返回原值，调用方无需 if）
+  - 纠正一个判断：怕「配置挡死更好路径」所以不写配置 —— 错。默认 off 时链路不同，
+    不会执行；用「等有需求」回避仍是增量替代完整
+  - 真风险是「开了但配错」，改由 `describe()` 兜住，`main.py status` 已能打印
+  - 一行开启实测：false → true → 还原，status 三次都对
 

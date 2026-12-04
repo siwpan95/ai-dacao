@@ -23,6 +23,26 @@ services:
       generate_mode: template
       # skeleton 模式下必填：指向某本书的目录（其 正文/ 子目录会被统计）
       # skeleton_corpus: packages/write/蜀山之撼天凡蚁登天路漫漫
+  - id: textpipe
+    config:
+      # 默认关。关着的时候每个方法直接返回原值（见 paixu/textpipe/pipeline.py），
+      # 调用方可以无条件调用，不需要 if 判断；行为与不接线完全一致。
+      #
+      # 为什么现在就写这段而不是等有需求：配置写了没人读是死配置，服务不在容器里
+      # 是接线不完整。两者都会让「将来要用」变成「再改三处」。
+      # 真正的风险是「开了但配错」（比如把实现写死成一个更差的），
+      # 所以 describe() 可以随时把当前装配状态打出来自查。
+      enabled: false
+      normalize:
+        profile: zh_prose      # zh_prose / zh_raw / ascii
+        nfkc: false            # 会把全角（）转半角，破坏排版标记，默认关
+        homoglyph: false       # 与中文无关，默认关
+      segment:
+        word: char             # char / jieba；bpe 只用于模型输入
+      annotate:
+        pos: "off"             # off / rule / external（external 需自装并自担许可）
+        chunk: "off"           # off / rule
+        dep: "off"             # off / hanlp / ltp —— 中文句法模型不可随仓分发
   - id: span
     config:
       # 不写死 tokens：按 SpanService.TOKENIZER_CANDIDATES 的顺序挑

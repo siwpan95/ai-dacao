@@ -6,6 +6,7 @@ SERVICES = {
     "paixu": "stack.services.paixu_service:PaixuService",
     "peasy": "stack.services.peasy_service:PeasyService",
     "span": "stack.services.span_service:SpanService",
+    "textpipe": "stack.services.textpipe_service:TextpipeService",
     "pipeline": "stack.services.pipeline_service:PipelineService",
     "evolve": "stack.services.evolve_service:EvolveService",
 }

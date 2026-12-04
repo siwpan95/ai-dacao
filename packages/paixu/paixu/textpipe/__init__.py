@@ -10,7 +10,9 @@
 设计依据见 `docs/FRAMEWORK-V3.md`：组件 + 声明式配置 + 可插拔，
 **能力都在，默认只开 L0/L1**。
 """
+from .config import AnnotateConfig, NormalizeConfig, SegmentConfig, TextpipeConfig
 from .normalize import PROFILES, Change, Profile, get_profile, is_clean, measure, normalize
+from .pipeline import Textpipe, TextpipeResult, build
 from .segment import (
     build_block,
     build_document,
@@ -22,8 +24,15 @@ from .segment import (
 from .types import Block, Clause, Document, Sentence, Token
 
 __all__ = [
+    "AnnotateConfig",
     "Block",
     "Change",
+    "NormalizeConfig",
+    "SegmentConfig",
+    "Textpipe",
+    "TextpipeConfig",
+    "TextpipeResult",
+    "build",
     "Clause",
     "Document",
     "PROFILES",
@@ -40,4 +49,5 @@ __all__ = [
     "split_blocks",
     "split_clauses",
     "split_sentences",
+    "tokenize",
 ]

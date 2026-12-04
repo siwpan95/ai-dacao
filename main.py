@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT))
 
 from stack.main import mount  # noqa: E402
 
-SERVICE_IDS = ("write", "paixu", "peasy", "span", "pipeline", "evolve")
+SERVICE_IDS = ("write", "paixu", "peasy", "span", "pipeline", "evolve", "textpipe")
 
 
 async def run(args) -> int:
@@ -49,6 +49,9 @@ async def run(args) -> int:
         print("peasy:", peasy)
         print("cards_total:", ctx.span.count_cards(str(ROOT / "packages" / "write")))
         print("span(sample):", span)
+        # textpipe 的装配状态：关着也要报出来。配置写了没人读、或读了不生效，
+        # 是本项目已中过两次的缺陷类型（input_hash 指向不存在文件、tokens 写死旧词表）
+        print("textpipe:", ctx.textpipe.describe())
         return 0 if len(services) == len(SERVICE_IDS) and peasy.get("available") and span.get("ok") else 2
 
     if args.command == "check":
