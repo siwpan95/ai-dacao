@@ -19,7 +19,11 @@ from .segment import (
     chapter_of,
     split_blocks,
     split_clauses,
+    split_clauses_spans,
     split_sentences,
+    split_sentences_spans,
+    tokenize,
+    verify_spans,
 )
 from .types import Block, Clause, Document, Sentence, Token
 
@@ -49,5 +53,8 @@ __all__ = [
     "split_blocks",
     "split_clauses",
     "split_sentences",
+    "split_clauses_spans",
+    "split_sentences_spans",
     "tokenize",
+    "verify_spans",
 ]

@@ -23,6 +23,12 @@ services:
       generate_mode: template
       # skeleton 模式下必填：指向某本书的目录（其 正文/ 子目录会被统计）
       # skeleton_corpus: packages/write/蜀山之撼天凡蚁登天路漫漫
+      # L1 之后的可选标注环节（L2）。默认关：关着时 stage 返回 skipped、零开销。
+      # 开着会对最新一批产物做切分 + 词性/短语块标注并输出结构统计，
+      # 用于对照 F4（外部模型）与给 F5 提供稳定输入。
+      annotate:
+        enabled: false
+        pos: rule            # off / rule / external
   - id: textpipe
     config:
       # 默认关。关着的时候每个方法直接返回原值（见 paixu/textpipe/pipeline.py），

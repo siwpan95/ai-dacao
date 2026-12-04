@@ -1,0 +1,15 @@
+{"text": "他推开门。", "pos": "他/r 推/v 开/v 门/n 。/w", "chunks": []}
+{"text": "屋里没有人。", "pos": "屋/n 里/n 没/d 有/v 人/n 。/w", "chunks": []}
+{"text": "他把册子放在案上。", "pos": "他/r 把/p 册/q 子/n 放/v 在/p 案/n 上/n 。/w", "chunks": [["prep_phrase", "把册子"], ["prep_phrase", "在案上"]]}
+{"text": "翻到第三页。", "pos": "翻/v 到/p 第/n 三/m 页/q 。/w", "chunks": [["prep_phrase", "到第三页"], ["numeral", "三页"]]}
+{"text": "那页有三个字。", "pos": "那/r 页/q 有/v 三/m 个/q 字/n 。/w", "chunks": [["numeral", "三个"]]}
+{"text": "「走。」他说。", "pos": "「/w 走/v 。/w 」/w 他/r 说/v 。/w", "chunks": []}
+{"text": "纸上的墨洇开了一块。", "pos": "纸/n 上/n 的/u 墨/n 洇/v 开/v 了/u 一/m 块/q 。/w", "chunks": [["de_phrase", "纸上的"], ["numeral", "一块"]]}
+{"text": "老周站在门口，没有说话。", "pos": "老/n 周/n 站/v 在/p 门/n 口/n 没/d 有/v 说/v 话/n 。/w", "chunks": [["prep_phrase", "在门口"]]}
+{"text": "他把那本册子从案上拿起来。", "pos": "他/r 把/p 那/r 本/q 册/q 子/n 从/p 案/n 上/n 拿/v 起/v 来/v 。/w", "chunks": [["prep_phrase", "把那本册子"], ["prep_phrase", "从案上"]]}
+{"text": "院子里的玉兰开得很安静。", "pos": "院/n 子/n 里/n 的/u 玉/n 兰/n 开/v 得/u 很/d 安/a 静/a 。/w", "chunks": [["de_phrase", "院子里的"]]}
+{"text": "三年过去了。", "pos": "三/m 年/q 过/v 去/v 了/u 。/w", "chunks": [["numeral", "三年"]]}
+{"text": "那两个人在墙根下蹲着。", "pos": "那/r 两/m 个/q 人/n 在/p 墙/n 根/n 下/n 蹲/v 着/u 。/w", "chunks": [["numeral", "两个"], ["prep_phrase", "在墙根下"]]}
+{"text": "墨渗进纸纹里，散成一片。", "pos": "墨/n 渗/v 进/v 纸/n 纹/n 里/n 散/v 成/v 一/m 片/q 。/w", "chunks": [["numeral", "一片"]]}
+{"text": "他不说话，看着窗外。", "pos": "他/r 不/d 说/v 话/n 看/v 着/u 窗/n 外/n 。/w", "chunks": []}
+{"text": "案上的灯还亮着。", "pos": "案/n 上/n 的/u 灯/n 还/d 亮/v 着/u 。/w", "chunks": [["de_phrase", "案上的"]]}

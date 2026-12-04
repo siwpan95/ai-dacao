@@ -50,6 +50,7 @@ class Sentence:
 
     text: str
     clauses: list[Clause] = field(default_factory=list)
+    chunks: list["Chunk"] = field(default_factory=list)
     quote: bool = False
     start: int = -1
     end: int = -1
@@ -79,15 +80,24 @@ class Block:
 
 @dataclass
 class Document:
-    """一篇文档（通常一章）。所有 L0–L5 组件之间只传它。"""
+    """一篇文档（通常一章）。所有 L0–L5 组件之间只传它。
+
+    `raw` 是**规范化后的原文**，所有 span 都指向它。必须保存：
+    块之间原本有 `\n\n`（甚至更多空行），只用 `\n` 拼 blocks 会让第二段之后的
+    偏移整体错位 —— 而且不会报错，只会给出位置全错但看着合理的结果。
+    """
 
     blocks: list[Block] = field(default_factory=list)
     path: str = ""
     meta: dict[str, Any] = field(default_factory=dict)
+    raw: str = ""
 
     @property
     def text(self) -> str:
-        return "\n".join(block.text for block in self.blocks)
+        """原文（span 的坐标系）。没有 raw 时退回拼接，仅供展示。"""
+        if self.raw:
+            return self.raw
+        return "\n\n".join(block.text for block in self.blocks)
 
     def sentences(self):
         for block in self.blocks:
@@ -117,4 +127,19 @@ class Document:
                 sentences.append(Sentence(**sentence))
             blocks.append(Block(sentences=sentences, kind=block.get("kind", "prose"),
                                 start=block.get("start", -1), end=block.get("end", -1)))
-        return cls(blocks=blocks, path=data.get("path", ""), meta=data.get("meta") or {})
+        return cls(blocks=blocks, path=data.get("path", ""), meta=data.get("meta") or {},
+                   raw=data.get("raw", ""))
+
+@dataclass
+class Chunk:
+    """短语块。start/end 是**全局偏移**，与 Clause/Token 同一套坐标系。
+
+    为什么不用相对下标：L2 的输出会被 L4（生成）与 L5（评测）共用，
+    一旦某层用相对坐标，跨层拼接就会错位且不报错。
+    """
+
+    kind: str                  # de_phrase / numeral / prep_phrase
+    start: int = -1
+    end: int = -1
+    head: str = ""             # 中心词或标记词（如「的」前的词、介词本身）
+

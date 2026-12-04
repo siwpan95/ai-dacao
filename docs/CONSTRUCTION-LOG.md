@@ -625,4 +625,13 @@ main.py eval --gold gold.v2     → v2 金标 125 条：accuracy 0.672（v2 未�
   - 暴露真回归：新子句保留句号 → `"，".join` 拼出 `。，`；修 `join_clauses()`
   - **shape_check 补第四判据「连续标点 = 0」**：上面那个回归原三判据全过，是盲区；
     反向验证退回旧拼接立刻 rc=1
+- **F3 规则版 L2 真接入**：`annotate(doc) -> doc`，pos 打在 L1 Token 上，chunk 用全局 offset
+  - 先修 span 缺陷：一个句子的多个子句共用同一 `start`、`Document.text` 用单个 `\n` 拼块
+    → span 整体错位且不报错；加 `*_spans` 切分 + `Document.raw` + `verify_spans()`
+  - 三个规则 bug：`着` 同时在 u/p 组被 p 抢走、`了` 没进助词组、chunk 跨子句收集 token
+  - de_phrase 左边界从「一个字」改成「扩到虚词/标点/动词」，F1 从 0.63 → 1.00
+  - 基线（15 句 gold）：POS **0.901** / chunk F1 **1.000** / span 投影 **0 问题**
+    （F1=1.0 是小样本产物，不做精度宣称）
+  - gold 第一版保留逗号导致假低值 0.709；改「chunk 用文字片段、pos 只标 token」后回升
+  - pipeline 加 `annotate` stage（generate 之后），config `enabled: false` 默认关、零开销
 

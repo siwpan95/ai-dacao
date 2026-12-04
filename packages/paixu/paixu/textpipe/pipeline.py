@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from .annotate import Annotator, annotate_document, get_annotator
+from .annotate import annotate_document, get_annotator
 from .config import TextpipeConfig
 from .normalize import Change, normalize
 from .segment import build_document, tokenize
@@ -36,7 +36,7 @@ class Textpipe:
 
     def __init__(self, config: TextpipeConfig | None = None) -> None:
         self.config = config or TextpipeConfig()
-        self._annotator: Annotator | None = None
+        self._annotator = None
         self._cache: dict[str, Document] = {}
 
     @property
@@ -44,7 +44,7 @@ class Textpipe:
         return self.config.enabled
 
     @property
-    def annotator(self) -> Annotator:
+    def annotator(self):
         if self._annotator is None:
             self._annotator = get_annotator(self.config.annotate.pos)
         return self._annotator

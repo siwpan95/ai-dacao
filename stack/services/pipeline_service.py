@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 STAGE_SPECS = [
     ("scan", "内容库扫描"),
     ("generate", "生成 n 条"),
+    ("annotate", "L1/L2 标注产物（可选，默认关）"),
     ("check", "世界观 SSOT 校验"),
     ("gate", "write 工具链内容门（fast 档）"),
     ("train", "训练并过金标门"),
@@ -411,11 +412,70 @@ class PipelineService(Service):
     def _stage_span(self, params: dict):
         return self.ctx.span.check_file(str(self.ctx.write.root / "零件库" / "02-制度型零件.md"))
 
+    def _stage_annotate(self, params: dict):
+        """对最新一批产物做 L1 切分 + L2 标注，输出结构统计。
+
+        **默认关**（`config.annotate.enabled`）。关着时返回 skipped、零开销；
+        开着才真正跑。为什么要它作为 stage 而不是散在别处：
+        「标注」是 L1 之后的一道独立可观测环节，不是生成器的内部细节。
+        """
+        spec = (self.config.get("annotate") or {})
+        if not spec.get("enabled"):
+            return {"skipped": "annotate 关闭（config.annotate.enabled）"}
+
+        from paixu.textpipe.annotate import annotate_document, get_annotator
+        from paixu.textpipe.segment import build_document, verify_spans
+
+        archive = self._archive_dir()
+        files = sorted(archive.glob("*.jsonl"))[-1:]
+        if not files:
+            return {"skipped": "没有产物可标注"}
+
+        rows = []
+        for line in files[0].read_text("utf-8").splitlines():
+            if line.strip():
+                rows.append(json.loads(line))
+        if not rows:
+            return {"skipped": "产物为空"}
+
+        annotator = get_annotator(spec.get("pos", "rule"))
+        pos_counts: dict[str, int] = {}
+        chunk_counts: dict[str, int] = {}
+        problems: list[str] = []
+        sentences = clauses = tokens = 0
+
+        for row in rows:
+            document = build_document(row.get("text", ""))
+            annotate_document(document, annotator)
+            problems.extend(verify_spans(document))
+            stats = document.stats()
+            sentences += stats["sentences"]
+            clauses += stats["clauses"]
+            for sentence in document.sentences():
+                for clause in sentence.clauses:
+                    for token in clause.tokens:
+                        tokens += 1
+                        pos_counts[token.pos or "?"] = pos_counts.get(token.pos or "?", 0) + 1
+                for chunk in sentence.chunks:
+                    chunk_counts[chunk.kind] = chunk_counts.get(chunk.kind, 0) + 1
+
+        return {
+            "annotator": getattr(annotator, "name", "?"),
+            "items": len(rows),
+            "sentences": sentences,
+            "clauses": clauses,
+            "tokens": tokens,
+            "pos": dict(sorted(pos_counts.items(), key=lambda kv: -kv[1])),
+            "chunks": chunk_counts,
+            "span_problems": problems[:5],
+        }
+
     def stages_map(self) -> dict:
         """stage 名 → 实现。顺序由 STAGE_SPECS 决定，不靠字典序。"""
         return {
             "scan": self._stage_scan,
             "generate": self._stage_generate,
+            "annotate": self._stage_annotate,
             "check": self._stage_check,
             "gate": self._stage_gate,
             "train": self._stage_train,
