@@ -112,3 +112,24 @@
 但仍暴露一致性问题：同一轮 `select` 记 accept=0、只把该条记 `top`，
 说明 review 与 select 的阈值/角色判定未共用同一函数——下一轮应先抽公共判定，
 再谈 accept 阈值。
+
+## 七、P1 第三轮：统一判定 + 置信度校准
+
+- 新增 `easy_ai/ai/decision.py`：review 与 select 共用 `decide(label, confidence)`，修掉角色分叉；
+- 新增 `easy_ai/ai/calibration.py`：temperature scaling + ECE，分类器带 `temperature`；
+- 本轮 `temperature=1.1`，记录进 `meta.json`；
+- 结果：601 样本 / 121 test，token 0.884；review 仍 0 accept（5/5 bad），
+  select 1/5 进 `top`。
+
+说明：校准只让置信度更诚实，不能凭空造出正样本；accept 仍受「反馈样本太少」限制。
+
+## 八、peasy 现有算法盘点
+
+不是「没引入算法」：`easy_ai/ai/` 已有
+
+- `textcnn.py` + `NeuralMatcher`（TextCNN 生成/重排）；
+- `neural.py` 的 `MiniMLP` / `NeuralIntentClassifier`；
+- `matchers/` 的 Markov、Fuzzy、Regex、Retrieval；
+- 新增 `features.py`、`calibration.py`、`decision.py`、`model_store.py`。
+
+下一候选：把 `TextCNN` 接进候选搜索，与 MLP/特征哈希同台比，而不是再造一个 CNN。

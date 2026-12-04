@@ -91,6 +91,15 @@ class PeasyService(Service):
             if best is None or (accuracy or 0) > (best[1] or 0):
                 best = (mode, accuracy, classifier)
 
+        try:
+            import numpy as np
+            from easy_ai.ai.calibration import fit_temperature
+            probs = np.asarray([best[2].predict_proba(text) for text, _ in test])
+            labels = np.asarray([0 if label == "good" else 1 for _, label in test])
+            best[2].temperature = fit_temperature(probs, labels)
+        except Exception:
+            best[2].temperature = 1.0
+
         from easy_ai.ai.model_store import load_current, load_meta, save
 
         model_dir = ROOT / "output" / "models" / "peasy"
@@ -106,6 +115,7 @@ class PeasyService(Service):
             meta = save(best[2], model_dir, {
                 "mode": best[0], "accuracy": best[1], "candidates": candidates,
                 "samples": len(rows), "test": len(test), "label_mode": "quality",
+                "temperature": best[2].temperature,
                 "parent": (baseline or {}).get("version"),
             })
             self.reviewer = best[2]
@@ -145,14 +155,10 @@ class PeasyService(Service):
         rows = self._rows(archive)
         counts = {"good": 0, "bad": 0, "accept": 0, "audit": 0, "negative": 0}
         for row in rows:
+            from easy_ai.ai.decision import decide
             label, confidence = self.reviewer.classify(row.get("text", ""))
             counts[label] = counts.get(label, 0) + 1
-            if label == "good" and confidence >= 0.6:
-                counts["accept"] += 1
-            elif confidence < 0.6:
-                counts["audit"] += 1
-            else:
-                counts["negative"] += 1
+            counts[decide(label, confidence)] += 1
         return {"samples": len(rows), **counts}
 
     def select(self, archive: str, out: str, min_confidence: float = 0.6) -> dict:
@@ -161,13 +167,9 @@ class PeasyService(Service):
         scored = []
         for row in self._rows(archive):
             label, confidence = self.reviewer.classify(row.get("text", ""))
+            from easy_ai.ai.decision import decide
             p_good = confidence if label == "good" else 1 - confidence
-            if label == "good" and confidence >= min_confidence:
-                role = "accept"
-            elif confidence < min_confidence:
-                role = "audit"
-            else:
-                role = "negative"
+            role = decide(label, confidence, min_confidence)
             scored.append(({**row, "peasy": label, "confidence": round(confidence, 3), "p_good": round(p_good, 3)}, role))
         top_n = max(1, len(scored) // 10)
         top_ids = {id(row) for row, _ in sorted(scored, key=lambda item: -item[0]["p_good"])[:top_n]}

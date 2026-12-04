@@ -167,6 +167,7 @@ class MiniMLP:
         self.num_classes = num_classes
         self.dropout = dropout
         self._trained = False
+        self.temperature = 1.0
 
         if not _HAS_NUMPY:
             self.layers = []
@@ -406,6 +407,7 @@ class NeuralIntentClassifier:
         self._label_to_idx: Dict[str, int] = {label: i for i, label in enumerate(self.intents)}
         self._idx_to_label: Dict[int, str] = {i: label for label, i in self._label_to_idx.items()}
         self._trained = False
+        self.temperature = 1.0
 
     def _build_vocab(self, texts: List[str]):
         """构建字符级词汇表（适用于中文和英文）。"""
@@ -480,12 +482,21 @@ class NeuralIntentClassifier:
         if not self._trained or not _HAS_NUMPY:
             return "unknown", 0.0
 
-        X = self._vectorize([text])
-        probs = self._model.predict_proba(X)[0]
+        probs = self.predict_proba(text)
         best_idx = int(np.argmax(probs))
         confidence = float(probs[best_idx])
 
         return self._idx_to_label.get(best_idx, "unknown"), confidence
+
+    def predict_proba(self, text: str):
+        if not self._trained or not _HAS_NUMPY:
+            return None
+        X = self._vectorize([text])
+        probs = self._model.predict_proba(X)[0]
+        if abs(self.temperature - 1.0) > 1e-6:
+            from .calibration import apply_temperature
+            probs = apply_temperature(probs.reshape(1, -1), self.temperature)[0]
+        return probs
 
     def classify_top_k(self, text: str, k: int = 3) -> List[Tuple[str, float]]:
         """返回 top-k 意图分类结果。"""
