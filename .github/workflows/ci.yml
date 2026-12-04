@@ -13,8 +13,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Install minimal deps
         run: python -m pip install --upgrade pip && python -m pip install pypinyin PyYAML numpy pytest
+      - name: Build PKM index (gitignored cache)
+        working-directory: packages/write
+        run: npm ci --no-audit --no-fund && npm run pkm:build
       - name: Service smoke
         run: python main.py status
       - name: Paixu tests
@@ -32,6 +38,9 @@ jobs:
       - name: Install write deps
         working-directory: packages/write
         run: npm ci --no-audit --no-fund
+      - name: Build PKM index (gitignored cache)
+        working-directory: packages/write
+        run: npm run pkm:build
       - name: Full write gate
         working-directory: packages/write
         run: npm run check
