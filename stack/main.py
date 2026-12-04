@@ -23,13 +23,14 @@ sys.path.insert(0, str(ROOT))
 
 from cordis import Context  # noqa: E402
 import yaml  # noqa: E402
+from stack.registry import resolve  # noqa: E402
 
 
 async def mount() -> Context:
     ctx = Context()
     config = yaml.safe_load((ROOT / "stack" / "cordis.yml").read_text("utf-8"))
     for entry in config["services"]:
-        module_name, class_name = entry["impl"].split(":")
+        module_name, class_name = resolve(entry["id"]).split(":")
         cls = getattr(importlib.import_module(module_name), class_name)
         ctx.plugin(cls, entry.get("config") or {})
     for _ in range(32):

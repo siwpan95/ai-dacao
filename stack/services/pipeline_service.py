@@ -22,8 +22,11 @@ class PipelineService(Service):
         self.out.mkdir(parents=True, exist_ok=True)
         (self.out / "state.json").write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    def run(self, n: int = 5, seed: int = 1) -> dict:
-        state = {"run_id": time.strftime("%Y%m%d-%H%M%S"), "stages": {}, "ok": False}
+    def run(self, n: int = 5, seed: int = 1, resume: bool = False) -> dict:
+        previous = {}
+        if resume and (self.out / "state.json").is_file():
+            previous = json.loads((self.out / "state.json").read_text("utf-8"))
+        state = previous or {"run_id": time.strftime("%Y%m%d-%H%M%S"), "stages": {}, "ok": False}
         stages = [
             ("scan", lambda: self.ctx.paixu.scan().splitlines()[0]),
             ("generate", lambda: self.ctx.paixu.generate(n, seed)),
@@ -31,6 +34,8 @@ class PipelineService(Service):
             ("span", lambda: self.ctx.span.check_file(str(self.ctx.write.root / "零件库" / "02-制度型零件.md"))),
         ]
         for name, fn in stages:
+            if resume and state.get("stages", {}).get(name, {}).get("ok"):
+                continue
             started = time.perf_counter()
             try:
                 result = fn()

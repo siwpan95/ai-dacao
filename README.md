@@ -37,7 +37,8 @@ span: {'ok': True, 'problems': [], 'cards': 5}
 ## 流水线
 
 `python main.py pipeline -n 5`：scan → generate → check → span，每阶段写
-`output/pipeline/state.json`，失败不重跑上游；实测四阶段 ok。
+`output/pipeline/state.json`；`--resume` 跳过已完成阶段，失败不重跑上游。
+服务实现由 `stack/registry.py` 白名单解析，配置树只写 id。
 
 ## 依赖
 
