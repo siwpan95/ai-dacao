@@ -409,3 +409,15 @@ accept 的段子写不进任何一本书；用《蜀山》正文做 rerank 语�
 
 三条路都试过，结论一致：这不是接线问题，是目标域问题，需要定「生成器服务段子还是小说」。
 
+| 方案 | 2026-12-05 | 无「接下来做什么」的口径 -> `docs/PLAN-V2.md` | 本轮 | 15 条缺口 / 四个批次 / 四件不做 |
+
+## PLAN-V2 的三条自纠（避免带着错误前提做计划）
+
+| 之前的说法 | 核实 |
+|---|---|
+| `agent.contract.yml` 的 repo 写成 `ai-dacao-peasy` | **已过期**，现文件是 `repo: ai-dacao` |
+| README 标题是「easy-ai — 通用 AI 对话框架」 | **误判**，那是 peasy 仓的 README；本仓是「AI大操练（ai-dacao）」 |
+| CI「零证明力」 | **部分不成立**，现跑 status / gold schema / paixu tests / PKM build 四步；缺的是契约自检、迁移检查、双 transport 冒烟、eval |
+
+外部报告是快照，四条待办里两条已被后续修改覆盖。归档时标了过期项，但没有逐条复核 —— 这次补上了。
+
