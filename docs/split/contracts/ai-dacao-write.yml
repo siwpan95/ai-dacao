@@ -1,0 +1,8 @@
+schema: agent-entry-contract/v1
+repo: ai-dacao-write
+role: 内容事实源（正文/设定/零件库/PKM）
+entrypoint: npm run check
+verification: npm run check
+controlled_by: agent
+owns: 内容事实/索引/写作门禁
+forbids: 模型训练/质量判定/会话总控

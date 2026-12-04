@@ -1,0 +1,8 @@
+schema: agent-entry-contract/v1
+repo: ai-dacao-paixu
+role: 数据生产（生成/归档/选样）
+entrypoint: python -m paixu.textgen --help
+verification: python -m pytest tests -q
+controlled_by: agent
+owns: 生成器/数据 artifact 生产
+forbids: 模型权重/质量判定/会话总控
