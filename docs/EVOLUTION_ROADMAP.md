@@ -133,3 +133,34 @@
 - 新增 `features.py`、`calibration.py`、`decision.py`、`model_store.py`。
 
 下一候选：把 `TextCNN` 接进候选搜索，与 MLP/特征哈希同台比，而不是再造一个 CNN。
+
+## 九、P1 第四轮：引入线性 softmax，优化现有 MLP
+
+新增 `easy_ai/ai/linear.py`：L2 多项逻辑回归 + 类权重，适合小样本。
+
+同数据（601 条 / test 121）对比：
+
+| 算法:特征 | accuracy |
+|---|---|
+| mlp:char | 0.711 |
+| mlp:token | 0.843 |
+| mlp:ast | 0.835 |
+| mlp:hybrid | 0.868 |
+| linear:token | 0.835 |
+| **linear:hybrid** | **0.876（best）** |
+
+pipeline 已把 linear 纳入候选，`best_mode=linear:hybrid`，模型注册版本
+`20261204-171434`。评审结果从「全 bad」变为 **accept 4 / audit 1 / negative 0**，
+evolve 动作 **`promote_accept`**。
+
+风险：
+
+- test 121 条仍是单次切分，0.876 与 0.868 的差距不显著；
+- temperature 落在网格下界 0.5，说明校准在锐化置信度，可能过度 accept；
+- 需要重复 run / 置信区间后再决定是否固定用 linear。
+
+## 十、TextCNN 的定位
+
+`easy_ai/ai/textcnn.py` 是**字符级下一 token 语言模型**，不是分类器；
+`NeuralMatcher` 用它做生成/重排。不能直接与 MLP/linear 的分类 accuracy 对比。
+若要用，应作为「生成质量」特征或重排器，而不是分类候选。

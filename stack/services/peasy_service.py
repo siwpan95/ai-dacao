@@ -87,9 +87,20 @@ class PeasyService(Service):
                              epochs=epochs, verbose=False)
             correct = sum(1 for text, label in test if classifier.classify(text)[0] == label)
             accuracy = round(correct / len(test), 3) if test else None
-            candidates[mode] = accuracy
+            key = f"mlp:{mode}"
+            candidates[key] = accuracy
             if best is None or (accuracy or 0) > (best[1] or 0):
-                best = (mode, accuracy, classifier)
+                best = (key, accuracy, classifier)
+        from easy_ai.ai.linear import LinearTextClassifier
+        for mode in ("token", "hybrid"):
+            classifier = LinearTextClassifier(feature_mode=mode, tokenizer=tokenizer)
+            classifier.fit([text for text, _ in train], [label for _, label in train])
+            correct = sum(1 for text, label in test if classifier.classify(text)[0] == label)
+            accuracy = round(correct / len(test), 3) if test else None
+            key = f"linear:{mode}"
+            candidates[key] = accuracy
+            if best is None or (accuracy or 0) > (best[1] or 0):
+                best = (key, accuracy, classifier)
 
         try:
             import numpy as np
@@ -115,7 +126,7 @@ class PeasyService(Service):
             meta = save(best[2], model_dir, {
                 "mode": best[0], "accuracy": best[1], "candidates": candidates,
                 "samples": len(rows), "test": len(test), "label_mode": "quality",
-                "temperature": best[2].temperature,
+                "temperature": getattr(best[2], "temperature", 1.0),
                 "parent": (baseline or {}).get("version"),
             })
             self.reviewer = best[2]
