@@ -311,3 +311,28 @@ rejected: {"kept": "candidate in versions/, current unchanged"}
 
 顺带修掉：同一秒内连续训练会撞版本号并覆盖前一个 pkl；三处测试硬编码 `1.12.0` 改为读 `_version.VERSION`。
 
+| T21 | 2026-12-05 | pipeline 无观测 → 每 stage 一个 span + `main.py trace` | 本轮 | 一次运行一条 trace，10 个 span 对应 10 个 stage |
+
+## T21 的一个命名澄清
+
+清单写的是「`span` 服务改为 `easy_ai.telemetry` 薄适配」。实际读了代码才确认：
+`stack/services/span_service.py` 做的是**内容坐标校验**（AST / 卡片 / token 数），
+与观测无关，只是名字撞了「span」。
+
+所以 T21 落在两处，而不是改 `span_service`：
+
+1. `PipelineService` 持有 `easy_ai.telemetry.Tracer`，每个 stage 一个 span
+   （`pipeline.<name>`，`kind=step`，带 `stage` / `run_id` / `stage.ms`）；
+2. `main.py trace [--limit N] [--detail]` 读同一份 jsonl（`output/traces.jsonl`），
+   格式与 `peasy-ai trace doctor` 通用。
+
+实测一次全链：
+
+```
+46dcb3e8162e  spans=10  total=6558ms  2026-12-05 02:08:57
+  pipeline.scan 39.9ms / generate 428.3 / check 68.8 / gate 2726.3 / train 2616.8
+  eval 214.8 / review 4.2 / select 5.2 / evolve 1.9 / span 451.7
+```
+
+`span_service` 保持原样——它校验的是内容，不是运行轨迹。
+

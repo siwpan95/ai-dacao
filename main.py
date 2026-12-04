@@ -10,6 +10,7 @@ import argparse
 import asyncio
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -54,6 +55,9 @@ async def run(args) -> int:
         text = ctx.paixu.generate(args.n, args.seed)
         print(text)
         return 0 if text else 1
+
+    if args.command == "trace":
+        return _cmd_trace(args)
 
     if args.command == "pipeline":
         if getattr(args, "list_stages", False):
@@ -101,9 +105,66 @@ async def run(args) -> int:
     return 2
 
 
+def _cmd_trace(args) -> int:
+    """按 trace 汇总 pipeline 运行记录。
+
+    格式与 `peasy-ai trace doctor` 相同（都是 easy_ai.telemetry 的 jsonl），
+    同一份文件两边工具都能读。
+    """
+    import json
+    from collections import defaultdict
+
+    path = Path(args.path or (ROOT / "output" / "traces.jsonl"))
+    if not path.is_file():
+        print(f"没有 trace 文件：{path}（先跑一次 pipeline）")
+        return 1
+
+    rows = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+
+    grouped = defaultdict(list)
+    for row in rows:
+        grouped[row.get("trace_id", "?")].append(row)
+
+    items = sorted(grouped.items(), key=lambda kv: kv[1][0].get("start", ""), reverse=True)
+    if args.limit:
+        items = items[: args.limit]
+
+    def readable(value) -> str:
+        # telemetry 的 start 是 Unix 时间戳（float）；直接打印是一串没人能读的数字
+        try:
+            return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(float(value)))
+        except (TypeError, ValueError):
+            return str(value)[:19]
+
+    print(f"{'trace':<14}{'spans':>6}{'total_ms':>10}  started")
+    for trace_id, spans in items:
+        total = sum(float(span.get("duration_ms") or 0) for span in spans)
+        print(f"{trace_id[:12]:<14}{len(spans):>6}{total:>10.0f}  {readable(spans[0].get('start'))}")
+
+    if args.detail and items:
+        print()
+        trace_id, spans = items[0]
+        print(f"trace {trace_id[:12]}：")
+        for span in sorted(spans, key=lambda s: s.get("start", "")):
+            print(f"  {str(span.get('name')):<22}{float(span.get('duration_ms') or 0):>8.1f}ms  "
+                  f"{span.get('status')}")
+    return 0
+
+
 def cli() -> int:
     parser = argparse.ArgumentParser(prog="ai-dacao")
     sub = parser.add_subparsers(dest="command", required=True)
+    trace = sub.add_parser("trace", help="查看 pipeline 的 trace")
+    trace.add_argument("--path", default=None, help="traces.jsonl 路径，默认 output/traces.jsonl")
+    trace.add_argument("--limit", type=int, default=10, help="显示最近 N 条")
+    trace.add_argument("--detail", action="store_true", help="展开最近一条的 span")
+
     sub.add_parser("status")
     check = sub.add_parser("check")
     check.add_argument(

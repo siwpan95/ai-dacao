@@ -38,6 +38,19 @@ class PipelineService(Service):
     def __init__(self, ctx, config=None):
         super().__init__(ctx, "pipeline")
         self.out = Path((config or {}).get("out", "output/pipeline")).resolve()
+        # 观测：一次 pipeline 一条 trace，每个 stage 一个 span。
+        # 用 peasy 的 telemetry 而不是自建：trace 格式与 `peasy-ai trace doctor` 通用，
+        # 排障时不用在两套格式之间对照。
+        from easy_ai.telemetry import JsonlExporter, NullExporter, Tracer
+
+        cfg = config or {}
+        trace_path = Path(cfg.get("trace_path") or (ROOT / "output" / "traces.jsonl"))
+        if cfg.get("trace", True):
+            trace_path.parent.mkdir(parents=True, exist_ok=True)
+            self.tracer = Tracer(JsonlExporter({"path": str(trace_path), "capture_content": False}))
+        else:
+            self.tracer = Tracer(NullExporter())
+        self.trace_path = trace_path
 
     def _save(self, state: dict) -> None:
         # 落盘前过契约：state.json 是所有 stage 的交接面，写坏了后面的 resume 就是错的。
@@ -221,7 +234,10 @@ class PipelineService(Service):
             started_at = time.strftime("%H:%M:%S")
             clock = time.perf_counter()
             try:
-                result = fn()
+                with self.tracer.span(f"pipeline.{name}", "step",
+                                      **{"stage": name, "run_id": state["run_id"]}) as span:
+                    result = fn()
+                    span.set(**{"stage.ok": True, "stage.ms": round((time.perf_counter() - clock) * 1000, 1)})
                 state["stages"][name] = {
                     "status": "ok", "ok": True, "result": result,
                     "started": started_at, "ended": time.strftime("%H:%M:%S"),
@@ -229,6 +245,7 @@ class PipelineService(Service):
                     "ms": round((time.perf_counter() - clock) * 1000, 1),
                 }
             except Exception as exc:  # noqa: BLE001
+                # span 已经在 with 块里按异常自动标 error（Tracer 的实现），这里只记 state
                 state["stages"][name] = {
                     "status": "failed", "ok": False, "error": str(exc)[:300],
                     "started": started_at, "ended": time.strftime("%H:%M:%S"),
