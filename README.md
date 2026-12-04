@@ -5,9 +5,32 @@
 
 ## 快速开始
 
+### 先决定要哪一种检出
+
+仓里 35% 是内容（170 MB 正文与设定），代码只有几 MB。**只改代码时不要完整 clone**：
+
+```bash
+# 代码侧工作（8 MB，实测）：改 stack / contracts / ports，跑契约与冒烟
+git clone --filter=blob:none --sparse --depth=1 https://gitee.com/siwpan98/ai-dacao
+cd ai-dacao
+git sparse-checkout set --skip-checks \
+  stack tools contracts ports adapters app main.py pyproject.toml README.md CHANGELOG.md \
+  vendor eval data packages/paixu packages/write/tools packages/write/package.json
+```
+
+这条路径能跑 `tools/contract_selftest.py`、`contract_smoke.py`、`migrate_data --check`；
+**跑不了** `status` / `pipeline` / 内容 gate —— 它们要读正文与 `PKM/index.json`。
+完整 clone（238 MB）才是全量工作用的。决策依据见 `docs/REPO-SPLIT-DECISION.md`。
+
+### 完整检出
+
 ```bash
 # 依赖：Python 3.11+；Cordis 运行时默认取同级 allin/vendor/cordis/src（CORDIS_SRC 可覆盖）
 python -m pip install -e ".[textgen,ml,cst,gguf]"
+
+# PKM 索引是派生物，不入库；第一次 status 之前必须先建，否则报
+# FileNotFoundError: packages/write/PKM/index.json
+cd packages/write && npm ci --no-audit --no-fund && npm run pkm:build && cd ../..
 
 python main.py status          # 挂载服务并打印健康（退出码 0/1/2）
 python main.py check           # 《格物录》世界观 SSOT 校验

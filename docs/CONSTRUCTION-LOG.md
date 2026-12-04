@@ -365,3 +365,22 @@ rejected: {"kept": "candidate in versions/, current unchanged"}
 | `pipeline -n 1` | ok=True，10 stage，train held，eval 0.672 |
 | `docs` 顶层 md | 7 个（目标 <=8） |
 
+| 拆仓决策 | 2026-12-05 | 无明文档 -> `docs/REPO-SPLIT-DECISION.md`（含四条实测） | 本轮 | 结论：暂不物理拆仓，用 partial clone；拆法与触发条件写全 |
+
+## 拆仓决策的四条实测
+
+| 方式 | 体积 | 能做什么 |
+|---|---|---|
+| 完整 clone | 238 MB（含 .git 89 MB） | 全部 |
+| `--depth=1` | 149 MB | **不减体积**，只减历史（常见误解） |
+| `--filter=blob:none --no-checkout` | 222 KB | 只取元数据；Gitee 支持 filter，实测通过 |
+| `--filter=blob:none --sparse` + 代码目录 | **8.0 MB** | 改代码、契约自检、冒烟；status/pipeline 与内容 gate 跑不了 |
+
+结论依据：1 人团队 + 无部署节奏 → monorepo 判据占优；拆仓的收益方是「未来的协作者与 CI」，
+而这批人现在不存在；且拆完省的是「很少 clone 的代码侧」，天天写的内容仓仍是 170 MB。
+
+触发条件写死四条（第二个只改内容的协作者 / CI 体积超限 / 内容需独立授权 / 总量破 800 MB）。
+
+README 补了「先决定要哪一种检出」与 `PKM/index.json` 的生成步骤——
+后者此前只在 CI 里出现，本地第一次 `status` 会直接 `FileNotFoundError`。
+
