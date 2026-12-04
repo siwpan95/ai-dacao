@@ -71,9 +71,29 @@ class PeasyService(Service):
             candidates[mode] = accuracy
             if best is None or (accuracy or 0) > (best[1] or 0):
                 best = (mode, accuracy, classifier)
-        self.reviewer = best[2]
+        from easy_ai.ai.model_store import load_current, load_meta, save
+
+        model_dir = ROOT / "output" / "models" / "peasy"
+        baseline = load_meta(model_dir)
+        promoted = True
+        if baseline and (best[1] or 0) < (baseline.get("accuracy") or 0):
+            loaded = load_current(model_dir)
+            if loaded is not None:
+                self.reviewer = loaded
+                promoted = False
+        if promoted:
+            best[2]._tokenizer = None
+            meta = save(best[2], model_dir, {
+                "mode": best[0], "accuracy": best[1], "candidates": candidates,
+                "samples": len(rows), "test": len(test), "parent": (baseline or {}).get("version"),
+            })
+            self.reviewer = best[2]
+        else:
+            meta = baseline
         return {"samples": len(rows), "test": len(test), "accuracy": best[1],
-                "best_mode": best[0], "candidates": candidates}
+                "best_mode": best[0], "candidates": candidates,
+                "promoted": promoted, "baseline": (baseline or {}).get("accuracy"),
+                "version": meta.get("version")}
 
     def review_archive(self, archive: str) -> dict:
         if self.reviewer is None:

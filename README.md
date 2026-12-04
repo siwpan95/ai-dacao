@@ -41,6 +41,7 @@ packages/
 bundles/                # 旧三仓完整历史（write/paixu/peasy-ai）
 docs/RETROSPECTIVE.md   # 本次复盘
 docs/SELF_EVOLUTION.md  # 自研 AI 进化环 v0
+docs/EVOLUTION_ROADMAP.md # 进化路线与升级清单
 docs/references/        # 大模型/自进化资料归档
 HANDOFF.md              # 交接清单
 ```
@@ -56,7 +57,7 @@ HANDOFF.md              # 交接清单
 | `pipeline` | scan → generate → train → review → select → evolve → check → span，带 `state.json` 与 `--resume` |
 
 流水线每阶段写 `output/pipeline/state.json`；失败即停，`--resume` 跳过已完成阶段。
-peasy review 的缺陷与增强记录见 `docs/PEASY_REVIEW.md`；进化环见 `docs/SELF_EVOLUTION.md`。
+peasy review 的缺陷与增强记录见 `docs/PEASY_REVIEW.md`；进化环见 `docs/SELF_EVOLUTION.md`；完整路线与 P0/P1 清单见 `docs/EVOLUTION_ROADMAP.md`。
 
 ## 边界与已知缺口
 

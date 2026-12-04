@@ -1,0 +1,85 @@
+# AI进化路线与自研 AI 升级清单
+
+## 一、一条完整路线（调研归纳）
+
+### 五步闭环
+
+```
+观察 Observe → 诊断 Diagnose → 变异 Mutate → 验证 Verify → 保留 Retain
+      ↑                                                │
+      └──────────────── 反馈闭环 ─────────────────────┘
+```
+
+没有验证与保留，只是自嗨；没有独立 evaluator，会 reward hacking。
+
+### 七个进化对象（由便宜到贵）
+
+| 层 | 对象 | 代表 | 我们的状态 |
+|---|---|---|---|
+| L1 | Prompt | Self-Refine / OPRO | 未做 |
+| L2 | 记忆 | Reflexion / Mem0 | `state.json` / `evolution.json` 有雏形 |
+| L3 | 工具 | Voyager / ToolMaker | Cordis 服务化，未自造工具 |
+| L4 | 工作流 | AFlow / ADAS | pipeline 固定，未搜索 |
+| L5 | 训练数据 | Absolute Zero | 只有 provenance 标签，缺质量标签 |
+| L6 | 奖励/评审 | SPIN / judge | world-bible 硬门 + peasy review |
+| L7 | 权重/代码 | DGM / Gödel Machine | 未做；当前只到特征层 |
+
+### 三条技术路线
+
+1. **推理期**（不改权重）：prompt/记忆/工具，成本低、上限受基础能力限制；
+2. **训练期**（改权重）：SFT/RL/自博弈，成本高、需强验证；
+3. **系统期**（改架构/代码）：DGM 类，风险最高，必须有沙箱与回滚。
+
+### 三条安全法则
+
+- 生存：自我修改不能破坏稳定性；
+- 卓越：不得回归既有性能；
+- 进化：在前两条下才允许改动。
+
+## 二、自研 AI 升级清单
+
+### P0（已落地）
+
+- [x] 特征层：char / token / AST / hybrid 四种模式；
+- [x] 候选搜索：每轮训练评估四模式，选验证分最高；
+- [x] 模型注册：`output/models/peasy/{current.pkl, meta.json, versions/}`；
+- [x] 基线比较：候选低于当前 baseline 不晋升，回载旧模型；
+- [x] 回滚：`model_store.rollback()` 可切回上一版本；
+- [x] 审计：`meta.json` 记录 mode/accuracy/candidates/parent/sha256。
+
+### P1（下一步，最优先）
+
+1. **质量标签**：用卡片硬门 pass/reject、编辑采纳记录替代 provenance；
+2. **数据扩容**：人写 ≥1000 条、分组 CV，解决 test 15 条的抖动；
+3. **校准**：temperature/isotonic，再定 accept 阈值；
+4. **后端契约**：`ModelBackend.generate/classify`，peasy 与 native 多模态双 provider。
+
+### P2
+
+5. 上下文进化：阈值/提示词候选网格，gate 分数做适应度；
+6. 工作流进化：pipeline 阶段顺序/开关的候选搜索；
+7. 记忆进化：失败案例写入 `evolution.json` 并在下轮召回。
+
+### P3
+
+8. 权重更新（SFT/LoRA）——本机算力不足，先不碰；
+9. 代码自修改（DGM 类）——必须有沙箱、独立 evaluator、人工放行。
+
+## 三、P0 验收
+
+`meta.json` 示例：
+
+```json
+{"mode":"token","accuracy":0.933,"candidates":{"char":0.733,"token":0.933,
+ "ast":0.467,"hybrid":0.933},"parent":null,"version":"20261204-165827",
+ "sha256":"43605bc05e5c28a2"}
+```
+
+第二轮 char 1.0 > baseline 0.933，晋升并记录 parent。低于 baseline 时回载旧模型。
+
+## 四、红线
+
+- 小样本点估计不直接 promotion；需重复 run / 置信区间；
+- evaluator 不可被优化器修改；
+- 任何权重/配置更新必须过 gate，保留可回滚版本；
+- 没有质量标签前，不把 review 的 accept 当“质量提升”。
