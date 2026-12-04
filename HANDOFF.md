@@ -33,9 +33,9 @@ G:/_archive-ai-dacao/paixu/.venv/Scripts/python.exe main.py pipeline --resume
 
 1. **运行时未 vendoring**：依赖 allin 的 vendor 路径；换机需 `CORDIS_SRC`。
 2. **无独立 venv/CI**：新仓未建 `.venv`，测试借用归档 venv；需补 `pip install -e .` 冒烟。
-3. **write 全量门禁未接**：`packages/write` 无 `node_modules`，`npm run check` 未在新仓跑过。
+3. ~~write 全量门禁未接~~：已 `npm install` 并跑 `npm run check`，**0 错误 / 2 警告 / PASS**；换机仍需先装依赖。
 4. **pipeline 只到 check/span**：未接 auto_review / 训练 / 选样。
-5. **绝对路径**：tokenizer `F:/models/...` 写死在配置，换机需改。
+5. tokenizer 路径可用 `AI_DACAO_TOKENIZER` 覆盖；默认仍指 `F:/models/...`。
 6. **span 首载 13s**：15 万 token 词表解析；可做预热或缓存。
 
 ## 回退

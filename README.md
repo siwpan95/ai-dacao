@@ -58,10 +58,10 @@ HANDOFF.md              # 交接清单
 ## 边界与已知缺口
 
 - Cordis 运行时默认取**同级目录**的 `allin/vendor/cordis/src`（`CORDIS_SRC` 可覆盖）；换机时保持 ai-dacao 与 allin 同根目录布局即可，无硬编码盘符。
-- `packages/write` 未带 `node_modules`；全量 `npm run check` 需先 `npm install`。
+- `packages/write` 未带 `node_modules`；全量 `npm run check` 需先 `npm install`（新仓已验：0 错误 / 2 警告 / PASS）。
 - pipeline 尚未接自动评审/训练阶段（当前四阶段只验证通路）。
 - `span` 首次加载 15 万 token 词表约 13s，同进程后续缓存。
-- tokenizer 路径为绝对路径 `F:/models/...`，换机需改配置。
+- tokenizer 路径默认 `F:/models/...`，可用 `AI_DACAO_TOKENIZER` 覆盖。
 
 ## 迁移
 

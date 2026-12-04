@@ -1,6 +1,7 @@
 """span 服务：统一坐标校验。"""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from cordis import Service
@@ -12,7 +13,7 @@ from paixu.textgen.tokenizer import get_tokenizer
 class SpanService(Service):
     def __init__(self, ctx, config=None):
         super().__init__(ctx, "span")
-        self.tokens = (config or {}).get("tokens")
+        self.tokens = os.environ.get("AI_DACAO_TOKENIZER") or (config or {}).get("tokens")
 
     def check_file(self, path: str) -> dict:
         text = Path(path).expanduser().read_text("utf-8-sig")
