@@ -152,6 +152,13 @@ class PeasyService(Service):
                                          "source": "human_feedback"}, ensure_ascii=False) + "\n")
         return {"added": len(chosen), "path": str(target)}
 
+    def route(self, text: str, accept: float = 0.75, escalate: float = 0.55) -> dict:
+        if self.reviewer is None:
+            from easy_ai.ai.model_store import load_current
+            self.reviewer = load_current(ROOT / "output" / "models" / "peasy")
+        from easy_ai.ai.backend import PeasyBackend, route
+        return route(PeasyBackend(self.reviewer), text, accept, escalate).__dict__
+
     def _rows(self, archive: str):
         rows = []
         for path in Path(archive).glob("*.jsonl"):

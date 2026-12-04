@@ -164,3 +164,25 @@ evolve 动作 **`promote_accept`**。
 `easy_ai/ai/textcnn.py` 是**字符级下一 token 语言模型**，不是分类器；
 `NeuralMatcher` 用它做生成/重排。不能直接与 MLP/linear 的分类 accuracy 对比。
 若要用，应作为「生成质量」特征或重排器，而不是分类候选。
+
+## 十一、P1 第五轮：5 折 CV + 级联路由
+
+5 折 CV（600 条质量标签）：
+
+| 模型 | 均值 ± 标准差 | folds |
+|---|---|---|
+| mlp:hybrid | 0.883 ± 0.034 | .867/.875/.917/.925/.833 |
+| **linear:hybrid** | **0.883 ± 0.015** | .892/.875/.892/.900/.858 |
+
+均值相同，**线性方差约为 MLP 的一半**，更适合做稳定基线。
+
+新增 `easy_ai/ai/backend.py`：
+
+- `PeasyBackend`：小模型快筛；
+- `NativeBackend`：原生多模态占位，未配置时明确不可用；
+- `route(text)`：`fast_accept` / `review` / `escalate` 三档。
+
+实测 `python main.py route --text ...` → `fast_accept / good / 0.924`。
+
+调研依据：级联用小模型先跑，置信度不足再升级；阈值应按成本-质量在验证集上标定，
+且高风险请求应默认升级，不能只看省钱。

@@ -15,6 +15,7 @@ python main.py generate -n 10
 python main.py pipeline -n 5   # scan → generate → check → span
 python main.py pipeline --resume
 python main.py feedback --role good --limit 5  # 把 selected 的 top 标为质量正样本
+python main.py route --text "待判定文本"
 python main.py bench --data <dataset.jsonl> --pretrain <dir>
 ```
 
