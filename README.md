@@ -46,5 +46,5 @@ pip install -e ".[textgen,ml,cst,gguf]"
 
 - write / paixu / peasy-ai 已复制进 `packages/`（排除 .git/.venv/构建产物）；
 - 三个旧仓远端已删除并复核 404（Gitee/GitHub）；
-- bundle 留痕在 `F:/bundles/ai-dacao-src/`（write/paixu/peasy-ai，均 verify 通过）；
+- bundle 留痕在仓内 `bundles/`（write/paixu/peasy-ai，均 verify 通过）；
 - 旧本地目录移至 `G:/repos/_archive-ai-dacao/`，不再作为独立入口。
