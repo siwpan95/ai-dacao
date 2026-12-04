@@ -4,10 +4,10 @@
 
 | 项 | 状态 |
 |---|---|
-| PyPI `peasy-ai` | 1.0.1（旧包，无 features/calibration/linear/model_store/rules） |
+| PyPI `peasy-ai` | **1.1.0 已上线**（wheel + sdist） |
 | 本地包 | **1.1.0**，已构建 wheel 并导入验证 |
-| 旧仓重启 | `G:/repos/peasy-ai`，已从 `bundles/peasy-ai.bundle` **恢复完整历史**，1.1.0 叠为新提交；origin 仍指 bundle |
-| 上传 PyPI | **未执行**（无 pypirc/twine 凭据） |
+| 旧仓重启 | `G:/repos/peasy-ai`，从 bundle 恢复完整历史 + 1.1.0 提交；Gitee/GitHub 双端已推 |
+| 上传 PyPI | **已执行**，`https://pypi.org/project/peasy-ai/1.1.0/` |
 
 ## 1.1.0 新增
 
@@ -31,6 +31,12 @@ pip install peasy-ai==1.1.0         # 上传后
 
 ai-dacao 的 optional extra：`peasy = ["peasy-ai==1.1.0"]`；
 本地开发用 `pip install -e G:/repos/peasy-ai`。
+
+## 已发布
+
+- PyPI: https://pypi.org/project/peasy-ai/1.1.0/
+- Gitee: https://gitee.com/siwpan98/peasy-ai
+- GitHub: https://github.com/siwpan95/peasy-ai
 
 ## 发布待办
 

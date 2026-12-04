@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: "22"
       - name: Install minimal deps
-        run: python -m pip install --upgrade pip && python -m pip install pypinyin PyYAML numpy pytest
+        run: python -m pip install --upgrade pip && python -m pip install pypinyin PyYAML numpy pytest peasy-ai==1.1.0
       - name: Build PKM index (gitignored cache)
         working-directory: packages/write
         run: npm ci --no-audit --no-fund && npm run pkm:build
