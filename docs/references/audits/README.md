@@ -45,3 +45,46 @@
 
 - pickle 模型文件加载可执行任意代码，优先 safetensors / 仅加载可信来源；
 - CLI 应区分「成功 / 判据失败 / 工具错误」三类退出码，CI 才能正确阻断。
+
+---
+
+# v1.1 与 DeepSeek2.0 增量分析（2026-12-04 17:50）
+
+新增归档：
+
+| 文件 | 说明 |
+|---|---|
+| `DeepSeek2.0.txt` | 战略转向：把分类器改成「延迟路由层」，不是质量裁判 |
+| `ai_dacao技术尽调报告_v1.1.md` | v1.0 勘误 + 65KB 深读 |
+| `ai_dacao服务与状态快照表_v1.1.csv` | 六服务 v1.1 快照 |
+
+## v1.1 的关键勘误
+
+- `vendor/cordis` 已修，但 `CORDIS_SRC` 探测仍在；
+- 退出码 0/1/2 **已修**；但 `kb/check_world` 的 subprocess returncode 未同步检查；
+- mount 改为 3s 轮询，判据仍是属性存在，不是 Cordis ACTIVE/inject；
+- rollback 主路径按 parent 链，同秒多版本且 parent 断链时仍可能错回滚；
+- `pickle` 校验在 v1.1 快照时未修（本轮已补 sha256 + 可信根）；
+- `F:/models` 默认路径仍在；
+- resume 无指纹/无锁/无原子写；
+- provenance 标签死结仍在（本轮已改合成质量标签，但正样本仍少）。
+
+## DeepSeek2.0 的核心建议
+
+1. **守门员不做质量判定**，只做 `auto_pass / defer / reject` 路由；
+2. 不确定是一等公民，defer 给大模型/更强 Judge；
+3. 用外部确定性规则（网文质量标准、AI 味指标）替代模型自评；
+4. 校准后再设 defer 区间；evolve 记录阈值变更与回放；
+5. 若 defer 占比 >60–70%，降级为纯规则过滤器，不要继续堆分类器。
+
+与当前实现的关系：我们已有 `accept/audit/negative` 与 `route`，
+但 `accept` 仍来自质量分类器，尚未接外部规则门禁；这是下一项。
+
+## 本轮 CI
+
+`.github/workflows/ci.yml`：
+
+- `smoke`：Python 3.13，装最小依赖，跑 `main.py status` + `pytest packages/paixu/tests`；
+- `write-gate`：Node 22，`npm ci` + `npm run check`。
+
+Gitee 镜像不自动跑 GitHub Actions；需要 Gitee Go 时再单独配置。

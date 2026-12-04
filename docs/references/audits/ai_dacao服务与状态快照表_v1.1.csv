@@ -1,0 +1,7 @@
+service_id,impl_class,config_from_cordis_yml,status_snapshot_2026_12_04,evidence,v1_1_status_456523c
+write,stack.services.write_service:WriteService,root=packages/write,"docs=1813; links=2851",源码+README自述,未变；docs/links 仍为索引缓存读数
+paixu,stack.services.paixu_service:PaixuService,root=packages/paixu,"write 资产索引 41.7 ms",源码+README自述,未变；41.7ms 为索引快路径自述
+peasy,stack.services.peasy_service:PeasyService,{},"available=True; backend=NeuralIntentClassifier",源码+README自述,backend 变量名已修 AI_DACAO_NATIVE_ENDPOINT；status 仍不查 current.pkl
+span,stack.services.span_service:SpanService,"tokens=F:/models/deepseek-r1-1.5b-tokenizer.json","ok=True; problems=[]; cards=5",源码+README自述,仍有效；tokens 默认 F:/models/... 未改，tokenizer 缺失静默降级
+pipeline,stack.services.pipeline_service:PipelineService,out=output/pipeline,未独立复现,源码,CLI 退出码已修 0/1/2；resume 无指纹/无锁未修
+evolve,stack.services.evolve_service:EvolveService,out=output/pipeline,未独立复现,源码,未复核；PEASY_REVIEW 显示质量标签第一轮，A5 待读正文确认
