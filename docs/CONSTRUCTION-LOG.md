@@ -664,4 +664,11 @@ main.py eval --gold gold.v2     → v2 金标 125 条：accuracy 0.672（v2 未�
 - **与计划书的差异**：新增 validate_document 而不拆 shape_check —— 后者做分布统计
   （TV/越界/失败率/连续标点），需要语料分布与产物分布两组数据，不是「遍历一个 doc」能覆盖的。
   分工：validate 管单 doc 自洽，shape 管分布对不对。
+- **域覆盖率测量（推翻 F3 的 0.954）**：`tools/coverage_report.py` 同一 annotator 跑三组
+  - 正文语料（目标域）UNK **40.2%**（111,758 token）／生成产物 46.5%／gold **1.5%**
+  - gold 是「同域自测」：自挑的 15 句、词表覆盖的常见字
+  - **0.954 只说明能拟合 gold，不说明能覆盖要仿写的书**；已在 FRAMEWORK-V3 订正
+  - 定位明确为「域内 baseline + 跨域报警器」，不硬补词表（40% 缺口不是补 200 字能填的）
+- **UNK 告警落地**：`annotate` stage 超 20% 明说「标签不可信，要么扩词表要么换 provider」，
+  实测 46.2% 时正确触发。UNK 标签本身合法，但不报警就会被当成「模型做了 46% 的判断」
 

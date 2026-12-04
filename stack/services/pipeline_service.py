@@ -17,6 +17,10 @@ from stack.services.lock import PipelineLock
 
 ROOT = Path(__file__).resolve().parents[2]
 
+# L2 规则版的 UNK 告警阈值。40% 是实测的目标域水平（正文语料），
+# 阈值定 0.2 是为了「域一换就报警」，而不是等到一半的字认不出才说。
+UNK_WARN = 0.2
+
 # stage 名与说明：顺序即执行顺序，改动这里就改了流水线
 STAGE_SPECS = [
     ("scan", "内容库扫描"),
@@ -464,7 +468,9 @@ class PipelineService(Service):
                 for chunk in sentence.chunks:
                     chunk_counts[chunk.kind] = chunk_counts.get(chunk.kind, 0) + 1
 
-        return {
+        unknown = pos_counts.get("UNK", 0)
+        unknown_rate = round(unknown / tokens, 4) if tokens else 0.0
+        result = {
             "provider": name,
             "items": len(rows),
             "sentences": sentences,
@@ -475,7 +481,15 @@ class PipelineService(Service):
             "splits": splits,
             "skipped_fragments": skipped,
             "span_problems": problems[:5],
+            "unk_rate": unknown_rate,
         }
+        # 规则版的覆盖高度依赖词表与语料是否同域。实测：gold 1.5%、正文 40.2%、产物 46.5%。
+        # 超过阈值必须明说「标签不可信」，否则下游会把 UNK 当成「模型认为是名词」。
+        if unknown_rate > UNK_WARN:
+            result["warning"] = (
+                f"UNK 占 {unknown_rate:.1%}（阈值 {UNK_WARN:.0%}）：当前语料超出 "
+                f"{name} 的词表覆盖，标签不可信。要么扩词表，要么换 provider。")
+        return result
 
     def stages_map(self) -> dict:
         """stage 名 → 实现。顺序由 STAGE_SPECS 决定，不靠字典序。"""
