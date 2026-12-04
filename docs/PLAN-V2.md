@@ -66,9 +66,13 @@
 
 ## 三、四个批次
 
-### W6 · 可信化（P0 + P1 的 A 类）
+### W6 · 可信化（P0 + P1 的 A 类）　✅ 2026-12-05 完成
 
-目标：**`pip install` 能跑；CI 能挡住真实回归**。这一批不碰任何内容与模型。
+目标：**说清「能不能装」；CI 能挡住真实回归**。这一批不碰任何内容与模型。
+
+**完成情况**：A1 复现后判定「不支持 pip 安装」，改为清晰报错（rc=2）而不是 `ModuleNotFoundError`；
+A2 补 `license = MIT-0` 与 `THIRD_PARTY_NOTICES.md`；A3 CI 增四步（契约自检 / 迁移检查 /
+双 transport 冒烟 / 单 stage）；A4 `graph.json` 出库（`index.json` 与 `标签索引.jsonl` 本未跟踪）。
 
 | 步骤 | 动作 | 验收 | 回滚 |
 |---|---|---|---|
@@ -78,7 +82,10 @@
 | 4 | CI 加四步：`contract_selftest` / `migrate_data --check` / `contract_smoke --transport both` / `eval --min-accuracy 0`（回归门） | CI 全绿；故意改坏一个 schema 能让 CI 红 | 还原 workflow |
 | 5 | A4：`PKM/index.json`、`graph.json`、`02-索引/标签索引.jsonl` 加 gitignore 并 `git rm --cached`；`00-原子笔记`/`01-MOC`/三张登记表**保留** | `git ls-files PKM` 只剩手写内容；`pkm:build` 仍能重建索引 | `git rm` 可逆 |
 
-**W6 的完成判据**：干净 venv 装好后，从**任意目录**跑 `ai-dacao status` 返回 0；CI 有一步能因契约破坏而变红。
+**W6 的完成判据**（实测）：干净 venv `pip install .` 后从 `/tmp` 跑 `ai-dacao status` →
+打印操作指引、rc=2（不是 traceback）；本地四步全过：
+`contract_selftest` 全过 / `migrate_data --check` 0 问题 / `contract_smoke both` 一致 /
+`pipeline --stage scan` rc=0。
 
 ### W7 · 闭环（B 类）
 

@@ -17,12 +17,20 @@ jobs:
         with:
           node-version: "22"
       - name: Install minimal deps
-        run: python -m pip install --upgrade pip && python -m pip install pypinyin PyYAML numpy pytest "peasy-ai>=1.8,<2"
+        run: python -m pip install --upgrade pip && python -m pip install pypinyin PyYAML numpy pytest "peasy-ai>=1.13,<2"
       - name: Build PKM index (gitignored cache)
         working-directory: packages/write
         run: npm ci --no-audit --no-fund && npm run pkm:build
       - name: Service smoke
         run: python main.py status
+      - name: Contract selftest (negative + positive cases)
+        run: python tools/contract_selftest.py
+      - name: Data contracts vs real files
+        run: python tools/migrate_data.py --check
+      - name: Quality port smoke (both transports)
+        run: python tools/contract_smoke.py --transport both
+      - name: Pipeline single stage (no model needed)
+        run: python main.py pipeline --stage scan
       - name: Gold set schema
         run: python tools/eval_gold.py --check-only
       - name: Paixu tests

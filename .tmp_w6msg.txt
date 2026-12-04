@@ -1,0 +1,23 @@
+feat(W6): 可信化 —— 安装边界说清、许可补齐、CI 挡回归、PKM 派生文件出库
+
+A1 可安装性：复现后判定「本仓不适合 pip 分发」，改为清晰报错而不是 traceback
+- 新增 stack/paths.py：require_root() 向上找 stack/cordis.yml，不数层数
+- main.py 与 stack/main.py 都用它；找不到时打印操作指引并退出 2
+- 实测：干净 venv `pip install .` 后从 /tmp 跑 ai-dacao status -> rc=2 + 指引进 README
+
+A2 许可：pyproject 补 license = MIT-0；新增 THIRD_PARTY_NOTICES.md
+- cordis 4.0.0（MIT，Copyright (c) 2024 Cordis Python Port Contributors）
+- peasy-ai >=1.13（MIT）、write/paixu（MIT-0）、tokenizer 词表（上游 DeepSeek，MIT）
+- 不用 license-files：那是 PEP 639，需 setuptools>=77，本仓声明 >=68
+
+A3 CI：新增四步（本地实测全过）
+- contract_selftest / migrate_data --check / contract_smoke --transport both /
+  pipeline --stage scan
+- 依赖版本同步到 peasy-ai>=1.13,<2
+
+A4 PKM：graph.json 出库（index.json 与 标签索引.jsonl 本未跟踪）
+- 00-原子笔记 28 条、01-MOC 33 条、02-索引 6 个 md 全部保留
+- gitignore 注释写明「不要整目录忽略」
+
+验收六条：status 0 / 契约自检 0 / 迁移 0 / 双 transport 0 / pipeline 12 stage ok /
+eval 0.781-0.224（v1 口径）

@@ -24,8 +24,12 @@ git sparse-checkout set --skip-checks \
 
 ### 完整检出
 
+**不要 `pip install` 本仓。** 它依赖仓根下的 `vendor/`、`eval/`、`data/`、`packages/`，
+这些不随 wheel 分发，装完从任意目录调用只会得到「找不到仓根」并退出 2。
+`pip install -e .` 可以用（editable 指向开发树），但更直接的是 `python main.py`。
+
 ```bash
-# 依赖：Python 3.11+；Cordis 运行时默认取同级 allin/vendor/cordis/src（CORDIS_SRC 可覆盖）
+# 依赖：Python 3.11+；Cordis 运行时默认取仓内 vendor/cordis/src（CORDIS_SRC 可覆盖）
 python -m pip install -e ".[textgen,ml,cst,gguf]"
 
 # PKM 索引是派生物，不入库；第一次 status 之前必须先建，否则报

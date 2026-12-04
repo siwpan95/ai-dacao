@@ -13,7 +13,17 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+# 仓根靠「向上找 stack/cordis.yml」定位，不数层数：装到 site-packages 后
+# 按层数算出来的根是 Python 安装目录，vendor/eval/data 全指错。
+# 找不到就直接给操作指引，而不是抛一串 ModuleNotFoundError。
+from stack.paths import require_root  # noqa: E402
+
+try:
+    ROOT = require_root(Path(__file__))
+except RuntimeError as _exc:  # 只在这一处兜底：仓根缺失时没有可用的日志系统
+    print(str(_exc), file=sys.stderr)
+    raise SystemExit(2) from None
+
 sys.path.insert(0, str(ROOT))
 
 from stack.main import mount  # noqa: E402

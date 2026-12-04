@@ -7,6 +7,9 @@ name = "ai-dacao"
 version = "1.0.0"
 description = "AI大操练：write / paixu / peasy-ai 三合一 Cordis 工程"
 requires-python = ">=3.11"
+# MIT-0：本仓自有代码不要求保留声明。但内嵌的 vendor/cordis 与依赖 peasy-ai 都是 MIT，
+# 下游拿到的整体仍须满足它们的保留义务 —— 见 THIRD_PARTY_NOTICES.md。
+license = {text = "MIT-0"}
 dependencies = ["pypinyin>=0.50"]
 
 [project.optional-dependencies]
