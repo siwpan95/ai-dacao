@@ -634,4 +634,12 @@ main.py eval --gold gold.v2     → v2 金标 125 条：accuracy 0.672（v2 未�
     （F1=1.0 是小样本产物，不做精度宣称）
   - gold 第一版保留逗号导致假低值 0.709；改「chunk 用文字片段、pos 只标 token」后回升
   - pipeline 加 `annotate` stage（generate 之后），config `enabled: false` 默认关、零开销
+- **C1–C4 四份契约落地**（`docs/CONTRACTS-V3.md`）
+  - C1：`Span` / `LayerArtifact` / `Document.layers`，键为 `layer:provider`，
+    多 provider 并存不覆盖（F4 灰度对比的前提）
+  - C2：`labels.py` 标签集；**兜底从 `n` 改成 `UNK`**
+  - C3：`HANLP_POS` / `LTP_POS` 单向映射 + chunk 旧名别名（prep_phrase→PP 等）
+  - C4：`eval/textpipe_edge.jsonl` 12 条 + `tools/check_textpipe_edge.py` 三条断言
+  - **基线三段变化（关键数据）**：`n` 兜底 0.901 → `UNK` 兜底 **0.656 / UNK 32.8%**
+    → 补通用高频字后 **0.954 / UNK 1.5%**。中间那个 0.656 证明原 0.901 有相当部分靠蒙。
 

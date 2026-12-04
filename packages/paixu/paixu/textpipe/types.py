@@ -91,6 +91,8 @@ class Document:
     path: str = ""
     meta: dict[str, Any] = field(default_factory=dict)
     raw: str = ""
+    # 可替换的标注层（L2 及以后）。键是 "layer:provider"，多 provider 并存不覆盖。
+    layers: dict[str, "LayerArtifact"] = field(default_factory=dict)
 
     @property
     def text(self) -> str:
@@ -143,3 +145,36 @@ class Chunk:
     end: int = -1
     head: str = ""             # 中心词或标记词（如「的」前的词、介词本身）
 
+@dataclass
+class Span:
+    """一个带全局 offset 的标注片段。契约 1 的原子单位。
+
+    start/end 是**全局字符 offset**，`doc.text[start:end]` 必须能投影回原文。
+    这是 L2 与 L1 之间唯一的耦合方式 —— 不共享下标、不共享对象。
+    """
+
+    start: int
+    end: int
+    label: str
+    extra: dict[str, Any] = field(default_factory=dict)
+
+    def text_of(self, document: "Document") -> str:
+        return document.text[self.start:self.end]
+
+
+@dataclass
+class LayerArtifact:
+    """一层由某个 provider 产出的全部 span。
+
+    为什么要 provider 字段：F4 要「rule / hanlp / ltp 三方对比」，
+    第二个 provider 不能覆盖第一个，否则对比无从做起。
+    """
+
+    layer: str                      # "L2.pos" / "L2.chunk"
+    provider: str                   # "rule" / "hanlp" / "ltp"
+    version: str = "1"
+    spans: list[Span] = field(default_factory=list)
+
+    @property
+    def key(self) -> str:
+        return f"{self.layer}:{self.provider}"

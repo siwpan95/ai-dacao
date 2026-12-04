@@ -24,8 +24,9 @@ from __future__ import annotations
 
 import re
 
+from .labels import normalize_chunk
 from .segment import tokenize
-from .types import Chunk, Document, Sentence, Token
+from .types import Chunk, Document, LayerArtifact, Sentence, Span, Token
 
 # ---------------------------------------------------------------------------
 # 词性标签（简化集，够 L4/L5 用）
@@ -53,6 +54,21 @@ for _char in "是有了在":
     LEXICON.setdefault(_char, "v")      # 高频动词/助动词：与介词冲突时按先登记者胜
 for _char in "个只条张页片块根本册支件样年月日天岁秒分点层间套双对":
     LEXICON[_char] = "q"
+
+# 高频实词字表（非「只补 gold 里出现的字」——下面这些在任何中文文本里都高频）。
+# 字级切分下没法判断多字词，所以按「这个字最常充当什么词性」归类。
+# 覆盖率是规则版的及格线：1/3 的字落 UNK 时，下游拿到的信息量接近于零。
+for _char in "人门屋案窗灯院墙口墨纸字话纹玉兰书册页笔桌地面山河水火风天云":
+    LEXICON.setdefault(_char, "n")
+for _char in "上下里外中前后左右旁":
+    LEXICON.setdefault(_char, "n")      # 方位词在简化集里归名词
+for _char in "推 开 起 走 进 散 成 渗 洇 挪 拿 放 站 坐 蹲 翻 抄 问 答 应 看 说 写 想 拉 扯 压 按 递 接 扔 捡 踢 踩 跑 跳 落 升 沉 浮 盖 开 关 灭 亮 熄".split():
+    LEXICON.setdefault(_char, "v")
+for _char in "安静老新旧好快慢高低长短冷热黑白明暗干净":
+    LEXICON.setdefault(_char, "a")
+
+# 序数/第几个：`第三页` 的「第」不是名词
+LEXICON["第"] = "m"
 
 NUMERAL = set("零一二三四五六七八九十百千万亿两")
 
@@ -96,8 +112,10 @@ class RuleAnnotator:
             return "n"
         if text.endswith(("走", "说", "看", "写", "放", "拿", "站", "坐", "翻", "抄", "问", "答")):
             return "v"
-        # 兜底：绝不返回空。单字优先当名词（中文里名词字最多）
-        return "n"
+        # 兜底：绝不返回空，但**必须返回 UNK 而不是 n**。
+        # 用 n 兜底等于把「未知」伪装成「名词」：评测准确率虚高、错误类型被掩盖，
+        # F4 的外部对比也会失真。代价是基线数字下降，但那个下降才是真实的。
+        return "UNK"
 
     # ---------------- Chunk ----------------
     def chunk(self, sentence: Sentence) -> list[Chunk]:
@@ -130,7 +148,7 @@ class RuleAnnotator:
                 begin = index - 1
                 while begin > 0 and tokens[begin - 1].pos not in ("u", "p", "c", "w", "v"):
                     begin -= 1
-                chunks.append(Chunk(kind="de_phrase", start=tokens[begin].start,
+                chunks.append(Chunk(kind="DP", start=tokens[begin].start,
                                     end=token.end, head=tokens[index - 1].text))
             # 介词 + 宾语（到下一个虚词/标点为止）
             elif token.pos == "p":
@@ -138,7 +156,7 @@ class RuleAnnotator:
                 while end < len(tokens) and tokens[end].pos not in ("p", "c", "w", "u", "v"):
                     end += 1
                 if end > index + 1:
-                    chunks.append(Chunk(kind="prep_phrase", start=token.start,
+                    chunks.append(Chunk(kind="PP", start=token.start,
                                         end=tokens[end - 1].end, head=token.text))
             # 数词 + 量词
             elif token.pos == "m":
@@ -147,7 +165,7 @@ class RuleAnnotator:
                     end += 1
                 if end < len(tokens) and tokens[end].pos == "q":
                     end += 1
-                chunks.append(Chunk(kind="numeral", start=token.start, end=tokens[end - 1].end,
+                chunks.append(Chunk(kind="NUMP", start=token.start, end=tokens[end - 1].end,
                                     head="".join(item.text for item in tokens[index:end])))
             index += 1
         return chunks
@@ -222,7 +240,35 @@ def annotate_document(document: Document, annotator, *, with_chunks: bool = True
                 annotator.pos(clause.tokens)
         if with_chunks and hasattr(annotator, "chunk"):
             sentence.chunks = annotator.chunk(sentence)
+
+    _write_layers(document, annotator)
     return document
+
+
+def _write_layers(document: Document, annotator) -> None:
+    """把本次标注写成 layers 产物，供多 provider 并存对比（契约 1）。
+
+    同时保留 `token.pos` / `sentence.chunks` 作为默认 provider 的投影：
+    调用方直接用它们时不必关心 layers 的存在。
+    """
+    provider = getattr(annotator, "name", "unknown")
+    pos_spans: list[Span] = []
+    chunk_spans: list[Span] = []
+    for sentence in document.sentences():
+        for clause in sentence.clauses or []:
+            for token in clause.tokens:
+                if token.text:
+                    pos_spans.append(Span(start=token.start, end=token.end,
+                                          label=token.pos or "UNK"))
+        for chunk in sentence.chunks:
+            chunk_spans.append(Span(start=chunk.start, end=chunk.end,
+                                    label=normalize_chunk(chunk.kind),
+                                    extra={"head": chunk.head}))
+
+    document.layers[f"L2.pos:{provider}"] = LayerArtifact(
+        layer="L2.pos", provider=provider, spans=pos_spans)
+    document.layers[f"L2.chunk:{provider}"] = LayerArtifact(
+        layer="L2.chunk", provider=provider, spans=chunk_spans)
 
 
 def annotate(text: str, pos: str = "rule") -> Document:

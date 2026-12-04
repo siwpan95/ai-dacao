@@ -1,0 +1,12 @@
+{"id": "empty", "text": "", "note": "空串：不抛异常、0 块 0 句"}
+{"id": "punct_only", "text": "。。。！！！？？", "note": "纯标点：切分不崩，token 全是标点"}
+{"id": "blank_only", "text": "   \n\n\t  ", "note": "纯空白：0 块"}
+{"id": "long_no_stop", "text": "他推开门走进屋里看见桌上放着一本册子翻开第一页上面写着三个字他没有说话把册子合上放回原处然后转身出去了院子里没有人天已经黑了灯还亮着", "note": "超长单句：不递归溢栈"}
+{"id": "quote_nested", "text": "「他说：「走。」」", "note": "引号嵌套：收尾引号吸收正确"}
+{"id": "boundary_punct", "text": "他推开门。屋里没有人。", "note": "跨边界：第二句 span 不错位"}
+{"id": "mixed_latin", "text": "他说 OK，就这样。", "note": "中英混排：英文串不被拆坏"}
+{"id": "emoji", "text": "他笑了🙂然后走了。", "note": "emoji：不崩，归 UNK"}
+{"id": "decimal", "text": "3.14 是圆周率。", "note": "小数：不被误切成两句"}
+{"id": "fullwidth_digit", "text": "３个人站在那里。", "note": "全角数字：仍能识别为数词+量词"}
+{"id": "only_quotes", "text": "「」", "note": "空引号：不产生空句"}
+{"id": "repeat_punct", "text": "好……好——好！！", "note": "连续/组合标点：逐句切分不吞"}

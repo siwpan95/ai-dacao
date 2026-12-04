@@ -31,6 +31,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "packages" / "paixu"))
 
 from paixu.textpipe.annotate import annotate  # noqa: E402
+from paixu.textpipe.labels import normalize_chunk  # noqa: E402
 from paixu.textpipe.segment import verify_spans  # noqa: E402
 
 POS_FLOOR = 0.75
@@ -46,7 +47,7 @@ def load_gold(path: pathlib.Path) -> list[dict]:
 
 
 def score(rows: list[dict], show_errors: bool = False) -> dict:
-    correct = total = 0
+    correct = total = unknown = 0
     hit = pred_total = gold_total = 0
     span_problems: list[str] = []
     details: list[dict] = []
@@ -65,6 +66,7 @@ def score(rows: list[dict], show_errors: bool = False) -> dict:
                           if predicted[index] == expected[index])
         correct += row_correct
         total += len(expected)
+        unknown += sum(1 for _, pos in predicted if pos == "UNK")
 
         # gold 的 chunk 用「文字片段」而不是 offset：L1 会吃掉逗号，
         # 手写 offset 极易错位（实测第一版 16 个 chunk 里错了 6 个），
@@ -74,8 +76,8 @@ def score(rows: list[dict], show_errors: bool = False) -> dict:
             at = text.find(snippet)
             if at < 0:
                 continue
-            gold_chunks.add((kind, at, at + len(snippet)))
-        pred_chunks = {(chunk.kind, chunk.start, chunk.end)
+            gold_chunks.add((normalize_chunk(kind), at, at + len(snippet)))
+        pred_chunks = {(normalize_chunk(chunk.kind), chunk.start, chunk.end)
                        for sentence in document.sentences() for chunk in sentence.chunks}
         hit += len(gold_chunks & pred_chunks)
         pred_total += len(pred_chunks)
@@ -100,6 +102,8 @@ def score(rows: list[dict], show_errors: bool = False) -> dict:
         "pos_accuracy": round(correct / total, 4) if total else 0.0,
         "pos_correct": correct,
         "pos_total": total,
+        "pos_unk": unknown,
+        "pos_unk_rate": round(unknown / total, 4) if total else 0.0,
         "chunk_precision": round(precision, 4),
         "chunk_recall": round(recall, 4),
         "chunk_f1": round(f1, 4),
@@ -146,6 +150,8 @@ def main() -> int:
               f"{'通过' if report['chunk_f1'] >= CHUNK_FLOOR else '不达标'}"
               f"   (P {report['chunk_precision']:.2f} / R {report['chunk_recall']:.2f}"
               f" / {report['chunk_hit']}÷{report['chunk_gold']})")
+        print(f"{'UNK 比例':<14}{report['pos_unk_rate']:>10.3f}{'—':>10}  兜底占比"
+              f"   ({report['pos_unk']}/{report['pos_total']})")
         print(f"{'span 投影':<14}{len(report['span_problems']):>10}{0:>10}  "
               f"{'通过' if not report['span_problems'] else '不达标'}")
 
