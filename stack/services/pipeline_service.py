@@ -27,6 +27,8 @@ STAGE_SPECS = [
     ("eval", "金标评测"),
     ("review", "逐条评审"),
     ("select", "按置信度分档选样"),
+    ("adopt", "采纳：accept 的文本落到指定目录（幂等）"),
+    ("feedback", "回训：高置信 accept 进质量正样本（幂等、限量）"),
     ("evolve", "写进化信号"),
     ("span", "坐标/卡片校验"),
 ]
@@ -37,7 +39,8 @@ class PipelineService(Service):
 
     def __init__(self, ctx, config=None):
         super().__init__(ctx, "pipeline")
-        self.out = Path((config or {}).get("out", "output/pipeline")).resolve()
+        self.config = dict(config or {})
+        self.out = Path(self.config.get("out", "output/pipeline")).resolve()
         # 观测：一次 pipeline 一条 trace，每个 stage 一个 span。
         # 用 peasy 的 telemetry 而不是自建：trace 格式与 `peasy-ai trace doctor` 通用，
         # 排障时不用在两套格式之间对照。
@@ -183,6 +186,88 @@ class PipelineService(Service):
     def _stage_select(self, params: dict):
         return self.ctx.peasy.select(str(self.out / "archive"), str(self.out))
 
+    def _stage_adopt(self, params: dict):
+        """把 select 里 accept/top 的文本落到采纳目录。
+
+        **幂等**：按 id 去重，重复跑不会写两遍。
+        落点可配（`adopt_dir`），默认 `output/pipeline/accepted/`。
+        为什么不默认写进内容库：写进哪本书、哪个目录属于内容结构决策，
+        代码只负责「有落点、不重复、可追溯」，落点由配置决定。
+        """
+        source = self.out / "selected.jsonl"
+        if not source.is_file():
+            return {"skipped": "selected.jsonl 不存在"}
+        rows = [json.loads(line) for line in source.read_text("utf-8").splitlines() if line.strip()]
+        accepted = [row for row in rows if row.get("role") in ("accept", "top")]
+        if not accepted:
+            return {"accepted": 0, "added": 0}
+
+        target_dir = Path(self.config.get("adopt_dir") or (self.out / "accepted"))
+        target_dir.mkdir(parents=True, exist_ok=True)
+        target = target_dir / f"{time.strftime('%Y-%m-%d')}.jsonl"
+
+        seen = set()
+        if target.is_file():
+            for line in target.read_text("utf-8").splitlines():
+                if line.strip():
+                    try:
+                        seen.add(json.loads(line).get("id"))
+                    except json.JSONDecodeError:
+                        continue
+
+        added = 0
+        with target.open("a", encoding="utf-8") as handle:
+            for row in accepted:
+                if row.get("id") in seen:
+                    continue
+                record = {key: row.get(key) for key in
+                          ("id", "ts", "seed", "fingerprint", "template", "skeleton",
+                           "text", "slots", "peasy", "confidence", "p_good", "role")}
+                record["adopted_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+                handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+                added += 1
+        return {"accepted": len(accepted), "added": added, "target": str(target)}
+
+    def _stage_feedback(self, params: dict):
+        """把**高置信**的 accept 写成质量正样本，供下一轮训练使用。
+
+        只收 `p_good >= 0.8` 且最多 5 条：生成器的词库是段子域，
+        全量回流会把训练集拉向段子分布，污染金标意义。
+        去重按文本 sha256，与 `peasy_service.add_feedback` 共用同一份标签文件。
+        """
+        source = self.out / "selected.jsonl"
+        if not source.is_file():
+            return {"skipped": "selected.jsonl 不存在"}
+        rows = [json.loads(line) for line in source.read_text("utf-8").splitlines() if line.strip()]
+        picked = [row for row in rows
+                  if row.get("role") in ("accept", "top") and float(row.get("p_good") or 0) >= 0.8][:5]
+        if not picked:
+            return {"added": 0, "reason": "没有 p_good >= 0.8 的 accept"}
+
+        target = ROOT / "output" / "labels" / "quality.jsonl"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        seen = set()
+        if target.is_file():
+            for line in target.read_text("utf-8").splitlines():
+                if line.strip():
+                    seen.add(hashlib.sha256(json.loads(line)["text"].encode()).hexdigest()[:16])
+
+        from contracts import guard
+
+        added = 0
+        with target.open("a", encoding="utf-8") as handle:
+            for row in picked:
+                key = hashlib.sha256(row["text"].encode()).hexdigest()[:16]
+                if key in seen:
+                    continue
+                record = {"text": row["text"], "label": "good", "source": "pipeline_accept",
+                          "at": time.strftime("%Y-%m-%d %H:%M:%S")}
+                guard("label", record)
+                handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+                seen.add(key)
+                added += 1
+        return {"added": added, "candidates": len(picked)}
+
     def _stage_evolve(self, params: dict):
         return self.ctx.evolve.step()
 
@@ -200,6 +285,8 @@ class PipelineService(Service):
             "eval": self._stage_eval,
             "review": self._stage_review,
             "select": self._stage_select,
+            "adopt": self._stage_adopt,
+            "feedback": self._stage_feedback,
             "evolve": self._stage_evolve,
             "span": self._stage_span,
         }

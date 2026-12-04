@@ -1,0 +1,17 @@
+feat: 接通 pipeline 断点（adopt + feedback）；纠正两处判断
+
+断点实测：select 的 accept 没有下游消费者，链条停在这里
+- 新增 adopt stage：accept/top 落 adopt_dir（默认 output/pipeline/accepted/），按 id 幂等
+  实测 4 条入库、复跑 added=0
+- 新增 feedback stage：p_good>=0.8 的 accept 进 labels/quality.jsonl，最多 5 条、按 sha 去重
+  实测 candidates=2 / added=1、复跑 added=0
+- 全链 10 -> 12 stage，ok=True
+
+纠正两处判断（docs/PIPELINE-GAPS.md）：
+1. PKM 不是派生物：00-原子笔记有 28 条手写笔记，01-MOC 与 02-索引 三张表也是手写，
+   只有 index.json / graph.json / 标签索引.jsonl 是派生。此前说「应 gitignore」是错的
+2. 调研方向偏了：查了 monorepo/LFS，该查的是生成-筛选-采纳-回训闭环
+   补查：拒绝采样两个出口、CharacterFlywheel 三阶段、CIL 四步、HITL 人工介入点
+
+接不上的一段（已写明）：生成器词库是职场段子，内容库是小说，目标域不连续；
+用蜀山正文做 rerank 语料实测 3.2s 但分数无意义。需要先定「生成器服务段子还是小说」。

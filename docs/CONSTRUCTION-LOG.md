@@ -384,3 +384,28 @@ rejected: {"kept": "candidate in versions/, current unchanged"}
 README 补了「先决定要哪一种检出」与 `PKM/index.json` 的生成步骤——
 后者此前只在 CI 里出现，本地第一次 `status` 会直接 `FileNotFoundError`。
 
+| 断点修复 | 2026-12-05 | select 的 accept 无消费者（链条断在这里） -> 新增 adopt / feedback 两段 | 本轮 | 见 `docs/PIPELINE-GAPS.md` |
+
+## 两处判断纠正（记账）
+
+| 我的说法 | 事实 |
+|---|---|
+| `PKM/` 是派生物、应 gitignore | **错**。`00-原子笔记/` 有 28 条带 frontmatter 的手写笔记，`01-MOC/` 与 `02-索引/` 三张登记表也是手写；只有 `index.json` / `graph.json` / `标签索引.jsonl` 是派生物 |
+| 调研方向查 monorepo/LFS | **偏**。工具链问题该查「生成—筛选—采纳—回训」闭环；已补查拒绝采样、CharacterFlywheel、CIL、HITL |
+
+## 已接的两段
+
+- `adopt`：accept/top 落到 `adopt_dir`（默认 `output/pipeline/accepted/`），按 id 幂等；实测 4 条入库，复跑 added=0
+- `feedback`：`p_good >= 0.8` 的 accept 进 `output/labels/quality.jsonl`，最多 5 条、按 sha 去重；实测 candidates=2 / added=1，复跑 added=0
+
+全链从 10 stage 变 12 stage，`ok=True`。
+
+## 接不上的一段（核心）
+
+生成器词库是「打工人 / 凌晨三点的工位 / 需求变更群」，内容库是《蜀山》《华夏克苏鲁》
+《廓者未名夜》《战锤》。**生成域与内容域不连续**：
+accept 的段子写不进任何一本书；用《蜀山》正文做 rerank 语料是「拿仙侠口音给段子打分」
+（实测 3.2 s，分数无意义）。
+
+三条路都试过，结论一致：这不是接线问题，是目标域问题，需要定「生成器服务段子还是小说」。
+
