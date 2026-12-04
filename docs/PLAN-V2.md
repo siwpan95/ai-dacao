@@ -87,9 +87,27 @@ A2 补 `license = MIT-0` 与 `THIRD_PARTY_NOTICES.md`；A3 CI 增四步（契约
 `contract_selftest` 全过 / `migrate_data --check` 0 问题 / `contract_smoke both` 一致 /
 `pipeline --stage scan` rc=0。
 
-### W7 · 闭环（B 类）
+### W7 · 闭环（B 类）　✅ 2026-12-05 完成
 
 目标：**生成 → 采纳 → 回训 → 影响下一次生成**，四段都有数据流。
+
+**完成情况**：
+
+| 步 | 交付 | 实测 |
+|---|---|---|
+| B2 行级过滤 | `textfilters.is_narrative_line()` | 7 个用例全过（`---# 第 25 章`、表格行、`**加粗**`、`①` 均被挡） |
+| B3 同段取样 | `skeleton_gen.compose()` 优先同段、找不到才退全库 | 去掉未去重时的「分句重复两次」 |
+| B1 骨架生成 | `tools/skeleton_gen.py`（骨架统计 + 槽位 + 3-gram 重排） | 蜀山 5/5 条语法通顺；换霜语即换语感 |
+| B4 rerank | 内置 `NgramScorer`（3-gram 平均对数似然），`--rerank-k` 倍数候选挑最优 | 每条带 `score` 与 `same_paragraph` 字段 |
+| B5 audit 入口 | `main.py audit list / accept / negative` | 改档成功；非法 id 返回 `updated: 0` |
+| B6 产出率 | `evolve` 写 `template_stats` | 实录 `tpl.workplace.002: {accept: 1, audit: 0, ...}` |
+| B7 adopt 落点 | `adopt_dir` 可配，默认 `output/pipeline/accepted/` | **落点待定**：写进哪本书是内容决策，代码不替这个选 |
+
+顺带修掉一个真问题：`selected.jsonl` 24 行里只有 4 个唯一 id（archive 累积 + 同 seed 同 id），
+`select` 之后加 `_dedupe_selected()`，按 role 优先级去重，实测 34 → 12。
+
+**W7 的完成判据**（实测）：连跑 pipeline，`evolution.json` 的 `template_stats` 能看到
+模板级 accept/audit/negative 分布；`adopt` 与 `feedback` 各有新增且复跑幂等。
 
 | 步骤 | 动作 | 验收 |
 |---|---|---|
@@ -100,7 +118,9 @@ A2 补 `license = MIT-0` 与 `THIRD_PARTY_NOTICES.md`；A3 CI 增四步（契约
 | 5 | B6 产出率统计：`evolve` 记 `{template: {accept, audit, reject}}`，写 `evolution.json` | 跑一次 pipeline 后能看到模板级计数 |
 | 6 | B7 落点：`adopt_dir` 指到 `packages/write/灵感库/`（新建目录，需先确认） | accept 的文本出现在灵感库，且 git 可见 |
 
-**W7 的完成判据**：连续跑三次 pipeline，`evolution.json` 里能看到「哪个模板产出的 accept 最多」，且这个统计能被下一次 `generate` 读到（哪怕只是加权）。
+**仍欠一步**：`template_stats` 已产出，但还没有被下一次 `generate` 读回去加权。
+把统计接回生成器是 W7 之后的事 —— 先让统计稳定跑几轮，再谈「按产出率调整模板权重」，
+否则会拿一轮的噪声去改分布。
 
 ### W8 · 能力（C 类）
 

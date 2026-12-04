@@ -6,6 +6,8 @@
 """
 from __future__ import annotations
 
+import re
+
 PAIRS = [("（", "）"), ("「", "」"), ("“", "”"), ("《", "》"), ("(", ")")]
 BAD_TAIL = ("，", "、", "：", "；", "…", "—", "（", "「", "“")
 SKIP_HEAD = ("第", "序", "楔子", "尾声", "作者", "——", "*")
@@ -36,3 +38,30 @@ def is_narrative_name(path) -> bool:
     if name.startswith("_"):
         return False
     return not any(marker in name for marker in NON_NARRATIVE_MARKERS)
+
+# 行内标记：`---# 第 25 章`、`| 表格 |`、`**加粗**`、```代码块``` 都不该进语料。
+# 实测里这些是骨架原型第 3 条 `）（---# 第 25 章 背面夜里` 的来源。
+_INLINE_MARKERS = ("**", "|", "```", "---", "___", "<!--", "-->")
+_CHAPTER = re.compile(r"第\s*[0-9一二三四五六七八九十百千]+\s*[章节回卷]")
+
+
+def is_narrative_line(line: str) -> bool:
+    """行级过滤：判断一行是否为叙事正文。
+
+    与 `acceptable()` 分工：那个管「句子本身的形状」（括号配对、结尾、句末标点），
+    这个管「这一行是不是正文」，两者都要过。
+    """
+    text = line.strip()
+    if not text:
+        return False
+    if text.startswith(("#", "|", ">", "-", "*", "+", "`", "\t")):
+        return False
+    if any(marker in text for marker in _INLINE_MARKERS):
+        return False
+    if _CHAPTER.search(text) and len(text) < 40:
+        # 「第 25 章」出现在短行里基本是标题；长句里出现可能是正文叙述，放过
+        return False
+    # 表格行的特征是多个竖线或制表符，已在上面覆盖；这里再挡一类全角序号
+    if text[0] in "①②③④⑤⑥⑦⑧⑨⑩":
+        return False
+    return True

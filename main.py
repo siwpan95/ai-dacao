@@ -84,6 +84,27 @@ async def run(args) -> int:
             ok = bool(state.get("ok"))
         return 0 if ok else 1
 
+    if args.command == "audit":
+        if args.audit_cmd == "list":
+            rows = ctx.peasy.audit_list(args.limit)
+            if not rows:
+                print("没有待复核的 audit 条目")
+                return 0
+            print(f"{'id':<18}{'p_good':>7}{'模板':<22}text")
+            for row in rows:
+                text = str(row.get("text", ""))[:36]
+                print(f"{row.get('id', ''):<18}{float(row.get('p_good') or 0):>7.3f}"
+                      f"{str(row.get('template', '')):<22}{text}")
+            print(f"\n共 {len(rows)} 条待复核（上限 {args.limit}）")
+            return 0
+        try:
+            result = ctx.peasy.audit_set(args.item_id, args.audit_cmd)
+        except ValueError as exc:
+            print(f"失败：{exc}", file=sys.stderr)
+            return 1
+        print(result)
+        return 0 if result.get("updated") else 1
+
     if args.command == "feedback":
         result = ctx.peasy.add_feedback(args.role, args.limit)
         print(result)
@@ -192,6 +213,13 @@ def cli() -> int:
     pipeline.add_argument("--stage", default="", help="只跑指定 stage，逗号分隔（eval 或 eval,train）")
     pipeline.add_argument("--list-stages", dest="list_stages", action="store_true",
                           help="列出全部 stage 与依赖说明")
+    audit = sub.add_parser("audit", help="复核 select 分出的 audit 档")
+    audit_sub = audit.add_subparsers(dest="audit_cmd", required=True)
+    audit_sub.add_parser("list").add_argument("--limit", type=int, default=20)
+    for decision, help_text in (("accept", "判为好，转入采纳"), ("negative", "判为坏，转入负样本")):
+        child = audit_sub.add_parser(decision, help=help_text)
+        child.add_argument("--id", dest="item_id", required=True)
+
     feedback = sub.add_parser("feedback")
     feedback.add_argument("--role", choices=("good", "bad"), default="good")
     feedback.add_argument("--limit", type=int, default=5)

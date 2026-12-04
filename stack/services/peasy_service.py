@@ -277,6 +277,56 @@ class PeasyService(Service):
         return {"selected": result.get("selected", 0), **counts, "path": result.get("path", "")}
 
     # ------------------------------------------------------------------
+    def audit_list(self, limit: int = 20) -> list[dict]:
+        """列出待人工看的 audit 档（`select` 分出来但没定性的那批）。"""
+        path = ROOT / "output" / "pipeline" / "selected.jsonl"
+        if not path.is_file():
+            return []
+        rows = [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+        # 去重是防御性的：正常情况下 select 已经去过重，但历史文件可能还带着重复
+        seen, pending = set(), []
+        for row in rows:
+            if row.get("role") != "audit":
+                continue
+            key = str(row.get("id") or "")
+            if key in seen:
+                continue
+            seen.add(key)
+            pending.append(row)
+        return pending[:limit]
+
+    def audit_set(self, item_id: str, decision: str) -> dict:
+        """把一条 audit 定性为 accept 或 negative，写回 `selected.jsonl`。
+
+        只改 `role` 字段，其余字段原样保留 —— 这一步的产出会同时被 `adopt`
+        （落采纳目录）与 `evolve`（统计）读到，所以不能重写整行。
+        """
+        if decision not in ("accept", "negative"):
+            raise ValueError(f"decision 只能是 accept / negative，收到 {decision}")
+        path = ROOT / "output" / "pipeline" / "selected.jsonl"
+        if not path.is_file():
+            return {"updated": 0, "error": "selected.jsonl 不存在"}
+        lines = path.read_text("utf-8").splitlines()
+        updated, found = 0, None
+        out = []
+        for line in lines:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if row.get("id") == item_id:
+                if row.get("role") != "audit":
+                    raise ValueError(f"{item_id} 的 role 是 {row.get('role')}，不是 audit")
+                row["role"] = decision
+                row["audited_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+                updated = 1
+                found = row
+            out.append(json.dumps(row, ensure_ascii=False))
+        if not updated:
+            return {"updated": 0, "error": f"未找到 {item_id}"}
+        path.write_text("\n".join(out) + "\n", encoding="utf-8")
+        return {"updated": 1, "id": item_id, "role": found.get("role"),
+                "template": found.get("template")}
+
     def add_feedback(self, role: str = "good", limit: int = 5) -> dict:
         path = ROOT / "output" / "pipeline" / "selected.jsonl"
         if not path.is_file():

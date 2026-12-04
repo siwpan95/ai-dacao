@@ -18,12 +18,22 @@ class EvolveService(Service):
     def step(self) -> dict:
         selected = self.out / "selected.jsonl"
         roles = {"accept": 0, "audit": 0, "negative": 0, "top": 0}
+        # 模板级产出率：哪个模板产出的 accept 多，是「回到生成器」的唯一依据。
+        # 之前只记全局计数，等于知道「这轮还行」，但不知道「哪个模板行」。
+        template_stats: dict[str, dict[str, int]] = {}
         if selected.is_file():
             for line in selected.read_text("utf-8").splitlines():
                 if line.strip():
-                    role = json.loads(line).get("role")
+                    row = json.loads(line)
+                    role = row.get("role")
                     if role in roles:
                         roles[role] += 1
+                    template = str(row.get("template") or "")
+                    if template:
+                        slot = template_stats.setdefault(
+                            template, {"accept": 0, "audit": 0, "negative": 0, "top": 0})
+                        if role in slot:
+                            slot[role] += 1
         if roles["accept"] > 0:
             action = "promote_accept"
         elif roles["top"] > 0:
@@ -37,7 +47,8 @@ class EvolveService(Service):
         if state_path.is_file():
             train = json.loads(state_path.read_text("utf-8")).get("stages", {}).get("train", {}).get("result", {})
         record = {"ts": time.strftime("%Y-%m-%d %H:%M:%S"), "roles": roles, "action": action,
-                  "best_mode": train.get("best_mode"), "candidates": train.get("candidates")}
+                  "best_mode": train.get("best_mode"), "candidates": train.get("candidates"),
+                  "template_stats": template_stats}
         history = self.out / "evolution.json"
         rows = json.loads(history.read_text("utf-8")) if history.is_file() else []
         rows.append(record)

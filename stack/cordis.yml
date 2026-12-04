@@ -19,6 +19,10 @@ services:
   - id: pipeline
     config:
       out: output/pipeline
+      # 生成模式：template（paixu 手写模板，职场段子域）| skeleton（按书统计骨架，换书即换域）
+      generate_mode: template
+      # skeleton 模式下必填：指向某本书的目录（其 正文/ 子目录会被统计）
+      # skeleton_corpus: packages/write/蜀山之撼天凡蚁登天路漫漫
   - id: span
     config:
       # tokenizer 默认取仓内词表（vendor/tokenizer/），保证换机评测口径一致；

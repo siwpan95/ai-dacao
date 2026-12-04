@@ -163,6 +163,49 @@ class PipelineService(Service):
         return self.ctx.paixu.scan().splitlines()[0]
 
     def _stage_generate(self, params: dict):
+        """两种生成模式，用 `generate_mode` 切。
+
+        - `template`（默认）：paixu 的 33 个手写模板 + 手写词库，写的是职场段子域；
+        - `skeleton`：`tools/skeleton_gen.py`，骨架与槽位都从 `skeleton_corpus` 指向的
+          那本书统计，换书即换域（实测 5/5 条语法通顺，见 docs/PIPELINE-GAPS.md）。
+
+        默认仍是 template：切模式会改变产出分布，不应该是隐式的。
+        """
+        mode = str(self.config.get("generate_mode") or "template").lower()
+        if mode == "skeleton":
+            corpus = self.config.get("skeleton_corpus")
+            if not corpus:
+                return {"skipped": "skeleton 模式需要 skeleton_corpus"}
+            # 与 template 模式的产物分开存：混在一个目录里，review/select 会把两种
+            # 分布的文本一起分档，统计就没意义了（实测 37 条里混进了 5 条骨架产物）
+            archive = self.out / "archive-skeleton"
+            archive.mkdir(parents=True, exist_ok=True)
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "tools" / "skeleton_gen.py"),
+                 "-n", str(params["n"]), "--seed", str(params["seed"]),
+                 "--corpus", str(corpus), "--json"],
+                cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
+            )
+            if result.returncode != 0:
+                raise RuntimeError(f"skeleton 生成失败：{(result.stderr or '')[-200:]}")
+            payload = json.loads(result.stdout)
+            items = payload.get("items") or []
+            stamp = time.strftime("%Y-%m-%d %H:%M:%S")
+            target = archive / f"skeleton-{time.strftime('%Y%m%d-%H%M%S')}.jsonl"
+            with target.open("w", encoding="utf-8") as handle:
+                for item in items:
+                    handle.write(json.dumps({
+                        "id": item["id"], "ts": stamp, "seed": params["seed"],
+                        "fingerprint": "", "template": f"skeleton:{item['skeleton']}",
+                        "skeleton": item["skeleton"], "text": item["text"], "slots": {},
+                        "ngram_score": item.get("score"),
+                        "same_paragraph": item.get("same_paragraph"),
+                    }, ensure_ascii=False) + "\n")
+            return {"mode": "skeleton", "corpus": str(corpus),
+                    "paragraphs": payload.get("paragraphs"),
+                    "shapes": payload.get("shapes"),
+                    "written": len(items), "path": str(target)}
+
         return self.ctx.paixu.generate(params["n"], params["seed"], str(self.out / "archive"))
 
     def _stage_check(self, params: dict):
@@ -183,8 +226,48 @@ class PipelineService(Service):
     def _stage_review(self, params: dict):
         return self.ctx.peasy.review_archive(str(self.out / "archive"))
 
+    # role 的优先级：同一个 id 被多次选出时，保留最能代表它的那条
+    ROLE_RANK = {"accept": 3, "top": 2, "audit": 1, "negative": 0}
+
+    def _dedupe_selected(self) -> dict:
+        """按 id 去重 `selected.jsonl`。
+
+        为什么需要：`archive/` 会累积多轮产物，同一个 seed 生成同样的文本也就同样的 id，
+        `select` 每次都把它们全读一遍再写出来。实测 24 行里只有 4 个唯一 id ——
+        `audit list` 会重复显示，`audit_set` 会改到多行。
+        去重规则：同 id 保留 role 优先级最高的；同级保留 ts 最新的。
+        """
+        path = self.out / "selected.jsonl"
+        if not path.is_file():
+            return {"before": 0, "after": 0}
+        rows = []
+        for line in path.read_text("utf-8").splitlines():
+            if line.strip():
+                try:
+                    rows.append(json.loads(line))
+                except json.JSONDecodeError:
+                    continue
+        best: dict[str, dict] = {}
+        for row in rows:
+            key = str(row.get("id") or "")
+            if not key:
+                continue
+            current = best.get(key)
+            rank = (self.ROLE_RANK.get(str(row.get("role")), -1), str(row.get("ts") or ""))
+            if current is None or rank > (self.ROLE_RANK.get(str(current.get("role")), -1),
+                                          str(current.get("ts") or "")):
+                best[key] = row
+        if len(best) != len(rows):
+            path.write_text(
+                "\n".join(json.dumps(row, ensure_ascii=False) for row in best.values()) + "\n",
+                encoding="utf-8",
+            )
+        return {"before": len(rows), "after": len(best)}
+
     def _stage_select(self, params: dict):
-        return self.ctx.peasy.select(str(self.out / "archive"), str(self.out))
+        result = self.ctx.peasy.select(str(self.out / "archive"), str(self.out))
+        result["dedupe"] = self._dedupe_selected()
+        return result
 
     def _stage_adopt(self, params: dict):
         """把 select 里 accept/top 的文本落到采纳目录。

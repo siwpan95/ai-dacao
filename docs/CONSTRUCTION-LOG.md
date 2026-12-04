@@ -53,7 +53,7 @@
 `tools/contract_selftest.py`：15 条坏数据必须报错且带字段路径、3 条合法数据必须通过、7 个 schema 的关键字必须都被实现。
 实测全过。没有这层，「0 问题」可能只是校验器不工作。
 
-| T20（提前） | 2026-12-05 | 训练后无条件改现役 → **金标门否决** | 本轮 | 提前实施：这是 P0 级污染源 |
+- **T20（提前）** 2026-12-05：训练后无条件改现役 → **金标门否决**（本轮，P0 级污染源）
 
 ## T20 为什么必须提前（施工中发现的第三个真缺陷）
 
@@ -251,7 +251,7 @@ if promoted:
 `parse_known_args` 组合会把 `--gold x` 拆成 `extra=["--gold"]` 与 `rest=["x"]`，
 值丢失。改成直接透传 `sys.argv[2:]`，不再维护两份参数表。
 
-| T13 | 2026-12-05 | stage 是 10 个 lambda → 命名方法 + `stages_map()` | 本轮 | 行为不变：全链 10 个 ok，单 stage 仍保留 10 条记录 |
+- **T13** 2026-12-05：stage 是 10 个 lambda → 命名方法 + `stages_map()`（行为不变，全链 10 个 ok，单 stage 保留 10 条记录）
 
 ## T13 与清单形式的偏离
 
@@ -311,7 +311,7 @@ rejected: {"kept": "candidate in versions/, current unchanged"}
 
 顺带修掉：同一秒内连续训练会撞版本号并覆盖前一个 pkl；三处测试硬编码 `1.12.0` 改为读 `_version.VERSION`。
 
-| T21 | 2026-12-05 | pipeline 无观测 → 每 stage 一个 span + `main.py trace` | 本轮 | 一次运行一条 trace，10 个 span 对应 10 个 stage |
+- **T21** 2026-12-05：pipeline 无观测 → 每 stage 一个 span + `main.py trace`（一次运行一条 trace，10 个 span）
 
 ## T21 的一个命名澄清
 
@@ -365,7 +365,7 @@ rejected: {"kept": "candidate in versions/, current unchanged"}
 | `pipeline -n 1` | ok=True，10 stage，train held，eval 0.672 |
 | `docs` 顶层 md | 7 个（目标 <=8） |
 
-| 拆仓决策 | 2026-12-05 | 无明文档 -> `docs/REPO-SPLIT-DECISION.md`（含四条实测） | 本轮 | 结论：暂不物理拆仓，用 partial clone；拆法与触发条件写全 |
+- **拆仓决策** 2026-12-05：无明文档 -> `docs/REPO-SPLIT-DECISION.md`（含四条实测）（本轮；结论：暂不物理拆仓，用 partial clone；拆法与触发条件写全）
 
 ## 拆仓决策的四条实测
 
@@ -384,7 +384,7 @@ rejected: {"kept": "candidate in versions/, current unchanged"}
 README 补了「先决定要哪一种检出」与 `PKM/index.json` 的生成步骤——
 后者此前只在 CI 里出现，本地第一次 `status` 会直接 `FileNotFoundError`。
 
-| 断点修复 | 2026-12-05 | select 的 accept 无消费者（链条断在这里） -> 新增 adopt / feedback 两段 | 本轮 | 见 `docs/PIPELINE-GAPS.md` |
+- **断点修复** 2026-12-05：select 的 accept 无消费者（链条断在这里） -> 新增 adopt / feedback 两段（本轮；见 `docs/PIPELINE-GAPS.md`）
 
 ## 两处判断纠正（记账）
 
@@ -409,7 +409,7 @@ accept 的段子写不进任何一本书；用《蜀山》正文做 rerank 语�
 
 三条路都试过，结论一致：这不是接线问题，是目标域问题，需要定「生成器服务段子还是小说」。
 
-| 方案 | 2026-12-05 | 无「接下来做什么」的口径 -> `docs/PLAN-V2.md` | 本轮 | 15 条缺口 / 四个批次 / 四件不做 |
+- **方案** 2026-12-05：无「接下来做什么」的口径 -> `docs/PLAN-V2.md`（本轮；15 条缺口 / 四个批次 / 四件不做）
 
 ## PLAN-V2 的三条自纠（避免带着错误前提做计划）
 
@@ -420,4 +420,22 @@ accept 的段子写不进任何一本书；用《蜀山》正文做 rerank 语�
 | CI「零证明力」 | **部分不成立**，现跑 status / gold schema / paixu tests / PKM build 四步；缺的是契约自检、迁移检查、双 transport 冒烟、eval |
 
 外部报告是快照，四条待办里两条已被后续修改覆盖。归档时标了过期项，但没有逐条复核 —— 这次补上了。
+
+- **W7** 2026-12-05：环未闭（accept 无下游）-> 骨架生成 + audit 入口 + 产出率统计（本轮；见 `docs/PLAN-V2.md` W7）
+
+## W7 的六个交付与实测
+
+| 交付 | 文件 | 实测 |
+|---|---|---|
+| 行级过滤 | `tools/textfilters.py: is_narrative_line` | 7 用例全过 |
+| 骨架生成 | `tools/skeleton_gen.py`（约 200 行） | 蜀山 5/5 通顺；`--list-books` 报 12/32 可用 |
+| 同段取样 | `skeleton_gen.compose` | 修掉「分句重复两次」 |
+| n-gram 重排 | `skeleton_gen.NgramScorer` | 每条带 score |
+| audit 入口 | `main.py audit list/accept/negative` | 改档成功，非法 id `updated: 0` |
+| 产出率 | `evolve` 的 `template_stats` | 实录模板级 accept/audit 计数 |
+
+顺带修 `selected.jsonl` 重复：34 行 → 12 行（按 role 优先级去重）。
+
+`skeleton` 模式的产物写 `archive-skeleton/`，与 template 的 `archive/` 分开 ——
+混在一起时 review 会把两种分布一起分档（实测 37 条里混进 5 条骨架产物）。
 
