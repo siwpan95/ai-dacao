@@ -25,7 +25,6 @@ import argparse
 import hashlib
 import json
 import pathlib
-import re
 import sys
 
 import numpy as np
@@ -34,6 +33,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "packages" / "paixu"))
 sys.path.insert(0, str(ROOT / "tools"))
 
+from paixu.textpipe import build_document  # noqa: E402
 from textfilters import is_narrative_line, is_narrative_name  # noqa: E402
 
 DEFAULT_VOCAB = ROOT / "output" / "tokenizer" / "qwen2-1.5b-tokenizer.json"
@@ -72,32 +72,24 @@ def main() -> int:
     kept_blocks = 0
     for path in files:
         text = path.read_text("utf-8-sig", errors="ignore")
+        # 切分走 L1（`build_document`），与 skeleton_gen / span 用同一条链。
+        # 以前这里自己 `re.split` 一遍，改 L1 就得记得同步改 —— 迟早忘。
+        document = build_document(text, line_filter=is_narrative_line)
         ids_this: list[int] = []
-        # 按**段落**切，不是按行：行级 eos 会让模型学成「一行就结束」
-        # （实测语料 119K 行 / 1.93M token，平均一行只有 16 token，采样每条只出 10 来字）。
-        # 段落是语义单元，段长 20–60 token，模型才有机会写出完整的一段。
-        for block in re.split(r"\n\s*\n", text):
-            parts: list[str] = []
-            for line in block.splitlines():
-                if not is_narrative_line(line):
-                    dropped_lines += 1
-                    continue
-                kept_lines += 1
-                parts.append(line.strip())
-            if not parts:
+        for block in document.blocks:
+            body = block.text
+            if not body.strip():
                 continue
-            body = "".join(parts) if all(p.endswith(("。", "！", "？", "」", "”")) for p in parts) \
-                else "，".join(parts)
             block_ids = tokenizer.encode(body)
             if not block_ids:
                 continue
             kept_blocks += 1
             ids_this.extend(block_ids)
+            kept_lines += block.sentence_count
         if not ids_this:
             continue
         # eos 只加在**文件末尾**（一个文件 ≈ 一章）。段内加 eos 会让模型学成
         # 「写十几字就结束」：实测平均段长 16.8 token，采样每条只出 10 来字。
-        # 章末 eos 让模型学「这一章写完了」，中间则是连续文本。
         ids_this.append(eos)
         stream.extend(ids_this)
         per_file.append({"file": str(path.relative_to(ROOT)), "tokens": len(ids_this)})
