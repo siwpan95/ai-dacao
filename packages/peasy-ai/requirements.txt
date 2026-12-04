@@ -1,7 +1,0 @@
-# easy-ai dependencies (auto-generated 2026-08-20)
-jieba
-numpy
-
-# 2026-11-12 依赖治理补充（启动验证缺口）
-openpyxl
-scikit-learn
