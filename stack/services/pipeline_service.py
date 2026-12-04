@@ -48,6 +48,40 @@ class PipelineService(Service):
             digest.update(b"no-git")
         return digest.hexdigest()[:12]
 
+    def _file_sha(self, path: pathlib.Path) -> str:
+        return hashlib.sha256(path.read_bytes()).hexdigest()[:16] if path.is_file() else "missing"
+
+    def _model_version(self) -> str:
+        meta = ROOT / "output" / "models" / "peasy" / "meta.json"
+        if not meta.is_file():
+            return "none"
+        try:
+            return json.loads(meta.read_text(encoding="utf-8")).get("version", "none")
+        except Exception:  # noqa: BLE001
+            return "unreadable"
+
+    def _input_hash(self, name: str, n: int, seed: int) -> str:
+        """每个 stage 的输入指纹。
+
+        为什么必须逐 stage：旧实现只有一个全局 fingerprint，且不含训练集。
+        后果是「改了 data/train.jsonl 后 --resume 跳过 train，继续用旧模型」——
+        没有任何提示。逐 stage 之后，改数据只会重跑依赖数据的 stage，
+        生成与扫描仍可跳过。
+        """
+        digest = hashlib.sha1(name.encode())
+        if name == "generate":
+            digest.update(f"{n}:{seed}".encode())
+        elif name == "train":
+            digest.update(self._file_sha(ROOT / "data" / "train.jsonl").encode())
+        elif name == "eval":
+            digest.update(self._file_sha(ROOT / "eval" / "gold.jsonl").encode())
+            digest.update(self._model_version().encode())
+        elif name in ("review", "select"):
+            digest.update(self._file_sha(self.out / "archive" / "gen.jsonl").encode())
+        elif name == "evolve":
+            digest.update(self._file_sha(self.out / "selected.jsonl").encode())
+        return digest.hexdigest()[:12]
+
     def _eval(self) -> dict:
         result = subprocess.run([sys.executable, str(ROOT / "tools" / "eval_gold.py")],
                                 cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -90,16 +124,29 @@ class PipelineService(Service):
             ("span", lambda: self.ctx.span.check_file(str(self.ctx.write.root / "零件库" / "02-制度型零件.md"))),
         ]
         for name, fn in stages:
-            if resume and state.get("stages", {}).get(name, {}).get("ok"):
+            input_hash = self._input_hash(name, n, seed)
+            previous = state.get("stages", {}).get(name, {})
+            if resume and previous.get("ok") and previous.get("input_hash") == input_hash:
+                previous["status"] = "skipped"
+                state["stages"][name] = previous
                 continue
-            started = time.perf_counter()
+            started_at = time.strftime("%H:%M:%S")
+            clock = time.perf_counter()
             try:
                 result = fn()
-                state["stages"][name] = {"ok": True, "result": result,
-                                          "ms": round((time.perf_counter() - started) * 1000, 1)}
+                state["stages"][name] = {
+                    "status": "ok", "ok": True, "result": result,
+                    "started": started_at, "ended": time.strftime("%H:%M:%S"),
+                    "input_hash": input_hash,
+                    "ms": round((time.perf_counter() - clock) * 1000, 1),
+                }
             except Exception as exc:  # noqa: BLE001
-                state["stages"][name] = {"ok": False, "error": str(exc)[:300],
-                                          "ms": round((time.perf_counter() - started) * 1000, 1)}
+                state["stages"][name] = {
+                    "status": "failed", "ok": False, "error": str(exc)[:300],
+                    "started": started_at, "ended": time.strftime("%H:%M:%S"),
+                    "input_hash": input_hash,
+                    "ms": round((time.perf_counter() - clock) * 1000, 1),
+                }
                 self._save(state)
                 return state
             self._save(state)

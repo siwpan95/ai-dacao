@@ -113,3 +113,26 @@ T14 改 state 结构时把两者分开（`trained_version` / `active_version`）
 遗留：`ports/others.py` 的四个端口目前只有声明，`pipeline` 仍直接调 `ctx.write` / `ctx.paixu`。
 按清单「先做五个，够用就停」，端口化在 W3 拆 stage 时一并接（stage 函数收端口，而不是收 ctx）。
 
+| T14 | 2026-12-05 | stage 项只有 `ok/result/ms` → 加 `status/started/ended/input_hash` | 本轮 | `pipeline-state.v1` 契约 0 问题 |
+| T15 | 2026-12-05 | 全局 fingerprint（**不含训练集**）→ 逐 stage `input_hash` | 本轮 | 见下方实测 |
+
+## T15 修的是「改了数据也不重训」
+
+旧 `_fingerprint()` 只含 `n` / `seed` / `gold.jsonl` / `git HEAD`，**不含 `data/train.jsonl`**。
+`--resume` 时指纹不变 → 跳过 train → 继续用旧模型，且没有任何提示。
+
+改成逐 stage 的 `input_hash` 后（`train` 看数据集 sha，`eval` 看金标 sha + 现役模型版本，
+`generate` 看 n/seed，`review`/`select` 看 archive，`evolve` 看 selected）：
+
+```
+改一行 data/train.jsonl 后 --resume：
+scan skipped · generate skipped · check skipped · gate skipped
+train OK   ← 只重跑依赖数据的这一项
+eval skipped · review skipped · select skipped · evolve skipped · span skipped
+```
+
+恢复数据后再 resume，train 又跑一次（hash 回到旧值，与上次记录的不同），其余仍跳过。
+
+`eval` 在 train 之后 skip 是**正确的**：train 被金标门拦下、模型版本未变，
+所以 eval 的输入（金标 + 模型版本）没变。若 train 真的晋级，`eval` 的 hash 会变并重跑。
+
