@@ -553,3 +553,58 @@ main.py eval --gold gold.v2     → v2 金标 125 条：accuracy 0.672（v2 未�
 - **判官保持 char**：`mlp:token` 实测 0.503（接近随机）vs `mlp:char` 0.899，
   token 特征对文笔判断几乎无信息量，换 tokenizer 不会改善判官
 
+## F1 文本处理框架（2026-12-05，`docs/FRAMEWORK-V3.md`）
+
+按原始要求重做：「框架先搭全，默认不启用；按需启用，不是按需增量」。
+此前三次用现状当需求（零依赖、parser 不做、write 侧无工具），已在计划书第一节逐条纠正。
+
+### 交付
+
+| 层 | 文件 | 默认状态 |
+|---|---|---|
+| L0 规范化 | `packages/paixu/paixu/textpipe/normalize.py` | **开**（`zh_prose`） |
+| L1 切分 | 同包 `segment.py`（章/段/句/子句/词） | **开** |
+| L2 标注 | 同包 `annotate.py`（词性/短语块/依存占位） | **关**（`off`） |
+| L3 结构 | 同包 `types.py`（Document/Block/Sentence/Clause/Token） | — |
+
+### 口径统一（F1 的核心验收）
+
+三处括号口径此前互不一致：`count.py` 要求全角括号数为 0、`extract.py` 直接 strip、
+我的 `textfilters.PAIRS` 做配对校验。现在 `normalize.measure()` **逐项复刻 count.py**，
+由 `tools/test_normalize_parity.py` 对拍：
+
+```
+对拍 6 个真实文件 × 8 字段（han/paren/quote_l/quote_r/half/cont/paras/titles）
+→ 0 处差异
+```
+
+### 句切分的边界（新增能力）
+
+按标点裸切会把收尾引号甩到下一句，对白归属就丢了。实测 6 条用例全过：
+
+| 输入 | 输出 |
+|---|---|
+| `他推开门。」` | 1 句 |
+| `「走。」他说。` | 2 句 |
+| `好……` | 1 句（连续标点不拆） |
+| `真的吗？！` | 1 句 |
+| `甲。乙！丙？` | 3 句 |
+
+### 为什么不加 `textpipe` 的 cordis 配置
+
+因为**还没有服务消费它**。刚吃过「配置有值但挡死更好路径」的亏两次
+（`input_hash` 指向不存在的 `gen.jsonl`、`tokens` 写死 GGUF），
+这次不先写空配置 —— F2 有消费方时再加。
+
+### 为什么句法模型不随仓分发（这次理由站得住）
+
+| 工具 | 源码许可 | 模型许可 |
+|---|---|---|
+| HanLP 2.x | Apache-2.0 | 中文模型「**仅供研究与教学使用**」，多语种 CC BY-NC-SA 4.0 |
+| Stanford CoreNLP | **GPL-3** | — |
+| jieba | MIT | 无模型（词典） |
+
+分发即违约，与 MIT-0 冲突。所以 `annotate.ExternalAnnotator` 只留接口：
+未装库时报明确错误并提示许可约束，不静默降级 ——
+静默降级会让人以为在用句法，实际拿的是空结果。
+

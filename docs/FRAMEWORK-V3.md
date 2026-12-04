@@ -1,0 +1,205 @@
+# FRAMEWORK-V3：文本处理分层框架
+
+> 立此文档的原因：我此前三次用「现状」当「需求」——「零三方依赖」是现状，
+> 「parser 做不了」是推断，都被我写成了约束。这份计划书按原始要求重写：
+> **把框架搭全，默认不启用；按需启用，不是按需增量。**
+
+## 一、三处判断纠错（含实证）
+
+| 我说过 | 事实 | 性质 |
+|---|---|---|
+| 「write 侧没有括号工具」 | `通用润色包/tools/count.py` 计数全角括号并要求为 0；`extract.py` 用 `strip("（）()")` 去括号 | **我没查** |
+| 「零三方依赖是定位」（用来否决 parser） | 那是**现状描述**。现状不等于需求；锁死依赖会挡住后面所有层 | **把现状当需求** |
+| 「骨架生成不需要句法树，所以不做 parser」 | 理由不成立：需求会变，且「不做」应该是配置项而不是能力缺失 | **用当下需求封死未来** |
+
+第三条还有一个后果：三处括号口径互不一致（`count.py` 要求 0 个、`extract.py` 直接 strip、
+我的 `textfilters.PAIRS` 做配对校验）。**这正是「按需增量」的产物** ——
+每遇到一个需求补一处，没有统一层。
+
+## 二、调研结论
+
+### 2.1 组件化是共识（三家架构一致）
+
+| 框架 | 机制 | 可借鉴的点 |
+|---|---|---|
+| spaCy | `config` 里声明 `pipeline = ["tok2vec","tagger","parser","ner"]`，可 `disable` / `exclude`；registry + entry points 注册组件 | **声明式装配**：pipeline 是配置，不是代码路径 |
+| Stanza | `Pipeline('zh', processors='tokenize,pos,depparse')` | **按处理器列表组合**，只加载用到的 |
+| HanLP | `Component` 抽象根 + `Pipe`（算法 + 输入字段 + 输出字段绑定）+ `Pipeline`；可 save/load 为 JSON | **输入/输出字段显式声明**，组件间靠 Document 交换 |
+
+三家的共同点：**能力是组件，装配是配置，缺失的组件不影响其他组件**。
+这正好解决「默认不启用但要能启用」。
+
+### 2.2 许可矩阵：这才是「句法 parser 不能随仓分发」的真理由
+
+| 工具 | 源码许可 | 模型许可 | 能否随 MIT-0 仓分发 |
+|---|---|---|---|
+| HanLP 2.x | Apache-2.0 | 中文模型**「仅供研究与教学使用」**，多语种 CC BY-NC-SA 4.0 | **不能** |
+| Stanford CoreNLP | **GPL-3** | — | **不能**（传染） |
+| jieba | MIT | 无模型（词典） | 可以 |
+| LTP / pkuseg | 未逐字核实 | 未逐字核实 | 待查（不冒充结论） |
+| 自训（本仓 `train_lm.py`） | 自有 MIT-0 | 自有 | 可以 |
+
+**结论**：不是「零依赖所以不做」，而是**没有一个既能商用、又能随仓分发的中文句法模型**。
+所以设计成「接口 + 内置启发式实现 + 可选外部适配器（用户自装、自担许可）」，
+而不是「不提供这个能力」。
+
+### 2.3 规范化：NFKC 对本仓有害
+
+标准清洗管线（Project Navi 六阶段）是 `null → 不可见字符 → NFKC → 同形字 → re-NFKC → 转义`。
+但 **NFKC 会把全角 `（）` 转成半角 `()`**，而本仓的正文用全角括号做排版标记
+（`count.py` 要求全角括号为 0 恰说明它们是「要处理的标记」而不是正文）。
+
+所以本仓的规范化必须**分层且可关**：
+
+| 阶段 | 做什么 | 默认 |
+|---|---|---|
+| 不可见字符 | 零宽、BOM、方向控制符 | **开** |
+| 空白规整 | 连续空行压缩、行尾空白 | **开** |
+| 全角/半角 | 数字字母半角化 | **开** |
+| 标点统一 | 半角 `,` → 全角 `，`（中文语境） | **开** |
+| NFKC | 兼容字符合成 | **关**（会改全角括号） |
+| 同形字 | 西里尔/希腊字母冒充拉丁 | **关**（与中文无关） |
+
+## 三、分层框架
+
+```
+L0 normalize   文本规范化（去噪、空白、标点口径）
+L1 segment     切分（章 → 段 → 句 → 子句 → 词）
+L2 annotate    标注（词性 / 依存 / 短语块），可插拔
+L3 structure   结构（Document / Block / Sentence / Clause 的统一数据载体）
+L4 produce     生成与改写（骨架、模板、重排）
+L5 evaluate    评测（形状对齐、token 计量、质量判官）
+```
+
+每层都是「接口 + 内置实现 + 可选实现 + 配置开关」。核心规则：**上层只依赖接口，不依赖具体实现。**
+
+### L0 normalize
+
+| 项 | 内容 |
+|---|---|
+| 接口 | `normalize(text: str, profile: str) -> NormalizedText`（含 `changes: list[Change]`） |
+| 内置 | 不可见字符剥离、空白规整、全角半角、标点统一（零依赖，`unicodedata` + `str.translate`） |
+| 可选 | NFKC / 同形字映射（默认关） |
+| 复用 | **口径必须与 `通用润色包/tools/count.py` 对齐**：全角括号计数、引号配对、半角标点检测 |
+| 产出 | 每处改动带位置与原因，可回溯（不是静默改文本） |
+
+### L1 segment
+
+| 层 | 内置实现 | 可选实现 |
+|---|---|---|
+| 章 | 正则识别 `第N章` / `# 第N章`（复用 `extract.py` 的三种写法） | — |
+| 段 | 空行切分 | — |
+| 句 | 标点切分（`。！？…` + 引号收尾处理） | — |
+| 子句 | 逗号/分号切分 | — |
+| 词 | **字级**（现状） | jieba（MIT，可随仓）/ 自训 BPE（已有 `train_lm.py`） |
+
+### L2 annotate（本轮只建接口，默认全关）
+
+| 能力 | 接口 | 内置（零依赖，规则版） | 可选适配器 |
+|---|---|---|---|
+| 词性 | `pos(tokens) -> list[Tag]` | 虚词表 + 后缀规则（`的/地/得`、`了/着/过`、`们`） | jieba.posseg / HanLP |
+| 短语块 | `chunks(tokens, tags) -> list[Chunk]` | 基于虚词边界的「的」字结构、数量词块、介词块 | — |
+| 依存 | `dep(sentence) -> list[Arc]` | **不实现**（规则做不出可靠依存） | HanLP / LTP（用户自装，许可自担） |
+| 成分 | `constituency(sentence)` | 不实现 | 同上 |
+
+**为什么内置只做词性与短语块**：这两个能用规则做到「有用」；依存做不出可靠结果，
+硬做会得到看起来像树、实际没信息量的东西。接口留着，实现留空，由外部填。
+
+### L3 structure
+
+统一数据载体，避免每层各造一套字典：
+
+```python
+@dataclass
+class Token:    text: str; start: int; end: int; pos: str = ""
+@dataclass
+class Clause:   tokens: list[Token]; text: str
+@dataclass
+class Sentence: clauses: list[Clause]; text: str; quote: bool = False
+@dataclass
+class Block:    sentences: list[Sentence]; kind: str = "prose"   # prose / dialogue / meta
+@dataclass
+class Document: blocks: list[Block]; path: str; meta: dict
+```
+
+**所有层之间只传 Document**（HanLP 的做法）。好处：换实现不改调用方；
+坏处：需要一次性的结构定义成本 —— 这个成本现在付，比以后改十处便宜。
+
+### L4 produce
+
+现有 `skeleton_gen` / `paixu` 模板生成接入 L0–L3：
+- 语料先过 L0 规范化，再走 L1 切分（现在是各自实现，口径会漂）
+- `compose` 的骨架统计改为基于 `Sentence`/`Clause` 对象，不再用字符串 split
+
+### L5 evaluate
+
+现有 `shape_check`（形状对齐）、`eval_gold`（判官）、`span`（token 计量）纳管，
+统一从 Document 取数，不再各自读文件。
+
+## 四、配置（默认全关的按需启用）
+
+`stack/cordis.yml`：
+
+```yaml
+- id: textpipe
+  config:
+    normalize:
+      profile: zh_prose        # zh_prose / zh_raw / ascii
+      nfkc: false              # 会改全角括号，默认关
+      homoglyph: false
+    segment:
+      word: char               # char / jieba / bpe
+    annotate:
+      pos: rule                # rule / off / jieba / hanlp
+      chunk: rule              # rule / off
+      dep: off                 # off / hanlp / ltp（需自装 + 自担许可）
+```
+
+**关键**：`dep: off` 是配置值，不是「没有这个能力」。装上适配器、改一行配置即可启用。
+
+## 五、复用纪律（防止再写一套）
+
+新增任何文本处理逻辑前，先查 `packages/write/tools/TOOLS_MAP.md` 与
+`通用润色包/tools/`。已存在的口径以**那里为准**，本仓只做封装与统一，不另立标准。
+
+| 现有资产 | 本仓如何使用 |
+|---|---|
+| `count.py` 的括号/引号/半角口径 | 作为 L0 的验收标准，不重新定义 |
+| `extract.py` 的章题识别（三种写法） | 作为 L1 章切分的实现来源 |
+| `textfilters.PAIRS` | 降级为 L0 的一个检查项，不再单独使用 |
+| `paixu.textgen.tokenizer` | 作为 L1 词切分的一个实现 |
+
+## 六、批次与验收
+
+| 批次 | 内容 | 验收 |
+|---|---|---|
+| **F1** | L0 + L3 + 三处括号口径统一 | 同一段文本，`count.py` 与 L0 的括号计数一致；48 个已知变体用例全过 |
+| **F2** | L1 切分（章/段/句/子句），接 `skeleton_gen` | 切分结果与现有 `load_paragraphs` 在重叠部分一致率 ≥ 95% |
+| **F3** | L2 接口 + 规则版词性/短语块（默认关） | `pos: off` 时零开销；`pos: rule` 在 20 句上人工抽检 ≥ 80% 正确 |
+| **F4** | L2 外部适配器骨架（HanLP/LTP，默认关、不装依赖） | 未装库时报明确错误，不静默降级 |
+| **F5** | L4/L5 收口 | `shape_check` 与 `eval_gold` 从 Document 取数，结果与现在一致 |
+
+## 七、明确不做（这次理由站得住）
+
+| 不做 | 理由 |
+|---|---|
+| 随仓分发中文句法模型 | HanLP 中文模型「仅供研究与教学」，CC BY-NC-SA；Stanford 是 GPL-3。分发即违约 |
+| 自己训句法模型 | 需要树库（CTB/UD 中文），语料与标注成本远超本仓能力，且与「写小说」目标无关 |
+| 用 NFKC 做默认规范化 | 会把全角括号转半角，破坏现有排版标记（`count.py` 要求全角括号为 0 正说明它们是标记） |
+
+三条都是「有具体代价」的判断，不是「现在没有所以不做」。
+
+## 八、实现进度
+
+| 层 | 文件 | 状态 |
+|---|---|---|
+| L0 | `paixu/textpipe/normalize.py` | **已实现**，口径对拍 0 差异（`tools/test_normalize_parity.py`） |
+| L1 | `paixu/textpipe/segment.py` | **已实现**（章/段/句/子句/词），句切分 6 条边界用例全过 |
+| L2 | `paixu/textpipe/annotate.py` | **接口 + 规则版 + off + 外部占位**，默认 off |
+| L3 | `paixu/textpipe/types.py` | **已实现**，`to_dict`/`from_dict` 可序列化 |
+| L4 | `tools/skeleton_gen.py`、`paixu/textgen` | 待接（F2） |
+| L5 | `tools/shape_check.py`、`eval_gold.py` | 待接（F5） |
+
+F2 起把 `skeleton_gen.load_paragraphs` 与 `build_lm_corpus` 的切分换成 `build_document`，
+验收标准：在重叠部分与现有实现的段落/句子一致率 ≥ 95%。
+
