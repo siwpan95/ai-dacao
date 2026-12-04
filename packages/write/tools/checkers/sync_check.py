@@ -23,6 +23,7 @@ GitHub 直连在部分网络下被阻断，会静默造成**单端落后**。
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
 
@@ -41,11 +42,29 @@ REMOTES = {
 BRANCH = "master"
 
 
+def _resolve_git() -> str:
+    """git 可执行文件解析：PATH 优先，缺失时探测常见安装位置（换机 PATH 被裁剪的兜底）。"""
+    exe = shutil.which("git")
+    if exe:
+        return exe
+    for cand in (
+        r"C:\Program Files\Git\cmd\git.exe",
+        r"C:\Program Files (x86)\Git\cmd\git.exe",
+        "/usr/bin/git",
+    ):
+        if os.path.isfile(cand):
+            return cand
+    return "git"
+
+
+GIT_EXE = _resolve_git()
+
+
 def git(args: list[str], cwd: str, timeout: int = 25) -> tuple[int, str, str]:
     """跑 git 命令，返回 (退出码, stdout, stderr)。**永不抛异常。"""
     try:
         p = subprocess.run(
-            ["git", *args], cwd=cwd, capture_output=True, text=True,
+            [GIT_EXE, *args], cwd=cwd, capture_output=True, text=True,
             encoding="utf-8", errors="replace", timeout=timeout,
         )
         return p.returncode, p.stdout.strip(), p.stderr.strip()

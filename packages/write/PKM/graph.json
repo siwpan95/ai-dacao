@@ -1,11 +1,11 @@
 {
  "schema": 1,
  "summary": {
-  "docs": 1902,
+  "docs": 1901,
   "derived_docs": 17,
   "by_type": {
    "设定": 718,
-   "正文": 694,
+   "正文": 693,
    "模板": 453,
    "总览": 37
   },
@@ -81,7 +81,7 @@
      "模板": 3,
      "总览": 1
     },
-    "links": 2869,
+    "links": 2868,
     "knowledge": 81,
     "knowledge_orphan": 0
    },
@@ -159,13 +159,13 @@
     "knowledge_orphan": 0
    },
    "廓者未名夜": {
-    "docs": 40,
-    "net_chars": 339766,
+    "docs": 39,
+    "net_chars": 329036,
     "types": {
      "模板": 10,
      "设定": 1,
      "总览": 1,
-     "正文": 28
+     "正文": 27
     },
     "links": 4,
     "knowledge": 12,
@@ -345,14 +345,14 @@
     "knowledge_orphan": 0
    }
   },
-  "total_links": 2966,
+  "total_links": 2970,
   "total_broken": 0,
   "frontmatter_docs": 44,
   "tag_count": 183,
   "knowledge_docs": 1208,
   "knowledge_orphans": 3,
   "knowledge_orphan_rate": 0.2,
-  "narrative_docs": 694,
+  "narrative_docs": 693,
   "narrative_orphans": 0,
   "orphan_count": 3,
   "orphan_sample": [
@@ -360,7 +360,7 @@
    "CHANGELOG.md",
    "资产梳理报告-20261123.md"
   ],
-  "net_chars_total": 11170030
+  "net_chars_total": 11160107
  },
  "overrides_count": 31,
  "nodes": [
@@ -3613,7 +3613,7 @@
    "kind": "knowledge",
    "project": "PKM",
    "role": "",
-   "net_chars": 2385,
+   "net_chars": 2345,
    "tags": [],
    "aliases": [],
    "out": [
@@ -3658,8 +3658,7 @@
     "廓者未名夜/正文/第24章-担保.md",
     "廓者未名夜/正文/第25章-暂缓.md",
     "廓者未名夜/正文/第26章-发回.md",
-    "廓者未名夜/正文/第27章-听证.md",
-    "廓者未名夜/正文/第28章-副卷.md"
+    "廓者未名夜/正文/第27章-听证.md"
    ],
    "in": [
     "PKM/01-MOC/MOC-PKM-知识连接层.md",
@@ -5744,7 +5743,7 @@
    "kind": "knowledge",
    "project": "",
    "role": "入口总览",
-   "net_chars": 15253,
+   "net_chars": 16060,
    "tags": [],
    "aliases": [],
    "out": [
@@ -5768,6 +5767,10 @@
     "工作区规范.md",
     "提交确实未创建/设定与参考/模板实填验证-13世界先行-20261109.md",
     "Tserena/设定与参考/模板反哺报告-20261110.md",
+    "通用润色包/README.md",
+    "通用模板包/22-逐章润色工程模板.md",
+    "零件库/20-调研-通用润色包反哺的候选机制与判注.md",
+    "通用润色包/docs/20-多项目配置分层.md",
     "华夏克苏鲁/作品总览.md",
     "华夏克苏鲁/01_bible/考据勘误与设定变更登记.md",
     "Tserena/设定与参考/本轮路线图与优先级-20261110.md",
@@ -5781,6 +5784,7 @@
     "PKM/README.md",
     "PKM/诊断与选型报告-20261113.md",
     "README.md",
+    "参考资料/金标-机检-例外-终审-四层校对链路.md",
     "小说/wasteland-panel/README.md",
     "审计报告-深度审计与架构重构-20261113.md",
     "PKM/换机部署.md"
@@ -12868,7 +12872,8 @@
    "in": [
     "PKM/01-MOC/MOC-参考资料.md",
     "PKM/01-MOC/MOC-大纲节拍.md",
-    "PKM/01-MOC/MOC-对标调研.md"
+    "PKM/01-MOC/MOC-对标调研.md",
+    "README.md"
    ],
    "broken": [],
    "archived": false,
@@ -18972,7 +18977,7 @@
    "kind": "knowledge",
    "project": "廓者未名夜",
    "role": "",
-   "net_chars": 27369,
+   "net_chars": 26355,
    "tags": [],
    "aliases": [],
    "out": [],
@@ -18992,7 +18997,7 @@
    "kind": "knowledge",
    "project": "廓者未名夜",
    "role": "",
-   "net_chars": 72037,
+   "net_chars": 69783,
    "tags": [
     "设定/世界观",
     "体系/四神",
@@ -19025,7 +19030,7 @@
    "kind": "knowledge",
    "project": "廓者未名夜",
    "role": "",
-   "net_chars": 23848,
+   "net_chars": 23345,
    "tags": [],
    "aliases": [],
    "out": [],
@@ -19046,7 +19051,7 @@
    "kind": "knowledge",
    "project": "廓者未名夜",
    "role": "",
-   "net_chars": 22389,
+   "net_chars": 21586,
    "tags": [],
    "aliases": [],
    "out": [],
@@ -19067,7 +19072,7 @@
    "kind": "knowledge",
    "project": "廓者未名夜",
    "role": "",
-   "net_chars": 73712,
+   "net_chars": 71115,
    "tags": [],
    "aliases": [],
    "out": [],
@@ -19106,7 +19111,7 @@
    "kind": "knowledge",
    "project": "廓者未名夜",
    "role": "",
-   "net_chars": 10614,
+   "net_chars": 10249,
    "tags": [],
    "aliases": [],
    "out": [],
@@ -19126,7 +19131,7 @@
    "kind": "knowledge",
    "project": "廓者未名夜",
    "role": "",
-   "net_chars": 29219,
+   "net_chars": 28525,
    "tags": [],
    "aliases": [],
    "out": [],
@@ -19189,7 +19194,7 @@
    "kind": "knowledge",
    "project": "廓者未名夜",
    "role": "入口总览",
-   "net_chars": 6570,
+   "net_chars": 6434,
    "tags": [
     "入口总览"
    ],
@@ -19717,25 +19722,6 @@
    "project": "廓者未名夜",
    "role": "正文",
    "net_chars": 2260,
-   "tags": [],
-   "aliases": [],
-   "out": [],
-   "in": [
-    "PKM/01-MOC/MOC-廓者未名夜.md"
-   ],
-   "broken": [],
-   "archived": false,
-   "fm": {},
-   "overridden": false
-  },
-  {
-   "path": "廓者未名夜/正文/第28章-副卷.md",
-   "title": "第28章-副卷",
-   "type": "正文",
-   "kind": "narrative",
-   "project": "廓者未名夜",
-   "role": "正文",
-   "net_chars": 2364,
    "tags": [],
    "aliases": [],
    "out": [],
@@ -38481,6 +38467,7 @@
    "out": [],
    "in": [
     "PKM/01-MOC/MOC-通用模板包.md",
+    "README.md",
     "参考资料/如何将育碧风格的罐头模式运用于小说创作.md"
    ],
    "broken": [],
@@ -38542,6 +38529,7 @@
    "in": [
     "PKM/01-MOC/MOC-通用润色包.md",
     "PKM/MOC-全库.md",
+    "README.md",
     "参考资料/如何将育碧风格的罐头模式运用于小说创作.md"
    ],
    "broken": [],
@@ -39061,7 +39049,8 @@
    "aliases": [],
    "out": [],
    "in": [
-    "PKM/01-MOC/MOC-通用润色包.md"
+    "PKM/01-MOC/MOC-通用润色包.md",
+    "README.md"
    ],
    "broken": [],
    "archived": false,
@@ -40040,6 +40029,7 @@
    "in": [
     "PKM/01-MOC/MOC-对标调研.md",
     "PKM/01-MOC/MOC-零件库.md",
+    "README.md",
     "参考资料/如何将育碧风格的罐头模式运用于小说创作.md"
    ],
    "broken": [],

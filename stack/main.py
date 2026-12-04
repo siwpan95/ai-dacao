@@ -17,7 +17,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CORDIS_SRC = Path(os.environ.get("CORDIS_SRC", r"G:/repos/allin/vendor/cordis/src"))
+# Cordis 运行时默认取同级 allin 的 vendor（ai-dacao 与 allin 同仓族根目录布局下自动命中；
+# 其他布局用 CORDIS_SRC 覆盖）。
+CORDIS_SRC = Path(os.environ.get("CORDIS_SRC") or ROOT.parent / "allin" / "vendor" / "cordis" / "src")
 sys.path.insert(0, str(CORDIS_SRC))
 sys.path.insert(0, str(ROOT))
 
@@ -49,7 +51,7 @@ async def main() -> int:
         print("write.summary:", ctx.write.summary())
         print("paixu.scan:", ctx.paixu.scan().splitlines()[0])
         print("peasy.status:", ctx.peasy.status())
-        print("span.check:", ctx.span.check_file(str(ROOT.parent / "write" / "零件库" / "02-制度型零件.md")))
+        print("span.check:", ctx.span.check_file(str(ROOT / "packages" / "write" / "零件库" / "02-制度型零件.md")))
     return 0
 
 

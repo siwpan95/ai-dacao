@@ -6,7 +6,7 @@
 ## 快速开始
 
 ```bash
-# 依赖：Python 3.11+；Cordis 运行时默认取 G:/repos/allin/vendor/cordis/src
+# 依赖：Python 3.11+；Cordis 运行时默认取同级 allin/vendor/cordis/src（CORDIS_SRC 可覆盖）
 python -m pip install -e ".[textgen,ml,cst,gguf]"
 
 python main.py status          # 挂载服务并打印健康
@@ -57,7 +57,7 @@ HANDOFF.md              # 交接清单
 
 ## 边界与已知缺口
 
-- Cordis 运行时复用 `G:/repos/allin/vendor/cordis/src`，未 vendoring；换机需设 `CORDIS_SRC`。
+- Cordis 运行时默认取**同级目录**的 `allin/vendor/cordis/src`（`CORDIS_SRC` 可覆盖）；换机时保持 ai-dacao 与 allin 同根目录布局即可，无硬编码盘符。
 - `packages/write` 未带 `node_modules`；全量 `npm run check` 需先 `npm install`。
 - pipeline 尚未接自动评审/训练阶段（当前四阶段只验证通路）。
 - `span` 首次加载 15 万 token 词表约 13s，同进程后续缓存。

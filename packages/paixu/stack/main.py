@@ -17,7 +17,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CORDIS_SRC = Path(os.environ.get("CORDIS_SRC", r"G:/repos/allin/vendor/cordis/src"))
+# Cordis 运行时默认取同级 allin 的 vendor（CORDIS_SRC 可覆盖）。
+CORDIS_SRC = Path(os.environ.get("CORDIS_SRC") or ROOT.parent.parent.parent / "allin" / "vendor" / "cordis" / "src")
 sys.path.insert(0, str(CORDIS_SRC))
 sys.path.insert(0, str(ROOT))
 
