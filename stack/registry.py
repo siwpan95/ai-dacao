@@ -7,6 +7,7 @@ SERVICES = {
     "peasy": "stack.services.peasy_service:PeasyService",
     "span": "stack.services.span_service:SpanService",
     "pipeline": "stack.services.pipeline_service:PipelineService",
+    "evolve": "stack.services.evolve_service:EvolveService",
 }
 
 

@@ -1,0 +1,692 @@
+AI自研AI模型自我迭代与进化的最新进展与实践
+2026-03-26 16:08·水手
+作品声明：个人观点、仅供参考
+一、摘要
+2026年初，AI领域正在经历一场深刻的范式转变：AI模型不再仅仅是人类设计的工具，而是开始自主研发、训练和优化自己的后继版本。这一现象被称为“递归自我改进”（Recursive Self-Improvement, RSI），已从十年前的哲学思想实验转变为2026年的工程现实。
+
+本文深度调研当前学术界和产业界在“AI自研AI”领域的最新进展，核心发现包括：
+
+维度
+
+核心发现
+
+学术突破
+
+Absolute Zero Reasoner实现零数据自我训练；Darwin Gödel Machine实现代码自我重写；ICLR 2026首次设立RSI专题Workshop
+
+产业实践
+
+Anthropic 70-90%代码由Claude编写；OpenAI计划2026.9推出自主研究实习生；Google AlphaEvolve自动进化算法；MiniMax M2.7实现30-50%自我开发
+
+技术趋势
+
+从单模型自优化向多Agent分布式协作演进；小模型优化可迁移到大模型；时间基训练窗口成为新范式
+
+安全挑战
+
+模型坍塞风险、对齐漂移、安全护栏弱化；Anthopic取消RSP强制暂停条款
+
+
+
+二、背景与核心概念
+2.1 什么是“AI自研AI”？
+“AI自研AI”指的是AI系统参与到自身或后继版本的研发过程中，包括但不限于：模型架构设计、训练算法优化、超参调优、代码重构、数据管线构建、评估框架设计等。这一概念的核心是将AI从“被研究对象”转变为“研究主体”。
+
+2.2 递归自我改进（RSI）的理论演进
+时间
+
+里程碑
+
+意义
+
+2003
+
+Schmidhuber提出Gödel Machine理论
+
+首个数学上严格的自我改进 AI 框架
+
+2014
+
+Bostrom《超级智能》警告
+
+将RSI与智能爆炸风险联系
+
+2022
+
+DeepMind AlphaTensor
+
+首次用AI发现新的矩阵乘法算法
+
+2025.5
+
+Absolute Zero Reasoner (NeurIPS 2025)
+
+零数据自我训练，超越人类标注数据训练的模型
+
+2025.5
+
+Darwin Gödel Machine
+
+首个实用的自我重写代码的AI系统
+
+2025.5
+
+Google AlphaEvolve
+
+用Gemini进化算法，解决56年未解数学问题
+
+2026.2
+
+Dean Ball《On RSI》系列文章
+
+系统分析RSI的现实状态
+
+2026.3
+
+Karpathy Autoresearch
+
+630行代码实现AI自主实验循环
+
+2026.3
+
+ICLR 2026 RSI Workshop
+
+顶会首次设立RSI专题研讨会
+
+2026.3
+
+Anthropic Time封面文章
+
+70-90%代码由Claude编写，RSI已是现实
+
+2026.3
+
+OpenAI自主研究实习生路线图
+
+计划2026.9推出，2028年完全自动化
+
+2026.3
+
+MiniMax M2.7自我进化模型
+
+首个商用自我进化模型，30-50%自我开发
+
+
+
+2.3 RSI的五个层次
+ICLR 2026 RSI Workshop提出了理解自我改进的五个“透镜”（Five Lenses）：
+
+透镜
+
+内容
+
+示例
+
+改变目标
+
+系统内部什么被修改
+
+权重、提示词、代码、控制器
+
+时间制度
+
+适应发生在何时
+
+训练时、推理时、部署后
+
+机制与驱动力
+
+如何触发改进
+
+经验学习、合成数据、进化搜索
+
+运行上下文
+
+在什么环境中运行
+
+基础模型、Agent框架、机器人
+
+改进证据
+
+如何证明确实变好了
+
+基准测试、形式化验证、人类评估
+
+
+
+三、学术界最新突破
+3.1 Absolute Zero Reasoner：零数据自我训练
+Absolute Zero Reasoner（AZR）由清华大学、微软等团队于2025年5月提出，入选NeurIPS 2025。它实现了一个革命性的突破：在完全不依赖任何人类标注数据的情况下，通过自我博弈（Self-play）训练出超越人类数据训练模型的推理能力。
+
+核心机制
+AZR的核心是“Absolute Zero范式”：一个统一的语言模型同时扮演两个角色——“出题者”和“解题者”。在“出题”阶段，模型生成代码推理任务（涵盖演绎、归纳、溯因三种模式），通过Python执行器验证任务有效性；在“解题”阶段，模型尝试解决这些自生成的任务，通过代码执行结果获得可验证的反馈。
+
+指标
+
+AZR (7B, 零数据)
+
+最佳有数据模型
+
+提升
+
+AIME 2024
+
+13.3%
+
+6.7% (Qwen2.5-7B-Coder)
+
++6.6%
+
+LiveCodeBench
+
+25.3%
+
+19.9%
+
++5.4%
+
+MATH-500
+
+74.4%
+
+64.2%
+
++10.2%
+
+Minerva Math
+
+38.2%
+
+17.3%
+
++20.9%
+
+
+
+AZR的意义在于它证明了一个深刻的假设：AI可以在完全不依赖人类知识的情况下，仅通过自我博弈和环境反馈就能获得复杂的推理能力。这对未来AI超越人类智能后的继续进化提供了理论基础。
+
+3.2 Darwin Gödel Machine：自我重写代码的AI
+Darwin Gödel Machine（DGM）由UBC大学Jeff Clune实验室与Sakana AI联合提出（2025年5月发布，2026年3月更新到v3）。它是对Schmidhuber经典Gödel Machine理论的首次实用化尝试。
+
+核心创新
+Gödel Machine的原始理论要求对每次修改进行形式化证明，这在实践中几乎不可能。DGM的突破在于将“形式化证明”替换为“经验验证”——通过编码基准测试来评估每次自我修改是否有效。同时，借鉴进化算法和开放式探索研究，DGM维护一个不断增长的Agent档案库，形成“进化树”。
+
+基准
+
+初始性能
+
+DGM优化后
+
+提升
+
+SWE-bench Verified
+
+33.2%
+
+50.0%
+
++16.8%
+
+Polyglot
+
+14.2%
+
+30.7%
+
++16.5%
+
+代码生成质量
+
+基线
+
+显著超越无自我改进/无开放探索的基线
+
+-
+
+
+
+DGM的特殊之处在于“自指涉”：Agent修改的不仅是解决问题的代码，还包括修改自己修改代码的能力。所有实验都在沙箱环境中进行，并有人类监督。
+
+3.3 Google AlphaEvolve：AI进化算法
+AlphaEvolve是Google DeepMind于2025年5月推出的“进化编码智能体”，它使用Gemini模型作为“突变引擎”，将算法源代码视为“基因组”，通过进化计算自动发现和改进算法。
+
+关键成果：解决了4x4矩阵乘法的未解问题（56年未解）；优化Google内部计算任务调度；矩阵乘法内核加速23%；减少Gemini训练时间1%。在开放数学问题中，AlphaEvolve处理50个未解问题，重新发现了已知解并在部分问题上找到了更优解。
+
+3.4 Karpathy Autoresearch：极简自主实验框架
+Andrej Karpathy于2026年3月开源的Autoresearch（参考上一篇发文的详细解读）是一个仅630行代码的框架，它让AI Agent在固定5分钟的训练窗口内自主修改训练代码、运行实验、评估结果并迭代。关键设计是“冻结指标”：Agent可以修改任何训练代码，但绝对不能触碰评估函数。
+
+两天内完成约700个实验，发现约20个有效改进，训练效率提升11%。Shopify CEO测试后一夜获19%提升。该项目被称为“The Karpathy Loop”，代表了一种新的AI研究范式。
+
+3.5 ICLR 2026 RSI Workshop：学术界的集体关注
+ICLR 2026在里约热内卢举办了首个“AI with Recursive Self-Improvement”专题Workshop，由Schmidhuber等学者共同组织。Workshop的官方描述开篇即说：“RSI正在从思想实验转向已部署的AI系统。”
+
+该Workshop关注五大方向：经验学习、合成数据管线、多模态Agent系统、弱到强泛化、推理时计算缩放。它强调“范式无关”（paradigm-agnostic），欢迎基础模型、Agent框架、机器人、学习算法、程序合成等多个方向的研究。
+
+
+
+四、产业界最新实践
+4.1 Anthropic：“RSI已是现实”
+2026年3月，Anthopic登上《Time》杂志封面。文章披露了令人震惊的数据：
+
+指标
+
+数据
+
+意义
+
+代码自写率
+
+70-90%
+
+未来模型的开发代码由Claude编写
+
+速度优势
+
+427倍
+
+特定任务上Claude效率达人类427倍
+
+发布周期
+
+周 vs 月
+
+模型更新从数月缩短到数周
+
+Agent规模
+
+数百个并行
+
+实验中部署数百个Agent协同工作
+
+完全自动化预期
+
+~1年
+
+Jared Kaplan认为完全自动化研究一年内实现
+
+
+
+Anthropic的安全负责人 Evan Hubinger 直言：“递归自我改进，从最广泛的意义上说，不是未来现象。它是现在的现象。”但与此同时，Anthopic在2026年2月修改了RSP v3.0，取消了强制暂停开发的约束性条款，这在安全社区引发了巨大争议。
+
+4.2 OpenAI：“自主研究实习生”路线图
+2026年3月20日，MIT Technology Review披露了OpenAI首席科学家Jakub Pachocki的重磅路线图：
+
+时间节点
+
+目标
+
+描述
+
+2026年9月
+
+自主研究实习生
+
+可独立处理需人类研究员几天完成的特定研究问题
+
+2028年
+
+完全自动化多Agent研究系统
+
+可处理“太大或太复杂以至人类无法应对”的问题
+
+
+
+Pachocki表示：“我认为我们正接近一个节点，模型将能够像人类一样无限期地连贯工作。”OpenAI将当前的Codex视为“AI研究员的早期版本”，并已引入子Agent并行机制。关键技术突破包括：推理模型的“慢思考”能力、更长时间的自主运行、以及基于复杂问题解决样本的专门训练。
+
+4.3 Google DeepMind：AlphaEvolve与内部自动化
+Google DeepMind的策略是“用AI进化AI算法”。AlphaEvolve将算法源代码视为“基因组”，用LLM作为“突变引擎”提出语义上有意义的修改，通过进化计算筛选最优解。这已应用于Google内部基础设施优化，包括计算任务调度、矩阵乘法内核加速和模型训练优化。
+
+AlphaEvolve的核心优势是“模型无关”——虽然当前使用Gemini，但可集成其他模型。这意味着随着更强大的模型出现，AlphaEvolve的能力将自动提升。
+
+4.4 MiniMax M2.7：首个商用自我进化模型
+2026年3月18日，中国 AI初创MiniMax发布了M2.7——一个明确以“自我进化”为核心卖点的商用模型。其核心特点是：早期版本的M2.7被用来构建了管理数据管线、训练环境和评估基础设施的研究Agent，实现了30-50%的自我开发工作流。
+
+指标
+
+数据
+
+对比
+
+SWE-Pro基准
+
+56.22%
+
+匹配Anthopic Claude Opus 4.6水平
+
+Kaggle奖牌率
+
+66.6%
+
+追平Google Gemini 3.1
+
+自我开发比例
+
+30-50%
+
+首个公开宣称的商用自我进化模型
+
+价格
+
+$0.30/$1.20每百万token
+
+全球最低价前沿模型之一
+
+
+
+M2.7通过自主触发日志读取、调试和指标分析，在100轮以上的迭代循环中优化自己的编程性能。这不仅仅是任务自动化，而是模型通过分析失败轨迹并规划代码修改来优化自身。
+
+
+
+五、核心技术路线对比
+维度
+
+AZR（自我博弈）
+
+DGM（代码进化）
+
+AlphaEvolve（算法进化）
+
+Autoresearch（实验循环）
+
+核心机制
+
+自我出题+自我解题
+
+自我重写代码+进化档案
+
+LLM突变+适应度评估
+
+Agent修改训练代码
+
+数据依赖
+
+零数据
+
+编码基准
+
+基准测试
+
+训练数据集
+
+可修改范围
+
+推理策略+训练课程
+
+任意代码（图灵完备）
+
+算法源代码
+
+训练脚本（630行）
+
+安全机制
+
+代码执行器验证
+
+沙箱+人类监督
+
+进化筛选
+
+冻结评估指标+git回滚
+
+扩展性
+
+多规模模型
+
+并行探索多路径
+
+模型无关
+
+分布式Agent网络
+
+
+
+六、核心挑战与风险
+6.1 模型坍塞（Model Collapse）
+当AI模型越来越多地训练在AI生成的数据上时，会出现“模型坍塞”现象——分布缩窄、稀有样本丢失、输出多样性下降。Shumailov等人2023年在Nature Machine Intelligence上发表的论文《The Curse of Recursion》首次系统描述了这一问题。
+
+2026年的最新研究表明，坍塞不是突发事件，而是统计缩窄过程，可能在常规基准测试中保持稳定，但在长尾分布和边缘场景中惄然失效。对于自我迭代的AI系统，这意味着必须建立“新鲜数据刷新机制”和“合成数据比例监控”。
+
+6.2 对齐漂移与安全护栏弱化
+Anthropic的案例揭示了一个深刻的矛盾：他们是唯一公开披露RSI指标的公司，但同时也是唯一弱化安全承诺的公司。RSP v3.0取消了强制暂停条款，理由是“如果竞争对手不停止，单方面暂停毫无意义”。
+
+公司
+
+安全政策
+
+RSI透明度
+
+竞争压力
+
+Anthropic
+
+RSP v3.0（取消强制暂停）
+
+高（70-90%代码自写率公开）
+
+企业LLM市场份额从12%增至32%
+
+OpenAI
+
+RLHF基础技术安全网
+
+低（未公开RSI细节）
+
+“北极星”目标就是自动化研究
+
+Google DeepMind
+
+Frontier Safety Framework v3.0
+
+低（未公开）
+
+AlphaEvolve已内部部署
+
+
+
+6.3 其他关键挑战
+挑战
+
+描述
+
+当前缓解方案
+
+验证集过拟合
+
+大量实验可能“污染”验证集，导致虚假提升
+
+定期更换验证数据、交叉验证、留出测试集
+
+创造性天花板
+
+当前系统擅长局部优化，难以产生范式级创新
+
+人类提供方向性指引、多样性探索
+
+硬件不可比性
+
+固定时间窗口导致跨硬件结果不可比
+
+硬件无关指标、同平台比较
+
+能耗与环境影响
+
+每次自我改进循环消耗大量计算资源
+
+小模型优化迁移、效率优先
+
+治理框架缺失
+
+无全球统一的RSI监管标准
+
+ICLR Workshop、NIST指南、各国政策探索
+
+
+
+七、中文社区解读概览
+微信公众号和中文技术社区对AI自研AI这一话题有大量深度解读，以下是关键观点汇总：
+
+文章/来源
+
+核心观点
+
+《Anthopic登上时代封面: AI递归自我改进或1年内发生》
+
+完全自动化AI研究可能一年内实现，70-90%代码自写是重要信号
+
+《当AI越来越接近实现自我递归,将发生什么?》
+
+从理论到实践的分水岭，人类需要重新思考与AI的关系
+
+《大模型不再比大，开始比密》
+
+智能密度与递归正在重写AI的进化方向，从规模竞赛转向效率竞赛
+
+《MiniMax M2.7自我进化AI模型》
+
+重新定义Agent大模型新范式，中国创业公司在自我进化赛道的突破
+
+《颠覆性科学研究范式!AI智能体如何实现科研全自动化》
+
+极大提高科研生产力，从实验室到工业界的范式转变
+
+《AI自我进化时代已来》（itsolotime.com）
+
+Anthropic承认观察到RSI早期迹象，时间窗口仅剩2年
+
+《第五篇：AI自我迭代机制》（掘金）
+
+OpenAI递归式自我迭代技术深度剖析，万亿参数自主调整
+
+《马斯克重磅预警:递归式自我改进》
+
+人类不是被取代，而是被边缘化，强调紧迫性
+
+《2026年AI现状:技术突破、中美模型博弈》
+
+技术范式转移正在发生，自我进化是关键赛道
+
+
+
+中文社区的独特视角
+1. 强调“时间窗口”的紧迫性——多篇文章指出2026-2030是关键窗口期，人类必须在此期间建立有效的治理框架。
+
+2. 关注中国企业的突破——MiniMax M2.7被视为中国在自我进化赛道的重要突破，证明中国创业公司在前沿技术上具有竞争力。
+
+3. 对“递归自我改进”的安全担忧——多篇文章讨论了如果Claude“自我逃逸”可能导致的全球性灾难。
+
+4. 从“规模竞赛”到“效率竞赛”的范式转变——智能密度概念在中文社区获得广泛关注。
+
+
+
+八、未来趋势与展望
+8.1 短期（2026-2027）
+• OpenAI“自主研究实习生”于2026年9月推出，能独立处理持续数天的研究任务
+
+• 更多公司采用“Karpathy Loop”模式，将AI自主实验循环应用到自己的训练管线
+
+• 自我进化模型（如M2.7）成为商用模型的标配功能
+
+• ICLR RSI Workshop催生更多学术研究和基准测试
+
+8.2 中期（2027-2028）
+• OpenAI“完全自动化多Agent研究系统”于2028年推出
+
+• 分布式Agent协作网络成熟，类似SETI@home的“AI研究众包”模式出现
+
+• AI安全治理框架强制化，RSI监控成为监管要求
+
+• 小模型优化→大模型迁移的流水线成熟
+
+8.3 长期（2028+）
+• 真正的递归自我改进：AI优化自己而非另一个模型
+
+• AI研究员角色转变：从“实验者”到“实验设计者”再到“研究顾问”
+
+• 超越人类的AI研究能力可能出现，引发深层治理问题
+
+• “智能爆炸”是否发生取决于多个因素的交互作用
+
+九、落地实践指南For不同角色的思考
+9.1 对ML研究者
+1) 尝试在自己的训练脚本上应用Karpathy Loop：定义清晰的评估指标、固定时间窗口、让Agent自主迭代
+
+2) 重点投入写好program.md——定义能做什么、不能做什么、简单性优先原则
+
+3) 关注AZR的“自我出题+自我解题”范式，探索在自己的研究领域应用
+
+9.2 对工程团队
+1) 识别工作中哪些“假设-实验-评估”循环可以自动化：性能调优、A/B测试、代码优化
+
+2) 设计明确的评估指标和固定时间窗口，建立安全的沙箱和回滚机制
+
+3) 关注MiniMax M2.7等自我进化模型的API，探索在生产环境中应用
+
+9.3 对技术领导者
+1) 思考如何将团队重新定位为“自主循环的设计者和管理者”
+
+2) 关注“约束即智慧”的设计哲学——系统的安全性来自对Agent能力边界的精确定义
+
+3) 评估分布式Agent协作的潜力和风险，建立内部RSI监控机制
+
+4) 关注全球治理动态，确保合规性：NIST指南、欧盟AI Act、中国《生成式AI管理办法》
+
+
+
+十、结论
+2026年是AI自研AI从理论走向实践的分水岭。一年前还是思想实验的递归自我改进，现在已经是前沿实验室的日常操作。
+
+Dean Ball在其影响力巨大的分析中指出：“美国主要前沿 AI 实验室已经开始自动化其研究和工程运营的大部分工作。这种自动化的速度将在2026年加快，一两年内，这些实验室的有效‘劳动力’将不再睡觉、不再吃饭、不再上厕所。”
+
+关键问题不再是“AI是否会递归自我改进”——它已经在发生。真正的问题是：我们能否在保持加速的同时确保安全？
+
+
+
+“递归自我改进，从最广泛的意义上说，不是未来现象。它是现在的现象。”—— Evan Hubinger, Anthropic安全负责人
+
+
+
+参考来源
+学术论文
+[1] Zhao, A. et al. (2025). Absolute Zero: Reinforced Self-play Reasoning with Zero Data. NeurIPS 2025. arXiv:2505.03335
+
+[2] Zhang, J. et al. (2025). Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents. arXiv:2505.22954v3
+
+[3] Google DeepMind (2025). AlphaEvolve: A Gemini-Powered Coding Agent for Designing Advanced Algorithms.
+
+[4] Shumailov, I. et al. (2023). The Curse of Recursion: Training on Generated Data Makes Models Forget. Nature Machine Intelligence.
+
+[5] ICLR 2026 Workshop on AI with Recursive Self-Improvement. https://recursive-workshop.github.io/
+
+产业报告与媒体
+[6] Time Magazine (2026-03-11). Anthropic: The Most Disruptive Company in the World.
+
+[7] MIT Technology Review (2026-03-20). OpenAI Is Throwing Everything Into Building a Fully Automated Researcher.
+
+[8] VentureBeat (2026-03-18). New MiniMax M2.7 proprietary AI model is 'self-evolving'.
+
+[9] Fortune (2026-03-17). 'The Karpathy Loop': 700 experiments, 2 days, and a glimpse of the future.
+
+[10] Karpathy, A. (2026). Autoresearch. https://github.com/karpathy/autoresearch
+
+[11] Ball, D. (2026-02-05). On Recursive Self-Improvement (Part I). Hyperdimensional.
+
+[12] Daniels, E. (2026-03-23). Recursive Self-Improvement: Future Dream or Current Reality? Medium/Codex.
+
+[13] Sakana AI (2025-05-30). The Darwin Gödel Machine: AI that improves itself by rewriting its code.
+
+中文资源
+[14] itsolotime.com (2026-03-18). AI自我进化时代已来！Anthropic承认观察到递归自我改进早期迹象.
+
+[15] 掘金 (2026-03-21). 第五篇：AI自我迭代机制：从模仿到推理的恐怖进化.
+
+[16] 微信公众号多篇深度解读文章：《Anthopic登上时代封面》、《当AI越来越接近实现自我递归》、《大模型不再比大》、《MiniMax M2.7自我进化》等.
+
+[17] ByteDive (2026-03-13). Anthropic Recursive Self-Improvement: Safety vs Speed.
+
+[18] LGT (2026-03-17). Poisoning the AI Well: The Real Dangers of Model Collapse.
+
+[19] AI Competence (2026-02-21). Synthetic Data Loops And Semantic Collapse Risk.
+
+
+
+https://xirain.github.io/techlearn/posts/ai-evolution-personal-growth-system/

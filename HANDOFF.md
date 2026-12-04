@@ -34,9 +34,10 @@ G:/_archive-ai-dacao/paixu/.venv/Scripts/python.exe main.py pipeline --resume
 1. ~~运行时未 vendoring~~：Cordis 已入 `vendor/cordis`（MIT，源 allin `d088374`）；`CORDIS_SRC` 仅作覆盖。
 2. **独立 venv 已建**：`.venv` 装 PyYAML/numpy/pypinyin/tree-sitter/gguf，`status` 通过；**CI 仍未做**。
 3. ~~write 全量门禁未接~~：已 `npm install` 并跑 `npm run check`，**0 错误 / 2 警告 / PASS**；换机仍需先装依赖。
-4. **pipeline 已接 train/review/select**：peasy-ai 训练+三档评审；缺陷见 `docs/PEASY_REVIEW.md`，质量标签仍未接。
+4. **pipeline 已接 train/review/select/evolve**：三档评审 + 进化动作记录；质量标签、权重更新仍未接。
 5. tokenizer 路径可用 `AI_DACAO_TOKENIZER` 覆盖；缓存 `.pkl` 首载 13s→0.44s。
 6. ~~span 首载 13s~~：默认只验 AST，token 扫描按需；实测 467ms。
+7. 资料已归档 `docs/references/大模型/`（6 份，原文件未删）。
 
 ## 回退
 

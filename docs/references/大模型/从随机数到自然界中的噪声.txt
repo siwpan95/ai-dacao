@@ -1,0 +1,388 @@
+从随机数到自然界中的噪声之二-Perlin Noise
+二圈
+二圈
+It's fun, it's the future.
+收录于 · 图形学笔记
+20 人赞同了该文章
+从随机数到自然界中的噪声之二-Perlin Noise
+Value Noiseの应用
+在从随机数到自然界中的噪声之一Value Noise，我们生成了 wood pattern，这里我们先拓展和应用一下，把它
+
+拓展到输入值是 vec 3，而不是之前的vec 2
+把它渲染到 raytracing 中作为纹理
+关键的部分在于三线性插值，参见文章 → 线性插值与双/三线性插值
+
+
+
+
+代码
+
+Perlin Noise
+其实理解了 Value Noise， Perlin Noise 也就没多大问题了，在 Value Noise中，我们插值（interpolate）的是随机数（random number)，在Perlin Noise中，我们只是把 随机数变成了随机向量（random normalized vector），然后利用点乘来做插值，看代码：
+
+class perlin {
+private:
+  static const unsigned tableSize = 256;
+  static const unsigned tableSizeMask = tableSize - 1;
+  vec3 gradients[tableSize];
+  unsigned pTable[tableSize * 2];
+  int hash(const int &x, const int &y, const int &z) const{
+    return pTable[pTable[pTable[x]+y]+z];
+  }
+public:
+  perlin (){
+    unsigned seed = 2016;
+    std::mt19937 gen(seed);
+    std::uniform_real_distribution<float> distrFloat;
+    auto randFloat = bind(distrFloat, gen);
+
+    for (unsigned i = 0; i < tableSize; i++) {
+      gradients[i] = unit_vector(vec3(2*randFloat()-1,2*randFloat()-1,2*randFloat()-1));
+      pTable[i] = i;
+    }
+
+    // shuffle
+    std::uniform_int_distribution<int> distUInt;
+    auto randUInt = bind(distUInt, gen);
+    for (size_t k = 0; k < tableSize; k++) {
+      unsigned i  = randUInt() & tableSizeMask;
+      std::swap(pTable[k], pTable[i]);
+      pTable[k+tableSizeMask] = pTable[k];
+    }
+  }
+
+
+  // float floor ( float arg );
+  float eval(vec3 p) const {
+    int xi0 = ((int)std::floor(p.x())) & tableSizeMask;
+    int yi0 = ((int)std::floor(p.y())) & tableSizeMask;
+    int zi0 = ((int)std::floor(p.z())) & tableSizeMask;
+
+    int xi1 = (xi0 + 1) & tableSizeMask;
+    int yi1 = (yi0 + 1) & tableSizeMask;
+    int zi1 = (zi0 + 1) & tableSizeMask;
+
+    float tx = p.x() - ((int)std::floor(p.x()));
+    float ty = p.y() - ((int)std::floor(p.y()));
+    float tz = p.z() - ((int)std::floor(p.z()));
+
+    float u = smoothstep(tx);
+    float v = smoothstep(ty);
+    float w = smoothstep(tz);
+
+    const vec3 &c000 = gradients[hash(xi0,yi0,zi0)];
+    const vec3 &c100 = gradients[hash(xi1,yi0,zi0)];
+    const vec3 &c010 = gradients[hash(xi0,yi1,zi0)];
+    const vec3 &c110 = gradients[hash(xi1,yi1,zi0)];
+
+    const vec3 &c001 = gradients[hash(xi0,yi0,zi1)];
+    const vec3 &c101 = gradients[hash(xi1,yi0,zi1)];
+    const vec3 &c011 = gradients[hash(xi0,yi1,zi1)];
+    const vec3 &c111 = gradients[hash(xi1,yi1,zi1)];
+
+    // generate vectors going from the grid points to p
+    float x0 = tx, x1 = tx - 1;
+    float y0 = ty, y1 = ty - 1;
+    float z0 = tz, z1 = tz - 1;
+
+    vec3 p000 = vec3(x0,y0,z0);
+    vec3 p100 = vec3(x1,y0,z0);
+    vec3 p010 = vec3(x0,y1,z0);
+    vec3 p110 = vec3(x1,y1,z0);
+
+    vec3 p001 = vec3(x0,y0,z1);
+    vec3 p101 = vec3(x1,y0,z1);
+    vec3 p011 = vec3(x0,y1,z1);
+    vec3 p111 = vec3(x1,y1,z1);
+
+    float a = lerp(dot(c000, p000), dot(c100, p100), u);
+    float b = lerp(dot(c010, p010), dot(c110, p110), u);
+    float c = lerp(dot(c001, p001), dot(c101, p101), u);
+    float d = lerp(dot(c011, p011), dot(c111, p111), u);
+
+    float e = lerp(a, b, v);
+    float f = lerp(c, d, v);
+
+    return lerp(e, f, w);
+  }
+
+  float turb(const vec3& p, int depth = 7) const{
+    float accum = 0;
+    vec3 temp_p = p;
+    float weight = 1.0;
+    for (size_t i = 0; i < depth; i++) {
+      accum += weight * eval(temp_p);
+      weight *= 0.5;
+      temp_p *= 2;
+    }
+    return fabs(accum);
+  }
+
+};
+如果我们直接用Perlin Noise来渲染小球：
+
+
+
+
+加上 turbulence 随意玩耍得到的纹理：
+
+float turb(const vec3& p, int depth = 7) const{
+  float accum = 0;
+  vec3 temp_p = p;
+  float weight = 1.0;
+  for (size_t i = 0; i < depth; i++) {
+    accum += weight * eval(temp_p);
+    weight *= 0.5;
+    temp_p *= 2;
+  }
+  return fabs(accum);
+}
+
+
+
+使用 turbulence 得到所谓的’大理石‘纹理：
+
+vec3 value(float u, float v, const vec3& p) const{
+  return vec3(1,1,1) * 0.5 *(1 + sin(5 *p.z() + 5 * noise.turb(p*frequency)));
+}
+
+
+
+代码
+
+Perlin Noise in <Ray Tracing: The Next Week>
+有了这些之后，再来看 < Ray Tracing: The Next Week> 中的 Perlin Noise部分，就很明了。
+
+尝试一
+首先用的是 value noise:
+
+class perlin {
+public:
+  float noise(const vec3& p) const{
+    float u = p.x() - floor(p.x());
+    float v = p.y() - floor(p.y());
+    float w = p.z() - floor(p.z());
+
+    int i = int(4 * p.x()) & 255;
+    int j = int(4 * p.y()) & 255;
+    int k = int(4 * p.z()) & 255;
+
+    return ranfloat[perm_x[i] ^ perm_y[j] ^ perm_z[k]];
+  }
+  static float *ranfloat;
+  static int *perm_x;
+  static int *perm_y;
+  static int *perm_z;
+
+};
+
+static float* perlin_generate(){
+  float *p = new float[256];
+  for (int i = 0; i < 256 ; i++)
+    p[i] = drand48();
+  return p;
+}
+
+void permute(int *p, int n){
+  for (int i = n-1; i > 0; i--) {
+    int target = int(drand48() *(i+1));
+    int tmp = p[i];
+    p[i] = p[target];
+    p[target] = tmp;
+  }
+}
+
+static int* perlin_generate_perm(){
+  int *p = new int[256];
+  for (int i = 0; i < 256; i++)
+    p[i] = i;
+  permute(p, 256);
+  return p;
+}
+
+float *perlin::ranfloat = perlin_generate();
+int *perlin::perm_x = perlin_generate_perm();
+int *perlin::perm_y = perlin_generate_perm();
+int *perlin::perm_z = perlin_generate_perm();
+
+
+
+尝试二
+加上了三线性插值。
+
+注意这里为了保证index在一定去见用的 trick是 & 和 ^ 操作。
+
+inline float trilinear_interp(float c[2][2][2], float u, float v, float w){
+  float accum = 0;
+  for (size_t i = 0; i < 2; i++)
+    for (size_t j = 0; j < 2; j++)
+      for (size_t k = 0; k < 2; k++)
+        accum += (i*u+(1-i)*(1-u))*
+        (j*v+(1-j)*(1-v))*
+        (k*w+(1-k)*(1-w))*c[i][j][k];
+  return accum;
+}
+
+class perlin {
+public:
+  float noise(const vec3& p) const{
+    float u = p.x() - floor(p.x());
+    float v = p.y() - floor(p.y());
+    float w = p.z() - floor(p.z());
+
+    int i = floor(p.x());
+    int j = floor(p.y());
+    int k = floor(p.z());
+
+    float c[2][2][2];
+    for (int di = 0; di < 2; di++)
+      for (int dj = 0; dj < 2; dj++)
+        for (int dk = 0; dk < 2; dk++)
+          c[di][dj][dk] = ranfloat[perm_x[(i+di)&255] ^ perm_y[(j+dj)&255] ^ perm_z[(k+dk)&255]];
+    return trilinear_interp(c, u, v, w);
+  }
+
+
+
+我还蛮喜欢这张的纹理。作者说这其中有 Mach bands，然后用 hermite cubic​ 继续round off interpolation.
+
+尝试三
+class perlin {
+public:
+  float noise(const vec3& p) const{
+    float u = p.x() - floor(p.x());
+    float v = p.y() - floor(p.y());
+    float w = p.z() - floor(p.z());
+
+    u = u *u *(3-2*u);
+    v = v *v *(3-2*v);
+    w = w *w *(3-2*w);
+    ...
+
+
+
+好像在上一张的网格处柔和了一些。
+
+尝试四
+作者想让变化再来的迅猛一点，所以加上了scale参数，实际这是改变 frequency.
+
+class perlin_texture: public texture{
+public:
+  perlin_texture(float sc): scale(sc) {}
+  vec3 value(float u, float v, const vec3& p) const{
+    return vec3(1,1,1) * noise.noise(scale * p);
+  }
+  perlin noise;
+  float scale;
+};
+
+
+
+尝试五
+终于，我们才由 Value Noise 进化到真正的 Perlin Noise，因为这个时候我们才开始用 vec3 和 dot product:
+
+inline float trilinear_interp(vec3 c[2][2][2], float u, float v, float w){
+  float uu = u *u *(3-2*u);
+  float vv = v *v *(3-2*v);
+  float ww = w *w *(3-2*w);
+
+  float accum = 0;
+
+  for (size_t i = 0; i < 2; i++)
+    for (size_t j = 0; j < 2; j++)
+      for (size_t k = 0; k < 2; k++){
+        vec3 weight_v(u-i,v-j,w-k);
+        accum += (i*uu+(1-i)*(1-uu))*
+        (j*vv+(1-j)*(1-vv))*
+        (k*ww+(1-k)*(1-ww))*dot(c[i][j][k], weight_v);
+      }
+
+  return accum;
+}
+
+class perlin {
+public:
+  float noise(const vec3& p) const{
+    float u = p.x() - floor(p.x());
+    float v = p.y() - floor(p.y());
+    float w = p.z() - floor(p.z());
+
+    int i = floor(p.x());
+    int j = floor(p.y());
+    int k = floor(p.z());
+
+    vec3 c[2][2][2];
+    for (int di = 0; di < 2; di++)
+      for (int dj = 0; dj < 2; dj++)
+        for (int dk = 0; dk < 2; dk++)
+          c[di][dj][dk] = ranvec[perm_x[(i+di)&255] ^ perm_y[(j+dj)&255] ^ perm_z[(k+dk)&255]];
+    return trilinear_interp(c, u, v, w);
+  }
+
+  static vec3 *ranvec;
+  ...
+};
+
+static vec3* perlin_generate(){
+  vec3 *p = new vec3[256];
+  for (int i = 0; i < 256 ; i++)
+    p[i] = unit_vector(vec3(-1+2*drand48(),-1+2*drand48(),-1+2*drand48()));
+  return p;
+}
+我生成的图跟我自己的 Perlin Noise比较像，跟书上给的不太像 o(╯□╰)o:
+
+
+
+
+尝试六
+这次尝试，包含的元素：
+
+叠加
+去绝对值
+其实我还是有点疑惑，这样会让这个 accum 大于1，然后我们输出到ppm会有大于255的颜色值，o(╯□╰)o
+
+float turb(const vec3 &p, int depth = 7) const {
+    float accum = 0;
+    vec3 temp_p = p;
+    float weight = 1.0;
+
+    for (int i = 0; i < depth; i++) {
+      accum += weight * noise(temp_p);
+      weight *= 0.5;
+      temp_p *= 2;
+    }
+    return fabs(accum);
+  }
+
+
+
+尝试七 - 最终尝试
+更改texture，注意的是：
+
+sin( scale * p.z() + ...) : scale*p.z() 是用来便宜条纹
+sin(x) 就保证了 -1 ≤ sin(x) ≤ 1
+class perlin_texture: public texture{
+public:
+  perlin_texture(float sc): scale(sc) {}
+  vec3 value(float u, float v, const vec3& p) const{
+    return vec3(1,1,1) * 0.5 * (1. + sin(scale * p.z() + 5 * noise.turb(p)));
+  }
+  perlin noise;
+  float scale;
+};
+
+
+
+特别注意这里的括号位置，赠送一张写错了括号位置的图片：
+
+
+
+
+最终尝试也跟我上面生成的大理石纹理基本一致，不过frequency不太一样，所以这个噪音参数感觉有时候还是要生成之后肉眼调，或者知道一个大概的数值才能更好设定参数。
+
+代码
+
+参考：
+
+Perlin Noise
+<Ray Tracing: The Next Week>

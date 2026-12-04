@@ -1,0 +1,348 @@
+编译原理：DIY一门编程语言（1）-- 入门
+Codetector
+Codetector
+可爱的男孩子/美本/全栈/美高党 编译器/LLVM/后端/移动端 工程师
+收录于 · 从零开始造一门属于自己的编程语言吧
+74 人赞同了该文章
+我相信很多人都好奇过我们用的编程语言是怎样一步步编译成机器语言的以及我们是否可以自己设计一门编程语言呢？编译器经常被大家认为是一个很高深莫测的话题，但是其实并非如此，编译的核心思想就是通过一步步的转换逐渐的把高级语言翻译到汇编语言。当然一个优秀的编译器还是相当复杂的，里面的各种优化过程是这么多年来大家一起积累的成果。我希望通过这系列文章能让更多的人去接触到这个领域，以及尝试自己写一个简单的编译器。 那么上面说清楚了这个系列的目的，简单地说一下对目标读者的两点期待：
+
+我希望读者已经掌握一门编程语言 无论是Java C++ Python 或者Rust等都可以
+大致了解汇编语言，无论是什么架构的汇编都可以
+那么我们就先简单地来说一说程序是怎么编译的吧！ 首先呢我们通常将编译器划分为两大【也可分为三大部分 后面会详细说明】部分，也就是前端 和 后端。 前端一般负责和源语言相关的内容，后端则负责和目标语言或架构相关的内容。 前端一般分为下面三个部分： 词法分析，语法分析 和 语义分析。
+
+
+词法分析：
+
+词法分析是将输入的源程序分割成符记 (Token), 这步也经常被称为符记化。这里举个例子（这个语言演变与虎书[1]中的Tiger， 这篇教程将会以此为例，读者也可以自行加以改造）：
+
+main let 
+    var name : int := 1; 
+in 
+    name := name + 1;
+    printi(name); 
+end; 
+在这个程序里面 main, let, var, a, 冒号等等都会变成 Token，这些 Token 是组成语言的最小单位。可能最初的时候 Token 的概念有点模糊，因为它既可以是固定的字串符（例如语言的保留关键字 (keyword) ）也可以是满足特定要求的字串符（例如标识符(Identifier)）。 在上面的例子中， let, var, in 等则是语言的保留关键字，而 name 则是一个标识符。
+
+语法分析：
+
+通过词法分析我们已经将原有的输入转换成了一串符记，接下来的任务就是将这些符记按照我们所定义的语法转换成“句子”。 有了这些句子我们才能去理解这个程序所要表达的含义。依然以上面的那一小段程序为例，经过词法分析后我们应该可以得到类似如下的内容
+
+<KeywordMain> <KeywordLet> 
+<KeywordVar> <Identifier> <Colon> <IntType> <OpAssign> <Number> <Semicolon> 
+<KeywordIn>
+<Identifier> <OpAssign> <Identifier> <OpPlus> <Number> <Semicolon> 
+<Identifier> <LParn> <Identifier> <RParn> <Semicolon> 
+<KeywordEnd> <Semicolon> 
+可能这里有些人会好奇，我们经过词法分析达到了什么目的呢？ 好像这输出和输入的源文件很相像啊。 首先虽然这看起来很像，但是这是对于源代码的一个抽象， 用户的变量名啊，类型啊等等都抽象成了 类似于 Identifier 这样的符记（Token）。通过这些固定的符记就可以按照语法组成句子了。 那么语法到底长什么样子呢？
+
+<tigerProgram> = <KeywordMain> <KeywordLet> <declSegment> <KeywordIn> <stmtList> <KeywordEnd> <Semicolon> 
+
+<declSegment> = <varDeclList>  <varDeclList> = <NULL> | <varDecl> <varDeclList>  
+
+<varDecl> = <KeywordVar> <idList> [<OpAssign> <const>] <Semicolon> 
+
+<idList> = <Identifier> | <Identifier> <Comma> <idList>
+上面简单的写了一点点语法， 并不完整。 这个格式叫做BNF （Backus–Naur Form）。 在上面这个例子中所有 Non-Terminal[2] 都已小写驼峰命名， 大写驼峰则是 Terminal 也可说是符记。 比如 其中第三行的 <varDeclList> 的意思是 <varDeclList> 定义为 空（NULL） 或者 <varDecl> 和 <varDeclList> 本身。 这里大家会发现语法定义是可以递归的。 通过允许递归则可以实现一个或多个规则组成一个更大的规则。
+
+
+
+原理今天先讲到这里， 下次我们再来一起了解构建AST（Abstract Syntax Tree）和语义分析。现在我们切换一下思维， 来了解一下我们这个教程里面将会实现的语言。
+
+我们将实现一个非常简单地Tiger语言的变种。这个语言有两种默认类型 int 和 float （支持数组）， 可以进行 + - * / % 五种运算， 可以创建以及调用函数， 每个函数可以返回0或1个返回值。所有非数组变量传递值， 数组类变量传递指针。【但没有指针类型】
+
+系统内置 printi 和 printf 两个函数 分别可以打印一个int 和 float。
+
+下面给一小段tiger 程序
+
+main let 
+type myInt = int; 
+var a, b : int; 
+var c : myInt; 
+in begin 
+  a := a + b; 
+  let func magic() begin 
+    a := a + 1; 
+  end;
+  magic(); 
+  printi(a); 
+end;
+教程中将会使用 C++ 作为实现语言，读者不一定需要使用C++， 用Java， Rust 乃至 Python 都可以。 使用一门自己熟悉的语言，会让这个学习的过程变得容易一些。
+
+希望大家都能跟着这个教程接下来一起做出一门自己的编程语言。
+
+Part 2：
+
+Codetector：编译原理：自己DIY一门编程语言 (2) - 语义分析和 Antlr希望大家都能跟着这个教程接下来一起做出一门自己的编程语言。
+
+
+Codetector：编译原理：自己DIY一门编程语言 (2) - 语义分析和 Antlr
+28 赞同 · 5 评论 文章
+
+
+写文不易，如果喜欢就给个赞吧~
+
+参考
+^Modern Compiler Implementation in Java https://www.cs.princeton.edu/~appel/modern/java/
+^Non-Terminal定义为可以继续展开为其他规则的规则
+
+
+编译原理：自己DIY一门编程语言 (2) - 语义分析和 Antlr
+Codetector
+Codetector
+可爱的男孩子/美本/全栈/美高党 编译器/LLVM/后端/移动端 工程师
+收录于 · 从零开始造一门属于自己的编程语言吧
+28 人赞同了该文章
+上次我们讨论了编译器前端的语法与词法定义和分析，那么从这篇开始我们就要实际动手写一些代码啦。在开始写代码之前，前端我们还有最后一个概念要一起来了解一下：语义分析。
+语义分析：
+语义分析可能是整个前端里面最复杂也是最重要的一个部分了， 这里是我们使用前两步产生的结果来真正的理解源程序所要表达的功能。 那么通过上一步的语法分析，我们已经可以把源输入的程序解析成一条一条的语法规则，我们则可以根据这些不同的语法规则来触发语义行为（Semantic Action) 通过这些语义行为我们来根据不同的语法规则进行含义解析。
+中间表达 （Intermediate Representation）/ IR：
+这里我们插入一个概念叫做中间表达。 这个大概是编译器的最核心的思想，也就是通过一层一层的中间表达，把源语言逐步向目标语言转化。
+AST 抽象语法树 (Abstract Syntax Tree):
+这是我们在这篇教程里第一个自己建立的中间表达形式，我们通常叫它抽象语法 (AST) 。那么AST是做什么的呢？ 我们为什么需要它呢？
+在对输入程序进行分析之后，我们就可以开始把它转化成一种更适合处理的数据结构了，由于程序本身的上下关联性，这个数据结构很难不是一棵树。这个转换之后我们依然保留了源程序的所有结构。也可以说基本是没一个语句都会对应一个或多个AST Node。
+那么我们通过一个例子来了解一下AST吧， 这里我们继续用上面那段程序来说吧～
+如果不记得之前说的程序的话，这里再列一下上面那段程序
+
+main let 
+    var name : int := 1;
+in begin
+    name := name + 1;
+    printi(name);
+end; 
+
+
+
+
+
+那么我们来看上面这个抽象语法树，首相最上面是树的入口，也就是tigerProgram， 这个tigerProgram就是我们整个程序的入口了。那么我们之前看到的语法里面，我们知道每一个tigerProgram都是由一个DeclSegment 和一个 StmtList构成的。 那么对应的我们也可以在AST中看到这两个组成部分。左面的DeclSegment 和右面的 StmtList。可能敏锐的你已经发现了，这个虽然依然保留着程序的结构，但是已经不再具有Token等直接从源程序引用的部分了。所以自然而然这里不重要的那些用来标记程序各个部分的关键字【例如main, let, var等】也就被省略了。
+
+
+动手实践
+上面说了那么多理论，相信很多朋友已经等不急要写一些代码来开动啦！这就是今天的动手部分啦，一起动手写Parser吧。 我这里用Antlr来做例子，当然你也可以使用其他的Parser Generator 比如 Flex+Yacc/Bison 或者Pest的Yacc。 选择Antlr作为例子是因为Antlr支持为C++， Java ，Python等多种语言生成代码，可能会方便大家学习。
+（可能有些人会说用一个生成的语法分析器分析速度会比较慢，而且也会提供相对比较弱的错误提示，但是我觉得作为一个学习用的编译器，通过使用这样的工具来节省宝贵的时间是相当好的办法。）
+首先我在这里把我们这个程序的语法贴出来，如果使用的不是Antlr的话就可能需要自己转换一下。
+
+grammar Tiger;
+
+@header {
+package org.codetector.llvm.tigerc.parser;
+}
+
+tigerProgram : KeywordMain KeywordLet declSegment KeywordIn KeywordBegin stmtList KeywordEnd;
+
+declSegment: (typeDecl | varDecl | funcDecl)*;
+
+typeDecl: KeywordType ID Equals type Semicolon;
+type: typeId
+    | KeywordArray LBracket IntLit RBracket KeywordOf typeId
+    | ID;
+typeId: KeywordInt | KeywordFloat;
+
+varDecl: KeywordVar idList Colon type optionalInit Semicolon;
+idList: ID (Comma ID)*;
+optionalInit: | OpAssign constant;
+
+funcDecl: KeywordFunction ID LParen paramList RParen (retType)? KeywordBegin stmtList KeywordEnd Semicolon;
+paramList: | param (Comma param)*;
+
+retType: Colon type;
+param: ID Colon type;
+
+stmtList: (stmt)*;
+stmt: ifStmt
+    | assignStmt
+    | callStmt
+    | whileStmt
+    | forStmt
+    | breakStmt
+    | returnStmt
+    | letStmt;
+
+letStmt: KeywordLet declSegment KeywordIn stmtList KeywordEnd Semicolon;
+returnStmt: KeywordReturn expr Semicolon;
+breakStmt: KeywordBreak Semicolon;
+forStmt: KeywordFor ID OpAssign expr KeywordTo expr KeywordDo stmtList KeywordEnddo Semicolon;
+whileStmt: KeywordWhile expr KeywordDo stmtList KeywordEnddo Semicolon;
+assignStmt: lvalue OpAssign rValue;
+rValue: expr Semicolon;
+callStmt: (lvalue OpAssign)? ID LParen exprList RParen Semicolon;
+
+ifStmt: KeywordIf expr KeywordThen stmtList ifStmtTail;
+ifStmtTail: KeywordEndif Semicolon
+    | KeywordElse stmtList KeywordEndif Semicolon;
+
+expr: orTerm;
+
+orTerm: andTerm (BinOpOr andTerm)*;
+andTerm: leTerm (BinOpAnd leTerm)*;
+leTerm: geTerm (BinOpLeq geTerm)*;
+geTerm: ltTerm (BinOpGeq ltTerm)*;
+ltTerm: gtTerm (BinOpLt gtTerm)*;
+gtTerm: neTerm (BinOpGt neTerm)*;
+neTerm: eqTerm (BinOpNeq eqTerm)*;
+eqTerm: subTerm (BinOpEq subTerm)*;
+subTerm: addTerm (BinOpMinus addTerm)*;
+addTerm: divTerm(BinOpPlus divTerm)*;
+divTerm: mulTerm (BinOpDivide mulTerm)*;
+mulTerm: parnTerm (BinOpTimes parnTerm)*;
+
+parnTerm: (LParen expr RParen) | lvalue | constant;
+
+//expr: constant exprTail
+//    | lvalue exprTail
+//    | LParen expr RParen exprTail;
+//exprTail: BinOpPlus highExpr | highExpr;
+//
+//highExpr: BinOpPower expr | expr ;
+
+//exprTail: | binaryOperator expr;
+
+constant: IntLit | FloatLit;
+
+exprList: | expr (Comma expr)*;
+
+lvalue: ID (LBracket expr RBracket)?;
+
+KeywordMain : 'main' ;
+KeywordArray : 'array' ;
+KeywordRecord : 'record' ;
+KeywordBreak : 'break' ;
+KeywordDo : 'do' ;
+KeywordElse : 'else' ;
+KeywordEnd : 'end' ;
+KeywordFor : 'for' ;
+KeywordFunction : 'func' ;
+KeywordIf : 'if' ;
+KeywordIn : 'in' ;
+KeywordLet : 'let' ;
+KeywordOf : 'of' ;
+KeywordThen : 'then' ;
+KeywordTo : 'to' ;
+KeywordType : 'type' ;
+KeywordVar : 'var' ;
+KeywordWhile : 'while' ;
+KeywordEndif : 'endif' ;
+KeywordBegin : 'begin' ;
+KeywordEnddo : 'enddo' ;
+KeywordReturn : 'return' ;
+KeywordInt : 'int';
+KeywordFloat : 'float';
+
+BinOpPlus : '+';
+BinOpMinus : '-';
+BinOpTimes : '*';
+BinOpDivide : '/';
+BinOpEq : '==';
+BinOpNeq : '!=';
+BinOpLt : '<';
+BinOpGt : '>';
+BinOpLeq : '<=';
+BinOpGeq : '>=';
+BinOpAnd : '&';
+BinOpOr : '|';
+
+OpAssign : ':=' ;
+Equals : '=' ;
+
+Colon : ':' ;
+Semicolon : ';' ;
+Comma : ',' ;
+
+LParen : '(' ;
+RParen : ')' ;
+LBracket : '[' ;
+RBracket : ']' ;
+
+ID : [A-Za-z][A-Za-z0-9_]* ;
+IntLit : '0' | [1-9][0-9]* ;
+FloatLit : [0-9]+ '.' [0-9]* ;
+
+Comment : '/*' .*? '*/' -> skip ;
+Whitespace : [ \t\r\n]+ -> skip ;
+
+这里面可能最迷惑的就是那一长串的expr了（xxTerm）这里简单解释一下，为了保证我们的这些运算符号有正确的关联（括号最先，位与最低一次类推按顺序排列的），注意这里只是保证了运算关联的正确性，至于运算顺序我们在生成 AST 的时候再修正。
+如果上面说的还不是很清楚那么我们用
+
+a := 1 + 2 * 3 + 4;
+
+这个例子来说明吧， 那么我们知道这个运算顺序应该是先 3*4 之后再加到一起。 但是如果我我们根据上面的Antlr语法来进行解析我们会得到如下的解析树
+
+
+示例程序的解析树
+那么我们可以看到这里 2*3 被正确的关联在一起了。 但是这 1+(2*3)+4 却是在同一层级，这就是我们后面生成AST要进行拆解的部分啦。
+［有兴趣的话可以考虑一下为什么我们选择再Parsing的时候处理关联］
+这里推荐一下Antlr官方的IntelliJ插件 体验非常好
+那么这次先到这里， 希望大家可以写写语法 玩一玩。 下次我们就开始讲怎么生成AST和一些IR生成
+
+
+
+
+编译原理: 自己DIY一门编程语言 (3) AST生成和类型检查
+Codetector
+Codetector
+可爱的男孩子/美本/全栈/美高党 编译器/LLVM/后端/移动端 工程师
+收录于 · 从零开始造一门属于自己的编程语言吧
+15 人赞同了该文章
+首先抱歉拖了这么久, 最近一直在忙学校的事情也没怎么闲下来逛知乎。那么废话不多说，开始我们这次的话题。
+
+上次我们讲到了怎么通过语法以及Antlr等工具生成一个Parser 然后用它来得到我们的解析树（Parse Tree），那么我们今天就通过这个解析树来构建我们的抽象语义树（Abstract Syntax Tree）。
+
+这里我选择使用了一个Tree Visitor来遍历我们的Parse Tree，最终生成一个根节点
+
+这里使我们对AST节点的定义，各种特殊化的节点都会extend这个
+
+class TigerASTNode {
+public:
+  TigerASTNode(antlr4::tree::TerminalNode *node) :
+  row(node->getSymbol()->getLine()),
+  col(node->getSymbol()->getCharPositionInLine()) {}
+
+  std::vector<TigerASTNode> children;
+  int row, col;
+
+  virtual void dump() {}
+};
+
+
+接下来我们来定义我们的根节点， 根据我们之前定义的语法，可以知道根节点也就是程序的“入口” 有两部分内容，一部分是各种声明，另外一部分则是我们的stmtList
+
+那么我们就这样来定义我们的根节点就好了。
+
+那么对于根节点的visitor代码就是简单的调用解析 declSegment 和 stmtList 的两个方法然后将他们的返回值分别放进自己的children[0] 和 children[1] 里面
+
+unique_ptr<TigerASTNode>
+TigerParseTreeVisitor::visitProgramEntry(tigerc::TigerParser::TigerProgramContext *ctx) {
+  assert(ctx->children.size() >= 7 && "Program Entry is not as expected");
+  auto declSegment = dynamic_cast<TigerParser::DeclSegmentContext*>(ctx->children[2]);
+  assert(declSegment && "DeclSegment is unexpected");
+  auto stmtList = dynamic_cast<TigerParser::StmtListContext*>(ctx->children[5]);
+  assert(stmtList && "StmtList is unexpected");
+
+  auto node = make_unique<ASTRootNode>(0,0);
+
+  auto declNode = visitDeclSegment(declSegment);
+  auto stmtLstNode = visitStmtList(stmtList);
+
+  return node;
+}
+这大概是一个相对麻烦的过程，要一点一点的对整个解析树的各种规则进行递归式的解析。不过虽然繁琐，但是省去了很多需要思考的过程，只需要关心当下的这个规则就好。
+
+以此类推我们就可以按照 visitorPatter 一个一个的visit整个解析树里面所有的节点就可以完成我们AST的构建了。
+
+从现在开始这个AST就会是我们进行接下来语义分析的基础了，包括各种类型检查啊，变量名是否存在等。
+
+既然要实现语义检查，那我们就需要一个表来存目前我们已知的所有变量， 这个通常被称为Symbol Table。 一般来讲会用一个哈希表里面存着许多栈或者一个栈里面存着许多哈希表。 至于为什么需要这么多个表呢？ 那么这里用一小段python来举个简单的例子：
+
+var_1 = 1
+def fn1():
+ var_1 = 2
+ def fn1():
+  var_1 = 3
+通过这个例子我相信大家就不难理解为什么要有很多个哈希表了。 当我们进入一个新的作用域（scope）的时候，我们就应该创建一个新的哈希表，推入栈的最上面。当进行变量查找的时候可以像下层表进行查找，最先找到的一个就是目前有效的变量。
+
+这个表可以通过简单的遍历之前生成的AST来进行生产，由于这里我们的语言要求所有变量、函数都必须先定义才能使用，所以我们也可以相对容易的在一次遍历中完成Symbol Table的构建和类型检查。
+
+
+https://zhuanlan.zhihu.com/p/100495930
+https://zhuanlan.zhihu.com/p/101022813
+https://zhuanlan.zhihu.com/p/117994676

@@ -9,6 +9,9 @@ services:
       root: packages/paixu
   - id: peasy
     config: {}
+  - id: evolve
+    config:
+      out: output/pipeline
   - id: pipeline
     config:
       out: output/pipeline

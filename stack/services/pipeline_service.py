@@ -40,6 +40,7 @@ class PipelineService(Service):
              if (ROOT / "output" / "dacao-gen.txt").is_file() else {"skipped": "训练语料缺失"}),
             ("review", lambda: self.ctx.peasy.review_archive(str(self.out / "archive"))),
             ("select", lambda: self.ctx.peasy.select(str(self.out / "archive"), str(self.out))),
+            ("evolve", lambda: self.ctx.evolve.step()),
             ("span", lambda: self.ctx.span.check_file(str(self.ctx.write.root / "零件库" / "02-制度型零件.md"))),
         ]
         for name, fn in stages:
