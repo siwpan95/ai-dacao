@@ -51,6 +51,8 @@ docs/EVOLUTION_ROADMAP.md # 进化路线与升级清单
 eval/gold.jsonl         # 固定金标集（32 条）
 data/ledger.json        # 数据来源台账
 docs/STATUS_REPORT.md   # 现状分析与对标报告
+docs/RESEARCH-2026-12-04.md  # 调研：协议/编排/契约/迁移/数据质量
+docs/REFACTOR-PLAN.md   # 改造计划书：分阶段、带验收与回滚
 docs/references/        # 大模型/自进化资料归档
 docs/references/audits/ # DeepSeek/元宝/第三方尽调报告归档
 HANDOFF.md              # 交接清单
