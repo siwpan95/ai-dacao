@@ -24,6 +24,7 @@ import argparse
 import collections
 import json
 import math
+import os
 import pathlib
 import random
 import re
@@ -31,6 +32,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "packages" / "paixu"))
 
 from textfilters import acceptable, is_narrative_line, is_narrative_name  # noqa: E402
 
@@ -41,11 +43,15 @@ def bucket(n: int) -> str:
     return "1-5" if n <= 5 else "6-10" if n <= 10 else "11-15" if n <= 15 else "16+"
 
 
-def load_paragraphs(corpus) -> list[list[str]]:
+def load_paragraphs(corpus, textpipe=None) -> list[list[str]]:
     """按段落返回分句列表；段落是「语义近似单位」，同段取样靠它。
 
     接受 str 或 Path：CLI 传 str、库调用传 Path，此前只有后者能跑
     （实测 load_paragraphs("packages/...") 直接 AttributeError）。
+
+    `textpipe`：传一个 `Textpipe` 实例就先做 L0 规范化（默认不传 = 不做，
+    与旧行为完全一致）。切分仍走本函数的既有逻辑 —— 换成 Document 会改变
+    子句粒度（行级 vs 块级），那属于单独一批，要重新校准阈值。
     """
     corpus = pathlib.Path(corpus)
     paragraphs: list[list[str]] = []
@@ -53,6 +59,9 @@ def load_paragraphs(corpus) -> list[list[str]]:
         if "正文" not in path.parts or not is_narrative_name(path):
             continue
         text = path.read_text("utf-8-sig", errors="ignore")
+        if textpipe is not None:
+            # 只取规范化结果，不用它的 Document：粒度不同（见 docstring）
+            text = textpipe.normalize(text).text
         for block in re.split(r"\n\s*\n", text):
             clauses: list[str] = []
             for raw in block.split("\n"):
@@ -289,6 +298,8 @@ def main() -> int:
     parser.add_argument("--min-samples", type=int, default=5, help="骨架至少几条样本才参与调整")
     parser.add_argument("--max-clauses", type=int, default=6,
                         help="超过这个分句数的块不建骨架（排版噪音，不是句形）")
+    parser.add_argument("--textpipe", action="store_true",
+                        help="先用 textpipe 做 L0 规范化（默认关；也可 AI_DACAO_TEXTPIPE=1）")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
@@ -314,7 +325,17 @@ def main() -> int:
         print(f"语料目录不存在：{corpus}", file=sys.stderr)
         return 2
 
-    paragraphs = load_paragraphs(corpus)
+    pipe = None
+    if args.textpipe or os.environ.get("AI_DACAO_TEXTPIPE"):
+        # 别写成 `from paixu.textpipe import build`：会遮蔽本模块的 build()，
+        # 后面 `build(paragraphs, ...)` 直接 UnboundLocalError（实测踩过）
+        from paixu.textpipe import TextpipeConfig, build as build_pipe
+
+        config = TextpipeConfig.from_env()
+        pipe = build_pipe({"enabled": True,
+                           "normalize": {"profile": config.normalize.profile}})
+        print(f"textpipe: {pipe.describe()}", file=sys.stderr)
+    paragraphs = load_paragraphs(corpus, textpipe=pipe)
     if not paragraphs:
         print(f"没有可用的叙事段落：{corpus}", file=sys.stderr)
         return 2

@@ -258,3 +258,35 @@ enabled: true  → status 报 enabled: True（其余字段不变）
 `from_env()` 已经实现（`AI_DACAO_TEXTPIPE` / `_PROFILE` / `_WORD` / `_POS`），
 tools 侧接入时不需要再新增配置机制 —— 这是「框架先建全」的实际用处。
 
+## 十、F2 进展：L0 接入 tools（切分粒度统一待做）
+
+F2 拆成两半，先做风险低的那半：
+
+| 半 | 内容 | 状态 |
+|---|---|---|
+| F2a | `skeleton_gen` 接入 L0 规范化（`--textpipe`，默认关） | **已完成** |
+| F2b | 切分从「行级 + `re.split`」换成 `build_document` | **未做**，会改变子句粒度，需重新校准 `shape_check` 阈值 |
+
+### F2a 实测
+
+```
+python tools/skeleton_gen.py -n 2 --corpus <书> --seed 7            # 默认，行为不变
+python tools/skeleton_gen.py -n 2 --corpus <书> --seed 7 --textpipe # 打印装配状态后处理
+→ 两条输出完全相同（该语料没有需要规范化的字符，符合预期）
+```
+
+### 为什么不顺手做 F2b
+
+`skeleton_gen` 现在按「行 → 标点切分」得到子句，`build_document` 按
+「块 → 句 → 子句」得到。前者把「一句话」也当子句，后者会先切句。
+
+**这会让分句数分布整体变化**，`shape_check` 的三条阈值（TV ≤ 0.10 / 越界 0 / 失败率 ≤ 2%）
+都要重新校准。所以它单独一批，不能顺手混进来 ——
+混进来的结果是阈值失效却看不出来。
+
+### 一处踩坑（记账）
+
+`from paixu.textpipe import build` 写进 `skeleton_gen.main()` 会**遮蔽模块级的 `build()`**
+（骨架统计函数），后面 `build(paragraphs, ...)` 直接 `UnboundLocalError`。
+改成 `build as build_pipe`。这类遮蔽在动态语言里只会在运行时炸，所以记在这里。
+

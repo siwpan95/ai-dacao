@@ -613,4 +613,9 @@ main.py eval --gold gold.v2     → v2 金标 125 条：accuracy 0.672（v2 未�
     不会执行；用「等有需求」回避仍是增量替代完整
   - 真风险是「开了但配错」，改由 `describe()` 兜住，`main.py status` 已能打印
   - 一行开启实测：false → true → 还原，status 三次都对
+- **F2a**：`skeleton_gen --textpipe`（默认关）接入 L0；默认路径输出与之前完全相同
+  - F2b（切分粒度统一）未做：会把子句从「行级标点切」变成「块→句→子句」，
+    分句数分布整体变化，`shape_check` 三阈值需重新校准，必须单独一批
+  - 踩坑：`from paixu.textpipe import build` 遮蔽模块级 `build()` → UnboundLocalError，
+    改 `build as build_pipe`
 

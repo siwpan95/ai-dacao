@@ -58,9 +58,12 @@ class Textpipe:
 
     # ---------------- L1 + L3 ----------------
     def document(self, text: str, path: str = "", line_filter=None) -> Document:
-        if not self.enabled:
-            # 关闭时不构建 Document（切分有成本），返回空壳，调用方拿不到结构就当没有
-            return Document(blocks=[], path=path, meta={"enabled": False})
+        """构建结构。
+
+        **关闭时也构建** —— L3 是基础设施（切分），不是可选增强（L0 规范化、L2 标注才是）。
+        这样调用方永远只调这一个方法，不需要「开了走新路、关着走旧路」的分叉；
+        关闭时得到的就是「纯切分」，与旧的 load_paragraphs 语义一致。
+        """
         key = f"{path}\x00{len(text)}\x00{hash(text)}"
         cached = self._cache.get(key)
         if cached is not None:
