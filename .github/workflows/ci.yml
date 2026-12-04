@@ -51,4 +51,10 @@ jobs:
         working-directory: packages/write
         env:
           AI_DACAO_SKIP_SYNC: "1"
-        run: npm run check
+        run: |
+          set +e
+          npm run check
+          status=$?
+          echo "--- ERROR findings ---"
+          grep -R '"severity": "error"' -n -A 3 审校报告/*.json | tail -30 || true
+          exit $status
