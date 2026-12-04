@@ -41,6 +41,10 @@ def bytes_to_unicode() -> dict[int, str]:
     return dict(zip(bs, (chr(code) for code in cs)))
 
 
+# 解析逻辑的版本号：改了 _parse 就 +1，让旧 pkl 缓存作废
+PARSE_VERSION = 3
+
+
 @lru_cache(maxsize=8)
 def get_tokenizer(path: str) -> "Tokenizer":
     return Tokenizer(path)
@@ -57,8 +61,10 @@ class Tokenizer:
                 data = pickle.loads(cache.read_bytes())
             except (OSError, pickle.PickleError, EOFError):
                 data = None
-            # 旧缓存没有 style 字段（支持 hf 格式前写的），直接作废重建
-            if isinstance(data, dict) and "style" not in data:
+            # 解析逻辑改过就要作废缓存：pkl 只按源文件 mtime 校验，
+            # 改代码不改文件时会继续用旧解析结果（实测：added_tokens 没进表，
+            # decode eos 直接 IndexError，而源文件一直是好的）。
+            if isinstance(data, dict) and data.get("parse_version") != PARSE_VERSION:
                 data = None
         if data is None:
             raw = json.loads(source.read_text("utf-8"))
@@ -68,6 +74,8 @@ class Tokenizer:
             except OSError:
                 pass
         self.style: str = data["style"]
+        # 特殊 token（<|endoftext|> 等）参与训练但不出现在文本里，decode 时跳过
+        self.specials = set(data.get("specials") or [])
         self.tokens: List[str] = data["tokens"]
         self.rank = {token: data["ranks"][index] for index, token in enumerate(self.tokens)}
         self.id_of = {token: index for index, token in enumerate(self.tokens)}
@@ -84,24 +92,36 @@ class Tokenizer:
         model = raw.get("model") if isinstance(raw, dict) else None
         if isinstance(model, dict) and isinstance(model.get("vocab"), dict):
             vocab = model["vocab"]
-            tokens = [None] * (max(vocab.values()) + 1)
+            # added_tokens（<|endoftext|> = 151643 等）不在 vocab 里，但 decode 需要；
+            # 只按 vocab 建表会让采样到 eos 再还原时 IndexError
+            added = raw.get("added_tokens") or []
+            size = max([max(vocab.values())] + [int(a.get("id", -1)) for a in added]) + 1
+            tokens = [None] * size
             for token, index in vocab.items():
-                if 0 <= index < len(tokens):
+                if 0 <= index < size:
                     tokens[index] = token
+            for item in added:
+                index = int(item.get("id", -1))
+                if 0 <= index < size:
+                    tokens[index] = str(item.get("content") or "")
             merged = [token if token is not None else "" for token in tokens]
+            specials = [int(a.get("id", -1)) for a in added
+                        if str(a.get("content") or "").startswith("<|")]
             ranks = [-len(token) for token in merged]
             for order, pair in enumerate(model.get("merges") or []):
                 key = "".join(pair.split(" ")) if isinstance(pair, str) else "".join(pair)
                 index = vocab.get(key)
                 if index is not None:
                     ranks[index] = order
-            return {"tokens": merged, "ranks": ranks, "style": "hf"}
+            return {"tokens": merged, "ranks": ranks, "specials": specials,
+                    "style": "hf", "parse_version": PARSE_VERSION}
 
         payload = raw["tokenizer"]
         tokens = payload["tokens"]
         scores = payload.get("scores") or []
         ranks = scores if len(scores) == len(tokens) else [-len(token) for token in tokens]
-        return {"tokens": tokens, "ranks": ranks, "style": "gguf"}
+        return {"tokens": tokens, "ranks": ranks, "specials": [],
+                "style": "gguf", "parse_version": PARSE_VERSION}
 
     @lru_cache(maxsize=50000)
     def _encode_piece(self, piece: str) -> tuple[int, ...]:
@@ -151,7 +171,11 @@ class Tokenizer:
 
     def decode(self, ids: Sequence[int]) -> str:
         u2b = {value: key for key, value in self.b2u.items()}
-        joined = "".join(self.tokens[token_id] for token_id in ids)
+        # 特殊 token 不是字节序列，跳过（否则 bytes 解码会吞内容或抛错）
+        joined = "".join(
+            self.tokens[token_id] for token_id in ids
+            if 0 <= token_id < len(self.tokens) and token_id not in self.specials
+            and self.tokens[token_id] and all(c in u2b for c in self.tokens[token_id]))
         joined = joined.replace("</w>", " ")
         raw = [u2b[char] for char in joined if char in u2b]
         return bytes(raw).decode("utf-8", "ignore")
