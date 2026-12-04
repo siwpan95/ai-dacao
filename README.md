@@ -45,16 +45,19 @@ packages/
                         # 运行时只依赖 easy_ai.quality 契约 peasy.quality.v1
                         # 见 docs/PEASY_CONTRACT.md
 bundles/                # 旧三仓完整历史（write/paixu/peasy-ai）
-docs/RETROSPECTIVE.md   # 本次复盘
-docs/SELF_EVOLUTION.md  # 自研 AI 进化环 v0
-docs/EVOLUTION_ROADMAP.md # 进化路线与升级清单
-eval/gold.jsonl         # 固定金标集（32 条）
+eval/gold.jsonl         # 固定金标集（v1 32 条；v2 125 条见 eval/gold.v2.jsonl）
 data/ledger.json        # 数据来源台账
-docs/STATUS_REPORT.md   # 现状分析与对标报告
-docs/RESEARCH-2026-12-04.md  # 调研：协议/编排/契约/迁移/数据质量
-docs/REFACTOR-PLAN.md   # 改造计划书：分阶段、带验收与回滚（已按指示暂缓）
-docs/BASELINE-2026-12-04.md  # 摸底基线：实测数据与「调整 or 大改」的判定
+contracts/              # 七个数据契约 + 校验器（draft-07 子集，零三方依赖）
+ports/ adapters/ app/   # 端口 / 适配器 / 装配（quality 支持进程内与 stdio 两种 transport）
+vendor/tokenizer/       # 评测用词表（2 MB，含来源与许可记账）
 docs/CONSTRUCTION-PLAN.md    # 施工清单：唯一执行口径，T01–T23 + 能力轨 E1–E3
+docs/CONSTRUCTION-LOG.md     # 施工流水：每项的改前 → 改后与实测
+docs/BASELINE-2026-12-04.md  # 摸底基线：实测数据与「调整 or 大改」的判定
+docs/ABILITY-TRACK.md        # 能力轨：调研依据、E1 负结果、E2/E3 路线
+docs/PEASY_CONTRACT.md       # 与 peasy-ai 的契约边界（peasy.quality.v1）
+docs/GOLD-REVIEW.md          # 金标复核判据与操作
+docs/DATA_LEDGER.md          # 台账字段说明
+docs/archive/           # 历史文档（不维护，保留决策依据）
 docs/references/        # 大模型/自进化资料归档
 docs/references/audits/ # DeepSeek/元宝/第三方尽调报告归档
 HANDOFF.md              # 交接清单
@@ -71,7 +74,7 @@ HANDOFF.md              # 交接清单
 | `pipeline` | scan → generate → train → review → select → evolve → check → span，带 `state.json` 与 `--resume` |
 
 流水线每阶段写 `output/pipeline/state.json`；失败即停，`--resume` 跳过已完成阶段。
-peasy review 的缺陷与增强记录见 `docs/PEASY_REVIEW.md`；进化环见 `docs/SELF_EVOLUTION.md`；完整路线与 P0/P1 清单见 `docs/EVOLUTION_ROADMAP.md`。
+流水线的 stage 耗时与状态见 `main.py trace`；能力路线的调研与结论见 `docs/ABILITY-TRACK.md`；历史文档（复盘、旧路线、拆分方案）在 `docs/archive/`。
 
 ## 边界与已知缺口
 

@@ -336,3 +336,32 @@ rejected: {"kept": "candidate in versions/, current unchanged"}
 
 `span_service` 保持原样——它校验的是内容，不是运行轨迹。
 
+| T22 | 2026-12-05 | docs 顶层 17 个 md -> **7 个**；10 个历史文档移入 `docs/archive/` | 本轮 | 归档不删除，索引见 `docs/archive/README.md` |
+| T23 | 2026-12-05 | `0.1.0` -> **`1.0.0`**；新增 `CHANGELOG.md` | 本轮 | 五项回归全过 |
+
+## T22 归档了什么
+
+| 保留（活文档） | 归档（`docs/archive/`） |
+|---|---|
+| `CONSTRUCTION-PLAN` 施工清单 | `REFACTOR-PLAN`（已被取代） |
+| `CONSTRUCTION-LOG` 施工流水 | `RESEARCH-2026-12-04`（结论已并入） |
+| `BASELINE-2026-12-04` 摸底 | `STATUS_REPORT`（快照过期） |
+| `ABILITY-TRACK` 能力轨 | `RETROSPECTIVE` / `SELF_EVOLUTION` / `EVOLUTION_ROADMAP` |
+| `PEASY_CONTRACT` 跨仓契约 | `REPO_SPLIT`（未执行） |
+| `GOLD-REVIEW` 金标复核 | `PEASY_RELEASE` / `PEASY_REVIEW` / `GOVRULE_ADAPTER` |
+| `DATA_LEDGER` 台账说明 | |
+
+判断标准只有一条：**现在要按它做事吗？** 是则留，否则归档。
+`docs/split/` 不归档 —— `tools/repo_split_check.py` 还在引用；`docs/references/` 是素材不是结论。
+
+## T23 的验收（全部实测）
+
+| 检查 | 结果 |
+|---|---|
+| `main.py status` | rc=0，六服务挂载，peasy 契约 v1 |
+| `tools/contract_selftest.py` | 15 负向 / 3 正向 / 7 schema 全过 |
+| `tools/migrate_data.py --check` | 0 问题 |
+| `tools/contract_smoke.py --transport both` | 六方法字段一致 |
+| `pipeline -n 1` | ok=True，10 stage，train held，eval 0.672 |
+| `docs` 顶层 md | 7 个（目标 <=8） |
+

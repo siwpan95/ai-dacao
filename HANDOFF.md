@@ -58,6 +58,14 @@ G:/_archive-ai-dacao/paixu/.venv/Scripts/python.exe main.py pipeline --resume
 `docs/CONSTRUCTION-PLAN.md`：整合调研报告与改造计划书后的**唯一执行口径**，
 T01–T23 六个波次 + 能力轨 E1–E3，每项带文件、验收命令、回滚方式。
 
+## 1.0.0（2026-12-05）
+
+六波次全部完成：W0 止血（pipeline 25.4 s -> 5.8 s）、W1 七个数据契约、W2 端口化
+（quality 双 transport）、W3 stage 化 + 逐 stage 哈希、W4 评测门（金标门 + 基线对比 +
+阈值扫描）、W5 观测统一与文档合并。逐项数据见 `docs/CONSTRUCTION-LOG.md`。
+
+未完成且已具名的：金标 v2 的人工复核、能力轨 E2/E3、物理拆仓。
+
 ## 下一阶段建议
 
 1. 在新仓建 `.venv` 并跑通 `pip install -e ".[...]"` + `status`，去掉对归档 venv 的依赖；

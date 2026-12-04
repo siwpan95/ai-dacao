@@ -1,6 +1,6 @@
 # ai-dacao 施工清单（v1.1，2026-12-05）
 
-> 整合三份来源：`RESEARCH-2026-12-04.md`（外部依据）、`REFACTOR-PLAN.md`（v1 分阶段）、
+> 整合三份来源：`docs/archive/RESEARCH-2026-12-04.md`（外部依据）、`docs/archive/REFACTOR-PLAN.md`（v1 分阶段）、
 > `BASELINE-2026-12-04.md`（实测摸底）。
 > 本清单是**唯一执行口径**：编号、顺序、验收命令都在这里；与旧文档冲突时以本文为准。
 > 旧文档保留作为依据，不再逐条维护。
@@ -263,7 +263,7 @@ digest.update(git rev-parse HEAD)
 ### T22　文档合并
 
 - 保留：`README.md`、`BASELINE-2026-12-04.md`、`CONSTRUCTION-PLAN.md`（本文）、`PEASY_CONTRACT.md`
-- 归档到 `docs/archive/`：`RETROSPECTIVE.md`、`SELF_EVOLUTION.md`、`EVOLUTION_ROADMAP.md`、`REPO_SPLIT.md`、`RESEARCH-2026-12-04.md`、`REFACTOR-PLAN.md`
+- 归档到 `docs/archive/`：`RETROSPECTIVE.md`、`SELF_EVOLUTION.md`、`EVOLUTION_ROADMAP.md`、`REPO_SPLIT.md`、`RESEARCH-2026-12-04.md`、`REFACTOR-PLAN.md`、`STATUS_REPORT.md`、`PEASY_RELEASE.md`、`PEASY_REVIEW.md`、`GOVRULE_ADAPTER.md`
 - 验收：`docs/` 顶层 ≤ 8 个 md
 
 ### T23　版本 1.0.0
