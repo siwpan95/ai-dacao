@@ -72,8 +72,19 @@ class Tokenizer:
         word = "".join(self.b2u[byte] for byte in piece.encode("utf-8")) + "</w>"
         parts = list(word)
         while len(parts) > 1:
-            pairs = {(parts[i], parts[i + 1]) for i in range(len(parts) - 1)}
-            best = min(pairs, key=lambda pair: self.rank.get("".join(pair), 1 << 60))
+            # 用「按位置顺序扫描 + 严格小于」取代对 set 取 min：
+            # set 的迭代顺序随 PYTHONHASHSEED 变化，rank 并列时（缺 rank 的合并对
+            # 一律是 1<<60）会挑到不同的合并对，导致同一文本的 token 序列跨进程不一致，
+            # 进而让置信度与 ECE 抖动。BPE 的标准规则是按出现顺序取最靠前的最小 rank。
+            best = None
+            best_rank = 1 << 60
+            for index in range(len(parts) - 1):
+                pair = (parts[index], parts[index + 1])
+                rank = self.rank.get("".join(pair), 1 << 60)
+                if rank < best_rank:
+                    best_rank, best = rank, pair
+            if best is None:
+                break
             merged = "".join(best)
             if merged not in self.id_of:
                 break

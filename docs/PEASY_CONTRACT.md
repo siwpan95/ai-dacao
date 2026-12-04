@@ -52,3 +52,24 @@ python main.py eval                  # gold 32 / accuracy 0.781 / system_accurac
 - 契约版本 `v1` 独立于包版本；peasy 1.8 → 1.9 只要不动契约，本仓无需改动；
 - 部署侧可用 lockfile 锁精确版本，但源码依赖声明保持范围 `>=1.8,<2`；
 - 契约破坏性变更会升 `v2`，届时本仓按 `docs/PEASY_CONTRACT.md` 迁移。
+
+## 附：评测路径上的一个确定性缺陷（2026-12-04 修复）
+
+`tools/eval_gold.py` 会给模型挂一个外部 tokenizer
+（`model._tokenizer = get_tokenizer(...)`），这条路**绕过了契约里的 tokenizer spec**。
+排查发现 `paixu.textgen.tokenizer._encode_piece` 里：
+
+```python
+pairs = {(parts[i], parts[i + 1]) for i in range(...)}
+best = min(pairs, key=lambda pair: self.rank.get("".join(pair), 1 << 60))
+```
+
+`set` 的迭代顺序随 `PYTHONHASHSEED` 变化；当多个合并对的 rank 并列（缺 rank 时全是 `1 << 60`）
+`min` 会挑到不同结果，于是同一文本的 token 序列跨进程不一致 —— 标签不变，但置信度与 ECE 抖动
+（实测 ECE 在 0.169 / 0.192 之间摆动）。
+
+已改为「按位置顺序扫描 + 严格小于取最小 rank」，即 BPE 标准的 leftmost 并列规则。
+修复后 `PYTHONHASHSEED=0/1/2/4` 四组跑出完全相同的 ECE（0.192）。
+
+长期修法：评测也应走 `peasy.quality.v1` 的 tokenizer spec（`kind=file` 或插件式 `custom`），
+而不是给模型塞对象。这条留待 peasy P9 的插件机制落地后一起做。
