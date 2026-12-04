@@ -1,0 +1,35 @@
+# peasy-ai 重启与发布（2026-12-04）
+
+## 现状
+
+| 项 | 状态 |
+|---|---|
+| PyPI `peasy-ai` | 1.0.1（旧包，无 features/calibration/linear/model_store/rules） |
+| 本地包 | **1.1.0**，已构建 wheel 并导入验证 |
+| 旧仓重启 | `G:/repos/peasy-ai`，本地 git，2 提交；无远端 |
+| 上传 PyPI | **未执行**（无 pypirc/twine 凭据） |
+
+## 1.1.0 新增
+
+`features.py`、`calibration.py`、`linear.py`、`model_store.py`、`backend.py`、`rules.py`、`decision.py`。
+
+## 构建/验证
+
+```bash
+cd packages/peasy-ai && pip wheel --no-deps -w dist .
+pip install --no-deps --target /tmp/peasy-test dist/peasy_ai-1.1.0-py3-none-any.whl
+```
+
+## 消费
+
+```bash
+pip install -e ../peasy-ai          # 本地旧仓
+pip install peasy-ai==1.1.0         # 上传后
+```
+
+## 发布待办
+
+1. 配置 PyPI token（`~/.pypirc` 或 `TWINE_PASSWORD`）；
+2. `twine upload dist/peasy_ai-1.1.0*`；
+3. 旧仓加远端并 push；
+4. ai-dacao 的 `sys.path.insert` 换成正式依赖，随后删本地副本。
