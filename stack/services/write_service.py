@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -25,6 +26,16 @@ class WriteService(Service):
             cwd=self.root, capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         return result.stdout.strip()
+
+    def full_check(self) -> dict:
+        result = subprocess.run(
+            [shutil.which("npm") or shutil.which("npm.cmd") or "npm", "run", "check"], cwd=self.root, capture_output=True, text=True,
+            encoding="utf-8", errors="replace",
+        )
+        output = (result.stdout or "") + (result.stderr or "")
+        tail = output.strip().splitlines()[-3:]
+        ok = result.returncode == 0 and "错误 0" in output and "PASS" in output
+        return {"ok": ok, "returncode": result.returncode, "tail": tail}
 
     def check_world(self) -> str:
         result = subprocess.run(

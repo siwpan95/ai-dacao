@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class PipelineService(Service):
-    inject = ["write", "paixu", "span"]
+    inject = ["write", "paixu", "peasy", "span", "evolve"]
 
     def __init__(self, ctx, config=None):
         super().__init__(ctx, "pipeline")
@@ -24,6 +24,12 @@ class PipelineService(Service):
     def _save(self, state: dict) -> None:
         self.out.mkdir(parents=True, exist_ok=True)
         (self.out / "state.json").write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    def _gate(self) -> dict:
+        result = self.ctx.write.full_check()
+        if not result.get("ok"):
+            raise RuntimeError(f"write gate failed: {result.get('tail')}")
+        return result
 
     def run(self, n: int = 5, seed: int = 1, resume: bool = False) -> dict:
         previous = {}
@@ -34,6 +40,7 @@ class PipelineService(Service):
             ("scan", lambda: self.ctx.paixu.scan().splitlines()[0]),
             ("generate", lambda: self.ctx.paixu.generate(n, seed, str(self.out / "archive"))),
             ("check", lambda: self.ctx.write.check_world()),
+            ("gate", lambda: self._gate()),
             ("train", lambda: self.ctx.peasy.train_reviewer(
                 str(ROOT / "packages" / "write"),
                 str(ROOT / "output" / "dacao-gen.txt"))

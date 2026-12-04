@@ -6,7 +6,7 @@ from pathlib import Path
 
 from cordis import Service
 
-from paixu.textgen.span import check
+from paixu.textgen.span import check, count_cards
 from paixu.textgen.tokenizer import get_tokenizer
 
 
@@ -14,6 +14,9 @@ class SpanService(Service):
     def __init__(self, ctx, config=None):
         super().__init__(ctx, "span")
         self.tokens = os.environ.get("AI_DACAO_TOKENIZER") or (config or {}).get("tokens")
+
+    def count_cards(self, root: str) -> int:
+        return count_cards(root)
 
     def check_file(self, path: str) -> dict:
         text = Path(path).expanduser().read_text("utf-8-sig")

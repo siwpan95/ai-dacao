@@ -91,6 +91,17 @@ def card_ast(text: str) -> List[Dict]:
     return nodes
 
 
+def count_cards(root) -> int:
+    total = 0
+    for path in Path(root).rglob("*.md"):
+        try:
+            text = path.read_text("utf-8-sig", errors="ignore")
+        except OSError:
+            continue
+        total += len(CARD_HEAD.findall(text))
+    return total
+
+
 def check(text: str, tokenizer=None, with_tokens: bool = False) -> Dict:
     starts = _line_starts(text)
     problems = []

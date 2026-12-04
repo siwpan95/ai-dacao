@@ -35,10 +35,10 @@
 ## 仍未修
 
 - **CI**：未做（按约定暂缓）；
-- **write 全量 gate 未进 pipeline**：仍是 `check` 独立命令；
-- **pickle 信任边界**：`current.pkl` 仍是 pickle，只应加载本仓 `output/models` 下的文件；
-- **status 全库扫描**：仍是单文件样本，未做全量卡数；
-- **inject 依赖声明**：服务仍靠属性取用，未用 Cordis `inject`。
+- **write 全量 gate**：已进 pipeline 的 `gate` 阶段；
+- **pickle 信任边界**：`load_current` 校验 sha256 + 限定可信根；
+- **status 全库卡数**：已加 `cards_total`（当前 29）；
+- **inject**：pipeline 已声明 write/paixu/peasy/span/evolve。
 
 ## 调研依据
 

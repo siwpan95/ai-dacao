@@ -117,7 +117,7 @@ class PeasyService(Service):
         baseline = load_meta(model_dir)
         promoted = True
         if baseline and baseline.get("label_mode") == "quality" and (best[1] or 0) < (baseline.get("accuracy") or 0):
-            loaded = load_current(model_dir)
+            loaded = load_current(model_dir, ROOT)
             if loaded is not None:
                 self.reviewer = loaded
                 promoted = False
@@ -155,7 +155,7 @@ class PeasyService(Service):
     def route(self, text: str, accept: float = 0.75, escalate: float = 0.55) -> dict:
         if self.reviewer is None:
             from easy_ai.ai.model_store import load_current
-            self.reviewer = load_current(ROOT / "output" / "models" / "peasy")
+            self.reviewer = load_current(ROOT / "output" / "models" / "peasy", ROOT)
         from easy_ai.ai.backend import PeasyBackend, route
         return route(PeasyBackend(self.reviewer), text, accept, escalate).__dict__
 

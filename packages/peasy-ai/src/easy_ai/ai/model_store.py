@@ -32,10 +32,18 @@ def load_meta(root: Path) -> dict | None:
     return json.loads(path.read_text("utf-8")) if path.is_file() else None
 
 
-def load_current(root: Path):
-    path = Path(root) / "current.pkl"
+def load_current(root: Path, trusted_root: Path | None = None):
+    root = Path(root).resolve()
+    if trusted_root is not None and not root.is_relative_to(Path(trusted_root).resolve()):
+        raise ValueError(f"拒绝加载可信根之外的模型: {root}")
+    path = root / "current.pkl"
     if not path.is_file():
         return None
+    meta = load_meta(root) or {}
+    expected = meta.get("sha256")
+    actual = _digest(path)
+    if expected and expected != actual:
+        raise ValueError(f"模型哈希不匹配: 期望 {expected} 实际 {actual}")
     with path.open("rb") as handle:
         return pickle.load(handle)
 

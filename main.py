@@ -36,6 +36,7 @@ async def run(args) -> int:
         print("write:", {"docs": summary.get("docs"), "links": summary.get("total_links")})
         print("paixu:", ctx.paixu.scan().splitlines()[0])
         print("peasy:", peasy)
+        print("cards_total:", ctx.span.count_cards(str(ROOT / "packages" / "write")))
         print("span(sample):", span)
         return 0 if len(services) == len(SERVICE_IDS) and peasy.get("available") and span.get("ok") else 2
 
