@@ -55,6 +55,9 @@ G:/_archive-ai-dacao/paixu/.venv/Scripts/python.exe main.py pipeline --resume
 `docs/BASELINE-2026-12-04.md`：实测数据 + 六个结构性问题 + 能力层判断。
 结论：结构是**调整**（装配层 615 行、82% 代码是纯库），能力是**换路线**（698 条数据锁死判官上限）。
 
+`docs/CONSTRUCTION-PLAN.md`：整合调研报告与改造计划书后的**唯一执行口径**，
+T01–T23 六个波次 + 能力轨 E1–E3，每项带文件、验收命令、回滚方式。
+
 ## 下一阶段建议
 
 1. 在新仓建 `.venv` 并跑通 `pip install -e ".[...]"` + `status`，去掉对归档 venv 的依赖；

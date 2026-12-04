@@ -54,6 +54,7 @@ docs/STATUS_REPORT.md   # 现状分析与对标报告
 docs/RESEARCH-2026-12-04.md  # 调研：协议/编排/契约/迁移/数据质量
 docs/REFACTOR-PLAN.md   # 改造计划书：分阶段、带验收与回滚（已按指示暂缓）
 docs/BASELINE-2026-12-04.md  # 摸底基线：实测数据与「调整 or 大改」的判定
+docs/CONSTRUCTION-PLAN.md    # 施工清单：唯一执行口径，T01–T23 + 能力轨 E1–E3
 docs/references/        # 大模型/自进化资料归档
 docs/references/audits/ # DeepSeek/元宝/第三方尽调报告归档
 HANDOFF.md              # 交接清单
