@@ -653,4 +653,15 @@ main.py eval --gold gold.v2     → v2 金标 125 条：accuracy 0.672（v2 未�
   UNK 全来自规则词表没覆盖的字（群/机器/茶水间/对齐/结）。
   gold 是域内测试，生成产物是跨域测试，差 30 倍。
   **这个差距就是 F4 存在的理由**；保留数字，当跨域监控指标用，不靠补词表粉饰
+- **F5 一致性闸门**：`validate_document.py`（只遍历 doc 的四类断言）+ `check_pipeline_contract.py`（全链单测）
+  - 四类：span 合法 / 层间对齐（按层区分 pos 一对一、chunk 边界对齐）/ 投影可逆 / 必填与标签合法
+  - 校验器先错了一次：把 chunk 也按一查 → 61 文档全报错；chunk 本就跨 token，改按层区分后 61/61 自洽
+  - **发现一条假检查**：`document.raw != text` 永远为 False（raw 就是传入的 text），
+    篡改 gold 后仍 rc=0 才暴露；改成「gold token 数 == doc token 数」后篡改即 rc=1
+  - 全链实测：产物 61 → 0 问题；gold 15 → 0 问题；POS 0.954
+  - CI 加两项（validate --text / test_provider_projection）；
+    check_pipeline_contract 不进 CI（依赖 gitignore 的产物目录，缺数据时静默跳过比不跑更糟）
+- **与计划书的差异**：新增 validate_document 而不拆 shape_check —— 后者做分布统计
+  （TV/越界/失败率/连续标点），需要语料分布与产物分布两组数据，不是「遍历一个 doc」能覆盖的。
+  分工：validate 管单 doc 自洽，shape 管分布对不对。
 

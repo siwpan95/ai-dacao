@@ -514,3 +514,84 @@ UNK 全部来自**词表没覆盖的字**：群、机器、茶水间、对齐、
 所以保留 46.4%，把它当**跨域监控指标**用：规则版的 UNK 比例超过阈值，
 就说明当前语料已经跑出词表覆盖范围，该切 provider 了。
 
+## 十四、F5 完成：一致性闸门
+
+### 两个新工具
+
+| 工具 | 作用 | 依赖 |
+|---|---|---|
+| `tools/validate_document.py` | **只遍历 doc** 的四类断言校验器 | 无（可 `--text` 单条） |
+| `tools/check_pipeline_contract.py` | 全链单测：产物 → doc → 校验 → gold 对齐 | 需要 `output/pipeline/archive` |
+
+### 四类断言（`validate` 函数）
+
+| 类 | 断言 |
+|---|---|
+| 层内 span 合法 | `0 <= start < end <= len(raw)` 且切出非空串 |
+| 层间引用可解析 | **按层区分**：`L2.pos` 与 L1 单元一对一；`L2.chunk` 只要求边界落在 token 边界上 |
+| 投影可逆 | 上面两条合起来保证「从 span 反查唯一 L1 单元」 |
+| 必填字段 + 标签合法 | `raw` 非空、layer/provider/version 非空、`token.pos ∈ POS_TAGS` |
+
+### 校验器自己先错了一次
+
+第一版把 `L2.chunk` 也按「一对一对齐」检查，结果 **61 个文档全报错**。
+chunk 本来就跨多个 token（`把册子` = 三个 token），一刀切必然误报。
+
+改成按层区分后 61/61 自洽。**校验器的误报和漏报一样有害**：
+误报会让人习惯性忽略它，漏报会让错误流到下游。
+
+### 一致性闸门的反向验证（关键）
+
+写了检查不等于检查有效。第一次的断言是：
+
+```python
+if document.raw != text:     # 永远是 False —— raw 就是传进去的 text
+    gold_mismatch.append(...)
+```
+
+篡改 gold 后仍然 `rc=0`，才发现这是**一条永远不会失败的假检查**。
+
+改成「gold 的 token 数必须等于 doc 的 token 数」之后：
+
+```
+篡改（text 多一个字符，pos 不变） → gold 对齐 15 条 / 1 问题 / 字段映射断裂 → rc=1
+还原                              → 全链自洽 → rc=0
+```
+
+### 全链实测
+
+```
+provider rule   产物来源 products-20261205.jsonl
+环节                    数量      问题  结果
+产物 → doc              61       0  通过
+gold 对齐               15       0  通过
+POS 准确率            0.954       —  通过
+
+全链自洽
+```
+
+### CI 加了两项
+
+```yaml
+- Document contract (span 可投影 / 层间对齐)
+  run: python tools/validate_document.py --text "他把册子放在案上，翻到第三页。"
+- Provider projection (假 provider，不依赖 hanlp)
+  run: python tools/test_provider_projection.py
+```
+
+`check_pipeline_contract.py` **不进 CI**：它需要 `output/pipeline/archive` 里的产物，
+而 `output/` 是 gitignore 的。要么在 CI 里先跑一遍 pipeline（需要模型、慢），
+要么让它缺数据时静默跳过 —— 后者比不跑更糟。定位是「本地全链自检 + 改契约后手动跑」。
+
+### 与元宝计划的差异（如实）
+
+计划说「shape_check 改成纯校验器：只遍历 doc，不再自己读原始文件」。
+
+我做的是**新增** `validate_document.py`，**没有拆** `shape_check`。理由：
+`shape_check` 做的是形状分布统计（TV / 越界 / 失败率 / 连续标点），
+它需要「语料分布」和「产物分布」两组数据 —— 那不是「遍历一个 doc」能做的。
+把两者硬合成一个工具，会得到一个「既读语料又校验结构」的四不像。
+
+分工是：`validate_document` 管**单个 doc 自洽**，`shape_check` 管**分布对不对**。
+两个工具，两种失败含义，报错时能直接定位是哪类问题。
+

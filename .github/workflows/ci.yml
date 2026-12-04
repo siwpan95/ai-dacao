@@ -43,6 +43,14 @@ jobs:
           else
             echo "反向用例按预期失败"
           fi
+      # F5：契约与投影。这两项都不依赖产物目录，CI 里能直接跑。
+      # check_pipeline_contract 依赖 output/pipeline/archive，CI 里没有产物，故不入 CI。
+      - name: Document contract (span 可投影 / 层间对齐)
+        run: python tools/validate_document.py --text "他把册子放在案上，翻到第三页。"
+
+      - name: Provider projection (假 provider，不依赖 hanlp)
+        run: python tools/test_provider_projection.py
+
       - name: Gold set schema
         run: python tools/eval_gold.py --check-only
       - name: Paixu tests
