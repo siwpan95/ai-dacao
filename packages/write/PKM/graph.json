@@ -1,11 +1,11 @@
 {
  "schema": 1,
  "summary": {
-  "docs": 1900,
+  "docs": 1902,
   "derived_docs": 17,
   "by_type": {
    "设定": 718,
-   "正文": 692,
+   "正文": 694,
    "模板": 453,
    "总览": 37
   },
@@ -50,7 +50,7 @@
    },
    "蜀山之撼天凡蚁登天路漫漫": {
     "docs": 153,
-    "net_chars": 1796917,
+    "net_chars": 1797585,
     "types": {
      "模板": 23,
      "设定": 112,
@@ -81,7 +81,7 @@
      "模板": 3,
      "总览": 1
     },
-    "links": 2866,
+    "links": 2869,
     "knowledge": 81,
     "knowledge_orphan": 0
    },
@@ -98,15 +98,15 @@
     "knowledge_orphan": 0
    },
    "其他项目归档": {
-    "docs": 71,
-    "net_chars": 554735,
+    "docs": 70,
+    "net_chars": 544479,
     "types": {
-     "设定": 62,
+     "设定": 61,
      "正文": 8,
      "总览": 1
     },
     "links": 0,
-    "knowledge": 63,
+    "knowledge": 62,
     "knowledge_orphan": 0
    },
    "霜语": {
@@ -134,15 +134,15 @@
     "knowledge_orphan": 0
    },
    "创造主们的战争": {
-    "docs": 44,
-    "net_chars": 455726,
+    "docs": 45,
+    "net_chars": 470876,
     "types": {
      "模板": 10,
      "总览": 1,
      "设定": 4,
-     "正文": 29
+     "正文": 30
     },
-    "links": 29,
+    "links": 30,
     "knowledge": 15,
     "knowledge_orphan": 0
    },
@@ -159,13 +159,13 @@
     "knowledge_orphan": 0
    },
    "廓者未名夜": {
-    "docs": 39,
-    "net_chars": 329036,
+    "docs": 40,
+    "net_chars": 339766,
     "types": {
      "模板": 10,
      "设定": 1,
      "总览": 1,
-     "正文": 27
+     "正文": 28
     },
     "links": 4,
     "knowledge": 12,
@@ -302,7 +302,7 @@
    },
    "tools": {
     "docs": 9,
-    "net_chars": 42195,
+    "net_chars": 42248,
     "types": {
      "总览": 2,
      "设定": 7
@@ -345,24 +345,42 @@
     "knowledge_orphan": 0
    }
   },
-  "total_links": 2967,
+  "total_links": 2966,
   "total_broken": 0,
   "frontmatter_docs": 44,
   "tag_count": 183,
   "knowledge_docs": 1208,
-  "knowledge_orphans": 2,
+  "knowledge_orphans": 3,
   "knowledge_orphan_rate": 0.2,
-  "narrative_docs": 692,
+  "narrative_docs": 694,
   "narrative_orphans": 0,
-  "orphan_count": 2,
+  "orphan_count": 3,
   "orphan_sample": [
+   "ABSORPTION.md",
    "CHANGELOG.md",
    "资产梳理报告-20261123.md"
   ],
-  "net_chars_total": 11152269
+  "net_chars_total": 11170030
  },
  "overrides_count": 31,
  "nodes": [
+  {
+   "path": "ABSORPTION.md",
+   "title": "六仓吸收评估（write / paixu / peasy-ai 集中化）",
+   "type": "设定",
+   "kind": "knowledge",
+   "project": "",
+   "role": "",
+   "net_chars": 2223,
+   "tags": [],
+   "aliases": [],
+   "out": [],
+   "in": [],
+   "broken": [],
+   "archived": false,
+   "fm": {},
+   "overridden": false
+  },
   {
    "path": "CHANGELOG.md",
    "title": "变更日志 / Changelog",
@@ -1992,7 +2010,7 @@
    "kind": "knowledge",
    "project": "PKM",
    "role": "",
-   "net_chars": 13530,
+   "net_chars": 13681,
    "tags": [],
    "aliases": [],
    "out": [
@@ -2408,7 +2426,7 @@
    "kind": "knowledge",
    "project": "PKM",
    "role": "",
-   "net_chars": 6179,
+   "net_chars": 5971,
    "tags": [],
    "aliases": [],
    "out": [
@@ -2474,7 +2492,6 @@
     "其他项目归档/虚拟网游/这网游里的鬼是真的_20261123/报告/全过程报告.md",
     "其他项目归档/虚拟网游/这网游里的鬼是真的_20261123/提案/虚拟网游小说项目提案/DESIGN.md",
     "其他项目归档/起点存档元数据-20261202.md",
-    "其他项目归档/（這是一個純粹的虛構的世界觀設定，與現實世界無關！） 請用英文（行政區名字，格言，國歌用德語）仿照維護百科介紹一個位於非洲之角東南部的一個國家（整體意識形態屬於民主憲政社會偏社會主義）.md",
     "其他项目归档/虚拟网游/vrmmo_starter_kit/04_manuscript/第01章_停服前夜.md",
     "其他项目归档/虚拟网游/vrmmo_starter_kit/04_manuscript/第02章_第一个任务.md",
     "其他项目归档/虚拟网游/vrmmo_starter_kit/04_manuscript/第03章_让这个游戏活过三十天.md",
@@ -2500,7 +2517,7 @@
    "kind": "knowledge",
    "project": "PKM",
    "role": "",
-   "net_chars": 2448,
+   "net_chars": 2496,
    "tags": [],
    "aliases": [],
    "out": [
@@ -2547,7 +2564,8 @@
     "创造主们的战争/正文/第26章-榜文.md",
     "创造主们的战争/正文/第27章-异议.md",
     "创造主们的战争/正文/第28章-落款.md",
-    "创造主们的战争/正文/第29章-待核.md"
+    "创造主们的战争/正文/第29章-待核.md",
+    "创造主们的战争/正文/第30章-到场人.md"
    ],
    "in": [
     "PKM/01-MOC/MOC-PKM-知识连接层.md"
@@ -3039,7 +3057,7 @@
    "kind": "knowledge",
    "project": "PKM",
    "role": "",
-   "net_chars": 5283,
+   "net_chars": 5341,
    "tags": [],
    "aliases": [],
    "out": [
@@ -3054,6 +3072,7 @@
     "Tserena/设定与参考/大纲四层-02-实填.md",
     "horror-motif-lab/docs/07_公式抽象与四层框架.md",
     "创造主们的战争/02-大纲四层-创造主们的战争.md",
+    "参考资料/金标-机检-例外-终审-四层校对链路.md",
     "小说/设定与参考/第一卷卷纲.md",
     "小说/设定与参考/第三卷卷纲.md",
     "小说/设定与参考/第二卷卷纲.md",
@@ -3147,7 +3166,7 @@
    "kind": "knowledge",
    "project": "PKM",
    "role": "",
-   "net_chars": 5965,
+   "net_chars": 6023,
    "tags": [],
    "aliases": [],
    "out": [
@@ -3195,6 +3214,7 @@
     "参考资料/Steam调研_2026/红海的机制_电竞文为何滑向梗与黑料.md",
     "参考资料/Steam调研_2026/重走荣耀之路_2026年改造方案.md",
     "参考资料/如何将育碧风格的罐头模式运用于小说创作.md",
+    "参考资料/金标-机检-例外-终审-四层校对链路.md",
     "小说/设定与参考/设定调研与参考资料.md",
     "小说/设定与参考/调研-参考素材获取方法论.md",
     "小说/设定与参考/调研-平台误报规避与去AI味.md",
@@ -3593,7 +3613,7 @@
    "kind": "knowledge",
    "project": "PKM",
    "role": "",
-   "net_chars": 2345,
+   "net_chars": 2385,
    "tags": [],
    "aliases": [],
    "out": [
@@ -3638,7 +3658,8 @@
     "廓者未名夜/正文/第24章-担保.md",
     "廓者未名夜/正文/第25章-暂缓.md",
     "廓者未名夜/正文/第26章-发回.md",
-    "廓者未名夜/正文/第27章-听证.md"
+    "廓者未名夜/正文/第27章-听证.md",
+    "廓者未名夜/正文/第28章-副卷.md"
    ],
    "in": [
     "PKM/01-MOC/MOC-PKM-知识连接层.md",
@@ -5533,7 +5554,7 @@
    "kind": "knowledge",
    "project": "PKM",
    "role": "",
-   "net_chars": 20672,
+   "net_chars": 20691,
    "tags": [],
    "aliases": [],
    "out": [
@@ -5566,9 +5587,9 @@
     "二十一世纪奇门遁甲/作品总览.md",
     "证伪实验-钢铁之梦/README.md",
     "README.md",
+    "格物录/作品总览.md",
     "tools/README.md",
     "tools/skills/human-writing/README.md",
-    "格物录/作品总览.md",
     "未名骨/作品总览.md",
     "通宵杀敌/作品总览.md"
    ],
@@ -5723,7 +5744,7 @@
    "kind": "knowledge",
    "project": "",
    "role": "入口总览",
-   "net_chars": 16060,
+   "net_chars": 15253,
    "tags": [],
    "aliases": [],
    "out": [
@@ -5747,10 +5768,6 @@
     "工作区规范.md",
     "提交确实未创建/设定与参考/模板实填验证-13世界先行-20261109.md",
     "Tserena/设定与参考/模板反哺报告-20261110.md",
-    "通用润色包/README.md",
-    "通用模板包/22-逐章润色工程模板.md",
-    "零件库/20-调研-通用润色包反哺的候选机制与判注.md",
-    "通用润色包/docs/20-多项目配置分层.md",
     "华夏克苏鲁/作品总览.md",
     "华夏克苏鲁/01_bible/考据勘误与设定变更登记.md",
     "Tserena/设定与参考/本轮路线图与优先级-20261110.md",
@@ -5764,7 +5781,6 @@
     "PKM/README.md",
     "PKM/诊断与选型报告-20261113.md",
     "README.md",
-    "参考资料/金标-机检-例外-终审-四层校对链路.md",
     "小说/wasteland-panel/README.md",
     "审计报告-深度审计与架构重构-20261113.md",
     "PKM/换机部署.md"
@@ -6761,7 +6777,7 @@
    "kind": "knowledge",
    "project": "tools",
    "role": "",
-   "net_chars": 12419,
+   "net_chars": 12472,
    "tags": [],
    "aliases": [],
    "out": [],
@@ -8810,25 +8826,6 @@
    "overridden": false
   },
   {
-   "path": "其他项目归档/（這是一個純粹的虛構的世界觀設定，與現實世界無關！） 請用英文（行政區名字，格言，國歌用德語）仿照維護百科介紹一個位於非洲之角東南部的一個國家（整體意識形態屬於民主憲政社會偏社會主義）.md",
-   "title": "（這是一個純粹的虛構的世界觀設定，與現實世界無關！） 請用英文（行政區名字，格言，國歌用德語）仿照維護百科介紹一個位於非洲之角東南部的一個國家（整體意識形態屬於民主憲政社會偏社會主義）",
-   "type": "设定",
-   "kind": "knowledge",
-   "project": "其他项目归档",
-   "role": "",
-   "net_chars": 10256,
-   "tags": [],
-   "aliases": [],
-   "out": [],
-   "in": [
-    "PKM/01-MOC/MOC-其他项目归档.md"
-   ],
-   "broken": [],
-   "archived": false,
-   "fm": {},
-   "overridden": false
-  },
-  {
    "path": "创造主们的战争/00-创造主接入册.md",
    "title": "00 · 创造主接入册（13 位 · 本书唯一的设定入口）",
    "type": "模板",
@@ -8894,7 +8891,7 @@
    "kind": "knowledge",
    "project": "创造主们的战争",
    "role": "",
-   "net_chars": 42216,
+   "net_chars": 44200,
    "tags": [],
    "aliases": [],
    "out": [],
@@ -8954,7 +8951,7 @@
    "kind": "knowledge",
    "project": "创造主们的战争",
    "role": "",
-   "net_chars": 3761,
+   "net_chars": 3978,
    "tags": [],
    "aliases": [],
    "out": [],
@@ -9014,7 +9011,7 @@
    "kind": "knowledge",
    "project": "创造主们的战争",
    "role": "入口总览",
-   "net_chars": 8483,
+   "net_chars": 9187,
    "tags": [],
    "aliases": [],
    "out": [],
@@ -9107,12 +9104,12 @@
   },
   {
    "path": "创造主们的战争/正文/00-正文索引.md",
-   "title": "正文索引 · 卷一（27 章）",
+   "title": "正文索引 · 卷一（30 章 · 卷一完）",
    "type": "模板",
    "kind": "knowledge",
    "project": "创造主们的战争",
    "role": "正文",
-   "net_chars": 6627,
+   "net_chars": 7043,
    "tags": [],
    "aliases": [],
    "out": [
@@ -9144,7 +9141,8 @@
     "创造主们的战争/正文/第26章-榜文.md",
     "创造主们的战争/正文/第27章-异议.md",
     "创造主们的战争/正文/第28章-落款.md",
-    "创造主们的战争/正文/第29章-待核.md"
+    "创造主们的战争/正文/第29章-待核.md",
+    "创造主们的战争/正文/第30章-到场人.md"
    ],
    "in": [
     "PKM/01-MOC/MOC-创造主们的战争.md"
@@ -9722,6 +9720,26 @@
    "project": "创造主们的战争",
    "role": "正文",
    "net_chars": 11853,
+   "tags": [],
+   "aliases": [],
+   "out": [],
+   "in": [
+    "PKM/01-MOC/MOC-创造主们的战争.md",
+    "创造主们的战争/正文/00-正文索引.md"
+   ],
+   "broken": [],
+   "archived": false,
+   "fm": {},
+   "overridden": false
+  },
+  {
+   "path": "创造主们的战争/正文/第30章-到场人.md",
+   "title": "第30章-到场人",
+   "type": "正文",
+   "kind": "narrative",
+   "project": "创造主们的战争",
+   "role": "正文",
+   "net_chars": 11829,
    "tags": [],
    "aliases": [],
    "out": [],
@@ -12849,7 +12867,8 @@
    "out": [],
    "in": [
     "PKM/01-MOC/MOC-参考资料.md",
-    "README.md"
+    "PKM/01-MOC/MOC-大纲节拍.md",
+    "PKM/01-MOC/MOC-对标调研.md"
    ],
    "broken": [],
    "archived": false,
@@ -18953,7 +18972,7 @@
    "kind": "knowledge",
    "project": "廓者未名夜",
    "role": "",
-   "net_chars": 26355,
+   "net_chars": 27369,
    "tags": [],
    "aliases": [],
    "out": [],
@@ -18973,7 +18992,7 @@
    "kind": "knowledge",
    "project": "廓者未名夜",
    "role": "",
-   "net_chars": 69783,
+   "net_chars": 72037,
    "tags": [
     "设定/世界观",
     "体系/四神",
@@ -19006,7 +19025,7 @@
    "kind": "knowledge",
    "project": "廓者未名夜",
    "role": "",
-   "net_chars": 23345,
+   "net_chars": 23848,
    "tags": [],
    "aliases": [],
    "out": [],
@@ -19027,7 +19046,7 @@
    "kind": "knowledge",
    "project": "廓者未名夜",
    "role": "",
-   "net_chars": 21586,
+   "net_chars": 22389,
    "tags": [],
    "aliases": [],
    "out": [],
@@ -19048,7 +19067,7 @@
    "kind": "knowledge",
    "project": "廓者未名夜",
    "role": "",
-   "net_chars": 71115,
+   "net_chars": 73712,
    "tags": [],
    "aliases": [],
    "out": [],
@@ -19087,7 +19106,7 @@
    "kind": "knowledge",
    "project": "廓者未名夜",
    "role": "",
-   "net_chars": 10249,
+   "net_chars": 10614,
    "tags": [],
    "aliases": [],
    "out": [],
@@ -19107,7 +19126,7 @@
    "kind": "knowledge",
    "project": "廓者未名夜",
    "role": "",
-   "net_chars": 28525,
+   "net_chars": 29219,
    "tags": [],
    "aliases": [],
    "out": [],
@@ -19170,7 +19189,7 @@
    "kind": "knowledge",
    "project": "廓者未名夜",
    "role": "入口总览",
-   "net_chars": 6434,
+   "net_chars": 6570,
    "tags": [
     "入口总览"
    ],
@@ -19698,6 +19717,25 @@
    "project": "廓者未名夜",
    "role": "正文",
    "net_chars": 2260,
+   "tags": [],
+   "aliases": [],
+   "out": [],
+   "in": [
+    "PKM/01-MOC/MOC-廓者未名夜.md"
+   ],
+   "broken": [],
+   "archived": false,
+   "fm": {},
+   "overridden": false
+  },
+  {
+   "path": "廓者未名夜/正文/第28章-副卷.md",
+   "title": "第28章-副卷",
+   "type": "正文",
+   "kind": "narrative",
+   "project": "廓者未名夜",
+   "role": "正文",
+   "net_chars": 2364,
    "tags": [],
    "aliases": [],
    "out": [],
@@ -36929,7 +36967,7 @@
    "kind": "knowledge",
    "project": "蜀山之撼天凡蚁登天路漫漫",
    "role": "正文",
-   "net_chars": 10134,
+   "net_chars": 10802,
    "tags": [],
    "aliases": [],
    "out": [],
@@ -38443,7 +38481,6 @@
    "out": [],
    "in": [
     "PKM/01-MOC/MOC-通用模板包.md",
-    "README.md",
     "参考资料/如何将育碧风格的罐头模式运用于小说创作.md"
    ],
    "broken": [],
@@ -38505,7 +38542,6 @@
    "in": [
     "PKM/01-MOC/MOC-通用润色包.md",
     "PKM/MOC-全库.md",
-    "README.md",
     "参考资料/如何将育碧风格的罐头模式运用于小说创作.md"
    ],
    "broken": [],
@@ -39025,8 +39061,7 @@
    "aliases": [],
    "out": [],
    "in": [
-    "PKM/01-MOC/MOC-通用润色包.md",
-    "README.md"
+    "PKM/01-MOC/MOC-通用润色包.md"
    ],
    "broken": [],
    "archived": false,
@@ -40005,7 +40040,6 @@
    "in": [
     "PKM/01-MOC/MOC-对标调研.md",
     "PKM/01-MOC/MOC-零件库.md",
-    "README.md",
     "参考资料/如何将育碧风格的罐头模式运用于小说创作.md"
    ],
    "broken": [],
