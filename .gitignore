@@ -18,7 +18,7 @@ eval/gold.v2.jsonl
 eval/gold-candidates.jsonl
 
 # 提交信息临时文件
-.tmp_msg*.txt
+.tmp*
 
 # PKM 派生文件（index_committed: false）：可重建，不入库。
 # 手写内容（00-原子笔记 / 01-MOC / 02-索引/*.md）必须入库，不要整目录忽略。
