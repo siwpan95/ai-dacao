@@ -56,5 +56,5 @@ jobs:
           npm run check
           status=$?
           echo "--- ERROR findings ---"
-          grep -R '"severity": "error"' -n -A 3 审校报告/*.json | tail -30 || true
+          grep -R '"severity": "error"' -n -B 10 -A 10 审校报告/*.json | tail -80 || true
           exit $status

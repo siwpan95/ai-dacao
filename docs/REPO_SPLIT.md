@@ -5,13 +5,13 @@
 allin-governance 独立成仓的理由不是「通用库」，是 **判定器与事实分开**：
 判定器只读、零机器事实；事实源归消费仓。分仓后边界是结构事实，不靠目录约定。
 
-对应到 ai-dacao：
+对应到 ai-dacao（2026-12-04 定调：只外置判定器，write/paixu 不拆）：
 
 | 目标仓 | 角色 | 拥有 | 禁止 |
 |---|---|---|---|
 | `ai-dacao` | 总控/编排 | `stack/`、`main.py`、pipeline、agent 契约 | 训练实现、内容事实 |
-| `ai-dacao-write` | 事实源 | 正文/设定/零件库、PKM、write gate | 模型、判据 |
-| `ai-dacao-paixu` | 数据生产 | 生成器、归档、选样 | 模型权重、质量判定 |
+| `ai-dacao-write` | 保留在 ai-dacao | 正文/设定/零件库、PKM、write gate | 不单独拆仓 |
+| `ai-dacao-paixu` | 保留在 ai-dacao | 生成器、归档、选样 | 不单独拆仓 |
 | `ai-dacao-peasy` | 判定器/训练 | peasy 模型、gold、train/eval、模型注册 | 内容事实、生成器 |
 
 ## 数据边界（已具备）
@@ -44,5 +44,5 @@ peasy 训练只读 artifact；meta 记录 `dataset_sha256`。这是双仓隔离�
 
 - `data/train.jsonl` + `manifest.json`（生产/消费唯一交接）；
 - `agent.contract.yml`（ai-dacao 在 agent 体系的角色）；
-- `docs/split/contracts/` 下三个目标仓的契约模板；
+- `docs/split/contracts/` 下 peasy 契约；write/paixu 契约移入 `not-split/` 作历史参考；
 - `tools/repo_split_check.py` 校验 artifact 与边界是否满足拆分前提。

@@ -35,8 +35,8 @@ ai-dacao 的 optional extra：`peasy = ["peasy-ai==1.1.0"]`；
 ## 已发布
 
 - PyPI: https://pypi.org/project/peasy-ai/1.1.0/
-- Gitee: https://gitee.com/siwpan98/peasy-ai
-- GitHub: https://github.com/siwpan95/peasy-ai
+- Gitee: https://gitee.com/siwpan98/peasy-ai（public）
+- GitHub: https://github.com/siwpan95/peasy-ai（public）
 
 ## 发布待办
 

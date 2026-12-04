@@ -8,7 +8,7 @@ checks = {
     "data/train.jsonl": (ROOT / "data/train.jsonl").is_file(),
     "data/manifest.json": (ROOT / "data/manifest.json").is_file(),
     "eval/gold.jsonl": (ROOT / "eval/gold.jsonl").is_file(),
-    "contracts": len(list((ROOT / "docs/split/contracts").glob("*.yml"))) == 3,
+    "contracts": len(list((ROOT / "docs/split/contracts").glob("*.yml"))) == 1,
 }
 manifest = json.loads((ROOT / "data/manifest.json").read_text("utf-8")) if checks["data/manifest.json"] else {}
 print(json.dumps({"checks": checks, "counts": manifest.get("counts"), "sha256": manifest.get("sha256")}, ensure_ascii=False))
