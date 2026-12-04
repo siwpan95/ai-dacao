@@ -26,7 +26,7 @@ python main.py bench --data <dataset.jsonl> --pretrain <dir>
 ```
 write: {'docs': 1813, 'links': 2851}
 paixu: write 资产: ...\packages\write（来源 索引，41.7 ms）
-peasy: {'available': True, 'backend': 'NeuralIntentClassifier'}
+peasy: {'available': True, 'contract': 'peasy.quality.manifest/v1', 'model_ready': True, ...}
 span: {'ok': True, 'problems': [], 'cards': 5}
 ```
 
@@ -42,6 +42,8 @@ packages/
   write/                # 事实源：正文/设定/模板/零件/PKM
   paixu/                # 生成/选样/训练/闭环
   peasy-ai/             # 自研 AI 核心（easy_ai）
+                        # 运行时只依赖 easy_ai.quality 契约 peasy.quality.v1
+                        # 见 docs/PEASY_CONTRACT.md
 bundles/                # 旧三仓完整历史（write/paixu/peasy-ai）
 docs/RETROSPECTIVE.md   # 本次复盘
 docs/SELF_EVOLUTION.md  # 自研 AI 进化环 v0

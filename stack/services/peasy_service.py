@@ -1,4 +1,12 @@
-"""peasy-ai 服务：质量标签训练 / 评审 / 选样。"""
+"""peasy-ai 服务：质量训练 / 路由 / 评审 / 选样。
+
+判定与训练全部走 `peasy.quality.v1` 契约（进程内 facade），不再 import
+`easy_ai.ai.*` 的私有模块。这样 peasy 内部怎么重构（P8 收口到 `packs/quality`）
+都不影响这里，只要契约版本还是 v1。
+
+数据集构造留在本仓：从哪里取样、怎么合成负样本是「大操练」的业务，
+peasy 只负责按 dataset_ref 训练。
+"""
 from __future__ import annotations
 
 import json
@@ -13,6 +21,10 @@ from cordis import Service
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "packages" / "paixu"))
 
+MODEL_DIR = ROOT / "output" / "models" / "peasy"
+DATASET_DIR = ROOT / "data" / "quality"
+DEFAULT_MODES = ("char", "token", "hybrid")
+
 
 def degrade(text: str) -> str:
     """构造低质量样本：句序打乱 + 去标点 + 重复尾巴。"""
@@ -25,113 +37,116 @@ def degrade(text: str) -> str:
 class PeasyService(Service):
     def __init__(self, ctx, config=None):
         super().__init__(ctx, "peasy")
-        self.reviewer = None
+        from easy_ai.quality import QualityService
 
+        self.quality = QualityService(model_dir=str(MODEL_DIR))
+
+    # ------------------------------------------------------------------
     def status(self) -> dict:
         try:
-            from easy_ai.ai.neural import NeuralIntentClassifier
-
-            from easy_ai.ai.backend import NativeBackend
-            return {"available": True, "backend": NeuralIntentClassifier.__name__,
-                    "reviewer": self.reviewer is not None,
-                    "native": NativeBackend().available()}
-        except Exception as exc:  # noqa: BLE001
+            manifest = self.quality.manifest()
+            ready = bool(self.quality.available)
+            return {
+                "available": True,
+                "contract": manifest.get("schema"),
+                "backend": "NeuralIntentClassifier" if ready else "none",
+                "model_ready": ready,
+                "model_version": manifest.get("model_version", ""),
+                "labels": manifest.get("labels", []),
+                "tokenizer": (manifest.get("tokenizer") or {}).get("kind", ""),
+            }
+        except Exception as exc:  # noqa: BLE001 - 服务健康检查不该抛
             return {"available": False, "error": str(exc)[:160]}
 
+    # ------------------------------------------------------------------
+    def _dataset(self) -> Path:
+        """优先用已存在的 data/train.jsonl；否则从人写正文与机器稿合成一份。"""
+        fixed = ROOT / "data" / "train.jsonl"
+        if fixed.is_file():
+            return fixed
+
+        def lines(path: Path):
+            result = []
+            for raw in path.read_text("utf-8-sig", errors="ignore").splitlines():
+                for sentence in re.split(r"(?<=[。！？])", raw.strip()):
+                    sentence = sentence.strip()
+                    if 20 <= len(sentence) <= 120 and not sentence.startswith(("#", "|", "**")):
+                        result.append(sentence)
+            return result
+
+        human = []
+        for path in (ROOT / "packages" / "write").rglob("*.md"):
+            if "正文" in path.parts:
+                human.extend(lines(path))
+        machine_file = ROOT / "output" / "dacao-gen.txt"
+        machine = lines(machine_file) if machine_file.is_file() else []
+        random.Random(0).shuffle(human)
+        n = min(len(human), 300)
+        data = [(text, "good") for text in human[:n]]
+        data += [(degrade(text), "bad") for text in human[:n]]
+        data += [(text, "bad") for text in machine[: max(1, n // 3)]]
+        random.Random(2).shuffle(data)
+
+        DATASET_DIR.mkdir(parents=True, exist_ok=True)
+        target = DATASET_DIR / "dataset.jsonl"
+        with target.open("w", encoding="utf-8") as handle:
+            for text, label in data:
+                handle.write(json.dumps({"text": text, "label": label}, ensure_ascii=False) + "\n")
+        return target
+
     def train_reviewer(self, human_dir: str, machine_file: str, epochs: int = 60) -> dict:
-        from easy_ai.ai.neural import NeuralIntentClassifier
+        dataset = self._dataset()
+        modes = tuple(
+            item.strip()
+            for item in os.environ.get("AI_DACAO_MODES", ",".join(DEFAULT_MODES)).split(",")
+            if item.strip()
+        )
+        result = self.quality.train(str(dataset), {"epochs": epochs, "modes": list(modes)})
+        metrics = result.get("metrics") or {}
+        candidates = metrics.get("candidates") or {}
+        best = max(candidates, key=candidates.get) if candidates else ""
+        return {
+            "samples": int(metrics.get("train", 0)) + int(metrics.get("val", 0)) + int(metrics.get("test", 0)),
+            "train": metrics.get("train", 0),
+            "val": metrics.get("val", 0),
+            "test": metrics.get("test", 0),
+            "val_accuracy": metrics.get("val_accuracy", 0.0),
+            "test_accuracy": metrics.get("test_accuracy", 0.0),
+            "best_mode": best.split(":", 1)[-1] if best else "",
+            "candidates": candidates,
+            "label_mode": (result.get("manifest") or {}).get("label_mode", "quality"),
+            "promoted": result.get("promoted", False),
+            "version": result.get("version", ""),
+            "dataset": str(dataset),
+        }
 
-        artifact = ROOT / "data" / "train.jsonl"
-        if artifact.is_file():
-            rows = [json.loads(line) for line in artifact.read_text("utf-8").splitlines() if line.strip()]
-            train = [row for row in rows if row["split"] == "train"]
-            val = [row for row in rows if row["split"] == "val"]
-            test = [row for row in rows if row["split"] == "test"]
-            dataset_sha = json.loads((ROOT / "data" / "manifest.json").read_text("utf-8")).get("sha256")
-        else:
-            def lines(path):
-                result = []
-                for raw in Path(path).read_text("utf-8-sig", errors="ignore").splitlines():
-                    for sentence in re.split(r"(?<=[。！？])", raw.strip()):
-                        sentence = sentence.strip()
-                        if 20 <= len(sentence) <= 120 and not sentence.startswith(("#", "|", "**")):
-                            result.append(sentence)
-                return result
+    # ------------------------------------------------------------------
+    def route(self, text: str, accept: float | None = None, escalate: float | None = None) -> dict:
+        return self.quality.route(text, accept, escalate)
 
-            human = []
-            for path in Path(human_dir).rglob("*.md"):
-                if "正文" in path.parts:
-                    human.extend(lines(path))
-            machine = lines(machine_file)
-            random.Random(0).shuffle(human)
-            n = min(len(human), 300)
-            data = [(text, "good") for text in human[:n]] + \
-                   [(degrade(text), "bad") for text in human[:n]] + \
-                   [(text, "bad") for text in machine[: max(1, n // 3)]]
-            random.Random(2).shuffle(data)
-            cut1, cut2 = int(len(data) * 0.7), int(len(data) * 0.85)
-            train = [{"text": t, "label": y} for t, y in data[:cut1]]
-            val = [{"text": t, "label": y} for t, y in data[cut1:cut2]]
-            test = [{"text": t, "label": y} for t, y in data[cut2:]]
-            dataset_sha = None
+    def _rows(self, archive: str):
+        rows = []
+        for path in Path(archive).glob("*.jsonl"):
+            for line in path.read_text("utf-8").splitlines():
+                if line.strip():
+                    rows.append(json.loads(line))
+        return rows
 
-        tokenizer = None
-        token_path = Path(os.environ.get("AI_DACAO_TOKENIZER", "output/models/tokenizer.json"))
-        if token_path.is_file():
-            from paixu.textgen.tokenizer import get_tokenizer
-            tokenizer = get_tokenizer(str(token_path))
+    def review_archive(self, archive: str) -> dict:
+        result = self.quality.review(path=archive)
+        if result.get("skipped"):
+            return {"skipped": result["skipped"]}
+        return {"samples": result["samples"], **result["counts"]}
 
-        def score(model, rows):
-            return round(sum(model.classify(row["text"])[0] == row["label"] for row in rows) / max(1, len(rows)), 3)
+    def select(self, archive: str, out: str, min_confidence: float = 0.6) -> dict:
+        result = self.quality.select(archive, out, min_confidence)
+        if result.get("skipped"):
+            return {"skipped": result["skipped"]}
+        counts = {"accept": 0, "audit": 0, "negative": 0, "top": 0}
+        counts.update({key: value for key, value in (result.get("counts") or {}).items() if key in counts})
+        return {"selected": result.get("selected", 0), **counts, "path": result.get("path", "")}
 
-        candidates, best = {}, None
-        for mode in ("char", "token", "ast", "hybrid"):
-            classifier = NeuralIntentClassifier(num_classes=2, intents=["good", "bad"],
-                                               feature_mode=mode, tokenizer=tokenizer)
-            classifier.train([row["text"] for row in train], [row["label"] for row in train],
-                             epochs=epochs, verbose=False)
-            accuracy = score(classifier, val)
-            key = f"mlp:{mode}"
-            candidates[key] = accuracy
-            if best is None or accuracy > best[1]:
-                best = (key, accuracy, classifier)
-        from easy_ai.ai.linear import LinearTextClassifier
-        for mode in ("token", "hybrid"):
-            classifier = LinearTextClassifier(feature_mode=mode, tokenizer=tokenizer)
-            classifier.fit([row["text"] for row in train], [row["label"] for row in train])
-            accuracy = score(classifier, val)
-            key = f"linear:{mode}"
-            candidates[key] = accuracy
-            if best is None or accuracy > best[1]:
-                best = (key, accuracy, classifier)
-
-        test_accuracy = score(best[2], test)
-        from easy_ai.ai.model_store import load_current, load_meta, save
-        model_dir = ROOT / "output" / "models" / "peasy"
-        baseline = load_meta(model_dir)
-        promote = True
-        if baseline and baseline.get("label_mode") == "quality" and baseline.get("test_accuracy") is not None and test_accuracy < baseline["test_accuracy"]:
-            loaded = load_current(model_dir, ROOT)
-            if loaded is not None:
-                self.reviewer = loaded
-                promote = False
-        if promote:
-            best[2]._tokenizer = None
-            meta = save(best[2], model_dir, {
-                "mode": best[0], "accuracy": best[1], "test_accuracy": test_accuracy,
-                "candidates": candidates, "samples": len(rows), "train": len(train),
-                "val": len(val), "test": len(test), "label_mode": "quality",
-                "dataset_sha256": dataset_sha, "parent": (baseline or {}).get("version"),
-            })
-            self.reviewer = best[2]
-        else:
-            meta = baseline
-        return {"samples": len(rows), "train": len(train), "val": len(val), "test": len(test),
-                "val_accuracy": best[1], "test_accuracy": test_accuracy, "best_mode": best[0],
-                "candidates": candidates, "label_mode": "quality", "promoted": promote,
-                "baseline_test": (baseline or {}).get("test_accuracy"),
-                "version": meta.get("version")}
-
+    # ------------------------------------------------------------------
     def add_feedback(self, role: str = "good", limit: int = 5) -> dict:
         path = ROOT / "output" / "pipeline" / "selected.jsonl"
         if not path.is_file():
@@ -143,69 +158,12 @@ class PeasyService(Service):
         target.parent.mkdir(parents=True, exist_ok=True)
         with target.open("a", encoding="utf-8") as handle:
             for row in chosen:
-                handle.write(json.dumps({"text": row["text"], "label": "good" if role == "good" else "bad",
-                                         "source": "human_feedback"}, ensure_ascii=False) + "\n")
+                handle.write(
+                    json.dumps(
+                        {"text": row["text"], "label": "good" if role == "good" else "bad",
+                         "source": "human_feedback"},
+                        ensure_ascii=False,
+                    )
+                    + "\n"
+                )
         return {"added": len(chosen), "path": str(target)}
-
-    def route(self, text: str, accept: float | None = None, escalate: float | None = None) -> dict:
-        if self.reviewer is None:
-            from easy_ai.ai.model_store import load_current, load_meta
-            self.reviewer = load_current(ROOT / "output" / "models" / "peasy", ROOT)
-            meta = load_meta(ROOT / "output" / "models" / "peasy") or {}
-            accept = accept if accept is not None else meta.get("accept_threshold", 0.75)
-            escalate = escalate if escalate is not None else meta.get("escalate_threshold", 0.55)
-        if accept is None:
-            accept = getattr(self.reviewer, "accept_threshold", 0.75)
-        if escalate is None:
-            escalate = getattr(self.reviewer, "escalate_threshold", 0.55)
-        from easy_ai.ai.backend import PeasyBackend, route
-        return route(PeasyBackend(self.reviewer), text, accept, escalate).__dict__
-
-    def _rows(self, archive: str):
-        rows = []
-        for path in Path(archive).glob("*.jsonl"):
-            for line in path.read_text("utf-8").splitlines():
-                if line.strip():
-                    rows.append(json.loads(line))
-        return rows
-
-    def review_archive(self, archive: str) -> dict:
-        if self.reviewer is None:
-            return {"skipped": "reviewer 未训练"}
-        rows = self._rows(archive)
-        counts = {"good": 0, "bad": 0, "accept": 0, "audit": 0, "negative": 0, "reject": 0}
-        for row in rows:
-            from easy_ai.ai.decision import decide
-            label, confidence = self.reviewer.classify(row.get("text", ""))
-            counts[label] = counts.get(label, 0) + 1
-            counts[decide(label, confidence)] += 1
-        return {"samples": len(rows), **counts}
-
-    def select(self, archive: str, out: str, min_confidence: float = 0.6) -> dict:
-        if self.reviewer is None:
-            return {"skipped": "reviewer 未训练"}
-        selected = []
-        scored = []
-        for row in self._rows(archive):
-            from easy_ai.ai.rules import rule_signal
-            if rule_signal(row.get("text", "")).get("reject"):
-                selected.append({**row, "peasy": "rule_reject", "confidence": 0.0, "role": "negative"})
-                continue
-            label, confidence = self.reviewer.classify(row.get("text", ""))
-            from easy_ai.ai.decision import decide
-            p_good = confidence if label == "good" else 1 - confidence
-            role = decide(label, confidence, min_confidence)
-            scored.append(({**row, "peasy": label, "confidence": round(confidence, 3), "p_good": round(p_good, 3)}, role))
-        top_n = max(1, len(scored) // 10)
-        top_ids = {id(row) for row, _ in sorted(scored, key=lambda item: -item[0]["p_good"])[:top_n]}
-        for row, role in scored:
-            if role == "negative" and id(row) in top_ids:
-                role = "top"
-            selected.append({**row, "role": role})
-        target = Path(out) / "selected.jsonl"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text("\n".join(json.dumps(row, ensure_ascii=False) for row in selected), encoding="utf-8")
-        counts = {"accept": 0, "audit": 0, "negative": 0, "top": 0}
-        for row in selected:
-            counts[row["role"]] += 1
-        return {"selected": len(selected), **counts, "path": str(target)}
