@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""AI大操练：唯一入口。write / paixu / peasy-ai 由 Cordis 配置树挂载。"""
+"""AI大操练：唯一入口。write / paixu / peasy-ai 由 Cordis 配置树挂载。
+
+退出码：0 成功 / 1 判据失败 / 2 工具或环境错误。
+"""
 from __future__ import annotations
 
 import argparse
@@ -14,33 +17,61 @@ sys.path.insert(0, str(ROOT))
 
 from stack.main import mount  # noqa: E402
 
+SERVICE_IDS = ("write", "paixu", "peasy", "span", "pipeline", "evolve")
+
 
 async def run(args) -> int:
-    ctx = await mount()
+    try:
+        ctx = await mount()
+    except Exception as exc:  # noqa: BLE001
+        print(f"mount failed: {exc}", file=sys.stderr)
+        return 2
+
     if args.command == "status":
+        services = [name for name in SERVICE_IDS if getattr(ctx, name, None)]
         summary = ctx.write.summary()
-        print("services:", [name for name in ("write", "paixu", "peasy", "span", "pipeline") if getattr(ctx, name, None)])
+        peasy = ctx.peasy.status()
+        span = ctx.span.check_file(str(ROOT / "packages" / "write" / "零件库" / "02-制度型零件.md"))
+        print("services:", services)
         print("write:", {"docs": summary.get("docs"), "links": summary.get("total_links")})
         print("paixu:", ctx.paixu.scan().splitlines()[0])
-        print("peasy:", ctx.peasy.status())
-        print("span:", ctx.span.check_file(str(ROOT / "packages" / "write" / "零件库" / "02-制度型零件.md")))
-    elif args.command == "check":
-        print(ctx.write.check_world())
-    elif args.command == "generate":
-        print(ctx.paixu.generate(args.n, args.seed))
-    elif args.command == "pipeline":
-        print(ctx.pipeline.run(args.n, args.seed, args.resume))
-    elif args.command == "feedback":
-        print(ctx.peasy.add_feedback(args.role, args.limit))
-    elif args.command == "route":
+        print("peasy:", peasy)
+        print("span(sample):", span)
+        return 0 if len(services) == len(SERVICE_IDS) and peasy.get("available") and span.get("ok") else 2
+
+    if args.command == "check":
+        text = ctx.write.check_world()
+        print(text)
+        return 0 if "0 ERROR" in text and "通过" in text else 1
+
+    if args.command == "generate":
+        text = ctx.paixu.generate(args.n, args.seed)
+        print(text)
+        return 0 if text else 1
+
+    if args.command == "pipeline":
+        state = ctx.pipeline.run(args.n, args.seed, args.resume)
+        print(state)
+        return 0 if state.get("ok") else 1
+
+    if args.command == "feedback":
+        result = ctx.peasy.add_feedback(args.role, args.limit)
+        print(result)
+        return 0 if result.get("added") else 1
+
+    if args.command == "route":
         print(ctx.peasy.route(args.text))
-    elif args.command == "bench":
-        subprocess.run(
+        return 0
+
+    if args.command == "bench":
+        result = subprocess.run(
             [sys.executable, str(ROOT / "packages" / "paixu" / "tools" / "benchmark_backends.py"),
              "--data", args.data, "--pretrain", args.pretrain],
             cwd=ROOT / "packages" / "paixu",
         )
-    return 0
+        return result.returncode
+
+    return 2
 
 
 def cli() -> int:

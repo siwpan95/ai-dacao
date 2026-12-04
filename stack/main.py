@@ -14,6 +14,7 @@ import asyncio
 import importlib
 import os
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,9 +38,14 @@ async def mount() -> Context:
         module_name, class_name = resolve(entry["id"]).split(":")
         cls = getattr(importlib.import_module(module_name), class_name)
         ctx.plugin(cls, entry.get("config") or {})
-    for _ in range(32):
-        await asyncio.sleep(0)
-    return ctx
+    wanted = [entry["id"] for entry in config["services"]]
+    deadline = time.monotonic() + 3.0
+    while time.monotonic() < deadline:
+        await asyncio.sleep(0.01)
+        if all(getattr(ctx, name, None) is not None for name in wanted):
+            return ctx
+    missing = [name for name in wanted if getattr(ctx, name, None) is None]
+    raise RuntimeError(f"服务未就绪: {missing}")
 
 
 async def main() -> int:

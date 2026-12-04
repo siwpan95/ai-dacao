@@ -37,7 +37,8 @@ G:/_archive-ai-dacao/paixu/.venv/Scripts/python.exe main.py pipeline --resume
 4. **pipeline 已接 train/review/select/evolve**：三档评审 + 进化动作记录；质量标签、权重更新仍未接。
 5. tokenizer 路径可用 `AI_DACAO_TOKENIZER` 覆盖；缓存 `.pkl` 首载 13s→0.44s。
 6. ~~span 首载 13s~~：默认只验 AST，token 扫描按需；实测 467ms。
-7. 资料已归档 `docs/references/大模型/`（6 份，原文件未删）。
+7. 资料已归档 `docs/references/大模型/`（6 份）与 `docs/references/audits/`（DeepSeek/元宝/尽调 4 份）。
+8. CLI 退出码已分 0/1/2；mount 改就绪轮询；rollback 改按 parent 链。
 
 ## 回退
 

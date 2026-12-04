@@ -1,0 +1,164 @@
+ai-dacao 技术尽调报告（接手维护版）
+
+仓库：https://gitee.com/siwpan98/ai-dacao
+分析基准：master 分支当前快照（2026-12-04 验收状态）
+一句话定性：这不是一个量化交易或“大操盘”系统，而是一个以网文创作辅助为原始场景、以文本质量分类为核心能力的轻量级 AI 工程骨架。项目作者自己的定位是“可运行骨架，不是生产完成品”。
+
+一、先澄清一个关键误解
+
+仓库名“ai-dacao”容易被读成“AI大操盘”，但 README 第一行写的是“AI大操练”。它的实际构成是三个子包的整合：write（网文创作工作区）、paixu（生成/选样/训练/闭环）、peasy-ai（自研 AI 核心）。write 包的 package.json 描述也明确写着“网文创作工作区”。如果你预期的接手对象是一个 A 股量化策略框架，这个仓库不是；它的 AI 能力是围绕中文短文本的质量判别与生成筛选构建的。
+
+二、架构与设计
+
+2.1 核心架构：Cordis 配置树 + 服务白名单
+
+项目没有使用传统的 if/else 编排，而是把服务注册与调用统一收口到一棵 Cordis 配置树中。stack/cordis.yml 是唯一的服务清单，只写服务 id，不写具体类路径；stack/registry.py 作为白名单，把 id 映射到实现类。运行时由 stack/main.py 读取 YAML、解析白名单、通过 Cordis 的 ctx.plugin() 挂载服务。
+
+这种设计的意图是配置即白名单：避免“配置里写什么就 import 什么”的任意代码执行风险。目前登记的服务包括 write、paixu、peasy、span、pipeline、evolve 六个。
+
+2.2 服务职责划分
+
+服务 核心职责 源码/配置线索
+write 资产索引、kb_ask 引用问答、《格物录》世界观 SSOT 校验 packages/write/，含 Node.js 工具链
+paixu 基于 write 索引做生成、自动评审、选样、训练 packages/paixu/，含 textgen 和基准脚本
+peasy 自研 AI 后端状态与推理（easy_ai） packages/peasy-ai/
+span 统一坐标（字节/行列）校验，默认只验 AST stack.services.span_service
+pipeline 串联 scan → generate → train → review → select → evolve → check → span，带 state.json 和 --resume stack.services.pipeline_service
+evolve 把评审结果转化为下一步动作（promote_accept / expand_audit / collect_quality_labels） stack.services.evolve_service
+
+main.py 是唯一 CLI 入口，把上述服务暴露为 status、check、generate、pipeline、feedback、route、bench 等命令。pipeline 是主要自动化链路，每阶段写 output/pipeline/state.json，失败即停，--resume 跳过已完成阶段。
+
+2.3 架构的优点与隐患
+
+优点：服务边界清晰，配置与实现分离，白名单机制避免了动态导入的任意性；pipeline 有检查点和恢复机制，设计上考虑了长流程的容错。
+
+隐患：Cordis 运行时来自项目外部的 allin/vendor/cordis/src，或依赖同级目录布局。这意味着仓库本身不能独立运行，接手后第一件基础设施工作就是把 Cordis 正确 vendor 进来或声明为正式依赖。HANDOFF 也把“vendor Cordis 或声明为依赖，消除 G:/repos/allin 路径”列为下一阶段建议之一。
+
+三、技术栈与依赖
+
+3.1 Python 侧
+
+pyproject.toml 显示项目要求 Python ≥ 3.11，核心依赖非常轻量：仅 pypinyin>=0.50。可选依赖按能力分组：
+
+· textgen：PyYAML
+· ml：numpy
+· cst：tree-sitter、tree-sitter-markdown
+· gguf：gguf、numpy
+· dev：pytest、PyYAML
+
+pypinyin 的存在提示文本处理涉及中文拼音（可能用于特征或检索）；tree-sitter 用于 Markdown AST 校验；gguf 是可选的大模型量化格式后端，但默认不加载——SELF_EVOLUTION 明确说原生多模态大模型“只作为第二后端，默认不加载”。
+
+3.2 Node.js 侧（packages/write）
+
+write 子包自带一套 Node.js 工具链，要求 Node.js ≥ 22，依赖 Cordis 4.0.0-rc.13 及插件体系。npm run check 是全仓检查的统一入口，覆盖文档、一致性、工具链等维度。HANDOFF 记录了验收时 npm run check 的结果：0 错误 / 2 警告 / PASS，但前提是先执行 npm install，仓库本身不含 node_modules。
+
+3.3 运行时依赖的“隐式耦合”
+
+有三处路径敏感项需要特别注意：
+
+1. Cordis 运行时：默认取同级 allin/vendor/cordis/src，可用 CORDIS_SRC 覆盖。
+2. Tokenizer 路径：默认 F:/models/deepseek-r1-1.5b-tokenizer.json，可用 AI_DACAO_TOKENIZER 覆盖。
+3. write 的 Node 依赖：换机后必须先 npm install 才能跑全量检查。
+
+这三项是接手后“能不能跑起来”的第一道门槛。
+
+四、核心逻辑：自研 AI 到底是什么
+
+docs/STATUS_REPORT.md 对自研 AI 的定位非常坦诚：
+
+“作为通用多模态大模型，自研 AI 约 0.3/10；作为垂直文本分类器，约 2.5/10。”
+
+模型本体是 LinearTextClassifier（534 参数）或 MiniMLP（约 19k 参数），特征可以是 char / BPE token / AST / hybrid 哈希特征，任务只有文本质量二分类（good/bad），训练数据约 601 条（300 人写 + 300 退化 + 1 条反馈），CPU 延迟约 0.1 ms/条。无预训练、无生成、无多模态。
+
+4.1 特征层自迭代（已落地）
+
+train 阶段不是只训一个模型，而是搜索四个候选模式并择优：
+
+模式 实测（74 样本 / test 15）
+char 1.000（best，但 test 仅 15 条）
+token 0.933
+ast 0.467
+hybrid 0.800
+
+结果写入 evolution.json 的 best_mode 和 candidates，review 使用 best 模型。P0 还实现了模型注册（current.pkl / meta.json / versions/）、基线比较和回滚：候选低于当前 baseline 不晋升，回载旧模型。
+
+4.2 关键约束：小样本导致分数不可靠
+
+项目自己反复强调：test 15 条、人写语料 74 条，accuracy 0.833–1.0 的抖动不能当作泛化能力。EVOLUTION_ROADMAP 把“人写 ≥1000 条、分组 CV”列为 P1 最优先事项之一。接手后如果基于当前数据做模型决策，会被小样本严重误导。
+
+4.3 基准脚本
+
+packages/paixu/tools/benchmark_backends.py 提供了同数据、同切分的 5 折 CV 基准，比较 linear(char 2-gram)、textcnn(random)、textcnn(pretrained) 和 peasy-ai MLP，输出准确率、训练耗时、推理耗时和每条推理毫秒数。这是一个可复用的客观比较入口，接手后应把它纳入日常回归。
+
+五、质量保证与测试
+
+5.1 已有内容
+
+· packages/write 有 npm run check 体系，覆盖文档、一致性、工具链，验收时 0 错误 / 2 警告 / PASS。
+· paixu 有 pytest 测试（HANDOFF 建议 CI 跑 pytest packages/paixu/tests）。
+· benchmark_backends.py 提供模型后端的基准比较。
+· span 服务做统一坐标校验，默认只验 AST，token 扫描按需。
+
+5.2 致命缺口
+
+CI 完全缺失。HANDOFF 在“已知缺口”和“下一阶段建议”中两次提到“CI 仍未做”。这意味着所有检查依赖人工在本地执行，接手后没有任何自动化门禁防止回归。这是生产就绪度最低的一项。
+
+此外，write 的全量 gate 尚未接入 pipeline。HANDOFF 原话是“write.check() 接 npm run check，把 gate 结果纳入 pipeline”列在下一阶段第 3 项。也就是说，内容质量硬门和自动流水线之间目前是断开的。
+
+六、部署与运维现状
+
+6.1 当前运行方式
+
+项目是纯本地运行，没有容器化、没有服务端部署配置、没有 CI/CD。快速开始依赖本地 Python 环境和 pip install -e ".[textgen,ml,cst,gguf]"。write 子包另需 Node.js ≥ 22 和 npm install。
+
+6.2 迁移与回退
+
+· 旧三仓的远端已删除，历史以 git bundle 形式保留在 bundles/ 下，git bundle verify 通过。
+· 本地归档位于 G:/_archive-ai-dacao/，测试用 venv 也在归档路径中，未入新仓。
+· 回退路径：git clone bundles/write.bundle 等，但不能从旧远端恢复（已 404）。
+
+6.3 路径硬编码风险
+
+虽然 README 声称“无硬编码盘符”，但实际仍存在多处默认路径：Cordis 的 allin 同级布局、tokenizer 的 F:/models/...、归档 venv 的 G:/...。这些都有环境变量或配置覆盖机制，但默认值只在作者本机成立。接手后应把“去默认路径化”作为基础设施整改的一部分。
+
+七、风险与缺口清单（按接手优先级）
+
+P0：不解决就无法可靠维护
+
+1. CI 缺失。没有自动化门禁，任何改动都可能静默破坏现有功能。最小可行 CI：status + pipeline --resume + pytest packages/paixu/tests，按 HANDOFF 建议即可起步。
+2. Cordis 运行时未 vendoring / 未声明依赖。仓库不能脱离 allin 同级目录独立运行，必须 vendor 或声明为正式依赖。
+3. write 全量 gate 未接入 pipeline。内容质量检查和自动化流水线是断开的，pipeline 无法真正“无人跑”。
+
+P1：影响模型与数据可信度
+
+4. 小样本问题。人写语料仅 74 条、test 15 条，所有 accuracy 数字（包括 1.0）都不可作为泛化依据。必须先扩到 ≥1000 条并做分组 CV。
+5. provenance 分类器被用于评审生成稿。SELF_EVOLUTION 明确指出“provenance 分类器 review 生成稿，accept 必为 0”——当前分类器判别的是“来源”（人写 vs 退化），而不是“质量”，用它做 accept/audit 决策逻辑上不自洽。
+6. 进化只记录动作，不改权重/配置。evolve 目前只写 evolution.json，没有真正闭环到模型或阈值更新。
+
+P2：工程质量与可移植性
+
+7. 无独立 venv。验收仍依赖归档路径下的旧 venv，新仓没有干净的依赖环境。
+8. tokenizer 路径和 Cordis 路径的默认值不可移植。
+9. write 的 node_modules 不入仓，换机必须重新 npm install，但 CI 缺失会让这一点容易被遗忘。
+
+八、接手建议：前两周做什么
+
+第 1 周：让仓库独立、可验证地跑起来。
+
+· 在干净目录新建 .venv，执行 pip install -e ".[textgen,ml,cst,gguf,dev]"，跑通 main.py status 和 main.py pipeline --resume，确认不依赖 G:/_archive-ai-dacao/paixu/.venv。
+· Vendor Cordis 到仓库内（或写入 pyproject.toml 作为路径依赖），消除 allin 同级布局的隐式要求。
+· 在 packages/write 下 npm install，跑通 npm run check，确认 0 错误 / 2 警告。
+· 建立最小 CI（Gitee Go 或 GitHub Actions 均可），把上述命令固化。
+
+第 2 周：补上质量门禁和数据底账。
+
+· 把 write.check() 接入 pipeline，让内容硬门成为流水线的强制阶段。
+· 盘点 packages/write/ 下的实际文档资产（status 显示 1813 docs / 2851 links），确认索引与正文的一致性。
+· 用 benchmark_backends.py 在现有数据上跑一轮基线，记录 linear / textcnn / peasy-ai 的 CV 分数和耗时，作为后续模型迭代的参照。
+· 开始扩充人写语料，目标先到 300–500 条，同时建立分组 CV 脚本。在数据量上来之前，不要基于当前 15 条 test 的分数做任何模型晋升决策。
+
+中期（1–2 个月）：决定这个项目是否值得继续投入。
+
+核心判断点只有一个：文本质量分类这个任务，是否有足够的数据和明确的标注标准支撑到可用水平。如果扩充到千条级后 CV 仍然抖动剧烈，或者“质量”的定义本身无法稳定标注，那么自研 AI 路线的上限就很低，应优先考虑把 peasy 降级为规则/启发式过滤器，把工程精力放在 write 的创作工具链和 pipeline 的自动化上——毕竟项目里真正有独特价值的部分，是网文创作的工作区结构和内容管线，而不是那个 19k 参数的 MLP。
+
+总结：ai-dacao 是一个设计思路清晰、但完成度处于“骨架”阶段的工程。它的 Cordis 白名单架构和 pipeline 检查点设计有可取之处，但 CI 缺失、路径耦合、小样本、分类器任务错位四个问题决定了它离“可无人值守运行”还有相当距离。接手后的首要任务不是加功能，而是让它能独立跑、能自动验证、能用可靠数据说话。

@@ -1,0 +1,76 @@
+peasyai+textcnn
+write→paixu→peasy-ai
+一、本次对话总结
+
+本次对话围绕“从一个随机文案脚本，演进为 write → paixu → peasy-ai 的内容与模型闭环”展开，主要结论如下：
+
+1. 初始脚本是一个三层随机文案生成器：选模板 → 填词库 → 给动作加修饰。组合空间约 1.2 万种，结构清晰，但存在计时包含 print、随机不可复现、部分模板与场景语义搭配生硬等问题。
+2. 内容库外置方案：建议把生成逻辑与内容数据分离，采用 content/<pack>/ 目录，包含 pack.yaml、templates/、lexicons/、modifiers/；引入 Entry 权重/标签、多包合并、启动时校验、权重抽样、CLI、缓存等。复杂度集中在 Schema、加载合并、校验、抽样四块。
+3. paixu 落地现状：核心能力已落地且活跃维护。内容包、多包合并、模板语法增强、权重机制、评审闭环、归档/粉碎机均已实现。待办集中在 P1 成品库清理、素材注入自动化；P2 评审自动触发、无人值守循环、词条扩充、语义查重；P3 语义校验、覆盖率统计、多语言、加载缓存。
+4. TextCNN + peasy-ai：peasy-ai 已预留 TextCNN 匹配器接口，paixu 产出可作为训练数据来源。关键缺口是标签体系、定长预处理和训练集导出。风险是模板同质化导致模型学“模板指纹”，以及评审标签噪声。应先跑顺数据管线，再训模型。
+5. 开源 AI 算法调研：
+   · 首选 Chinese-Text-Classification-Pytorch 跑 TextCNN 基线；
+   · 效果不够时参考 Happy-Chen-CH/text_classification 做 BERT→TextCNN 蒸馏；
+   · 闭环设计参考 llamafarm-forge 的“评估驱动晋级”和 emotion-llm-lab 的双仓隔离；
+   · 数据增强优先回译，参考 nlp-data-augmentation，并混入少量真实文本做对照。
+6. write 的引入与链路调整：write 是网文创作与审校工作区，工具链为 Node.js + Python 双层。最终链路调整为 write → paixu → peasy-ai：write 提供质量基准与规范化种子，paixu 做变体扩展、排序去重、规则过滤，peasy-ai 消费数据训练 TextCNN 并回嵌。关键前提是 paixu 必须从“独立生成器”转型为“write 种子的放大器 + 规则执行器”，否则数据流是断的。
+
+---
+
+二、待办清单
+
+以下待办以 write → paixu → peasy-ai 为主线，按优先级排列。
+
+P0：立即修正与准备（1–2 天）
+
+□ 修正计时逻辑：把 paixu/初始脚本的计时改为 time.perf_counter()，且只统计生成阶段，不包含打印。
+□ 增加随机种子：为 paixu-textgen 增加 --seed，保证训练数据导出可复现。
+□ 启动时校验模板占位符：模板占位符必须与词库槽位完全匹配，缺失直接报错。
+□ 明确训练数据导出格式：先定为 jsonl，字段至少 {"text": "...", "label": "...", "tags": [...], "source": "..."}。
+□ 确认 write 可用于短文本的检查器子集：不要整套照搬长文规则，先列出 doc_review/prose-style 中适用于短句的检查项。
+
+P1：短期打通数据链路（1–2 周）
+
+□ 完成 paixu 的 P1 待办：成品库清理策略（按大小/行数滚动或归档）、素材注入自动化（监听素材目录自动 --grind）。
+□ 给 paixu 增加 --seed-from：从 write 的正文/设定目录读取规范化段落，作为 textgen 词库或变体扩展基句。
+□ 实现 paixu 生成后过 write 检查器：用进程级调用，不做运行时依赖耦合；输出过滤前后样本。
+□ 构建标签体系 v1：优先用 write 的段落类型（正文/设定/素材/对白）+ 审校通过/标记，做质量二分类；风格标签作为辅助。
+□ 导出 2k–5k 条训练样本：通过 paixu 排序、去重、格式化后导出。
+□ 跑 TextCNN 基线：用 Chinese-Text-Classification-Pytorch，替换为自建数据集，记录准确率、混淆矩阵。
+□ 做一次“过滤前后”A/B 对照：验证 write 规则过滤是否真的降低模板指纹。
+□ 混入少量真实文本/回译增强做对照实验：确认 TextCNN 是否过拟合模板结构。
+
+P2：中期模型与闭环增强（2–4 周）
+
+□ 若基线不足，走 BERT→TextCNN 蒸馏：参考 Happy-Chen-CH/text_classification，教师 BERT、学生 TextCNN，最终部署轻量学生模型。
+□ 把 TextCNN 回嵌 peasy-ai 匹配器接口：按 peasy-ai 的匹配器抽象实现，缺失依赖时优雅降级。
+□ 实现“评估驱动晋级”：每轮训练后自动对比新旧模型，达标才替换，参考 llamafarm-forge。
+□ 隔离数据生产与训练环境：参考 emotion-llm-lab 双仓/共享 artifact 模式，write+paixu 与 peasy-ai 训练环境分离。
+□ 评审闭环自动触发：攒够 N 条未评审成品后提醒，减少 --review/--apply 两步人工启动。
+□ 语义级查重：在文本完全相同去重之外，增加中文相似度近义查重。
+□ 词条扩充：动作/转折优先补，重复率 >15% 时触发。
+
+P3：长期优化与扩展
+
+□ 模板语义搭配校验增强：在 requires 标签级约束之外，增加场景类型与动词适配表，挡住“坐在周五下班前十分钟”这类问题。
+□ 覆盖率持久统计：跨运行累计槽位/模板覆盖率，指导内容补全。
+□ 多语言内容包：locale 机制已具备，按真实需求建 en 包。
+□ 加载缓存：加载耗时 >100ms 或词条 >5000 时再做，按文件 mtime 失效。
+□ write 下游 AI 辅助检查通道：peasy-ai 输出接入 write 审校流水线，作为规则检查之外的辅助信号。
+
+---
+
+三、推荐执行顺序
+
+```text
+P0 修正计时/种子/占位符校验
+→ P1 完成 paixu 成品库清理与素材自动化
+→ P1 打通 write → paixu 的 --seed-from 与规则过滤
+→ P1 构建标签体系并导出 2k–5k 样本
+→ P1 跑 TextCNN 基线 + 过滤前后 A/B
+→ P2 蒸馏/回嵌 peasy-ai/评估晋级
+→ P2 评审自动触发与语义查重
+→ P3 语义搭配、覆盖率、多语言、缓存
+```
+
+核心原则：不要在数据管线和标签体系稳定之前上自动化训练闭环；write 先做质量闸门，paixu 先做种子放大器，peasy-ai 先跑轻量 TextCNN 基线。

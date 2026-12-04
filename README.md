@@ -9,7 +9,7 @@
 # 依赖：Python 3.11+；Cordis 运行时默认取同级 allin/vendor/cordis/src（CORDIS_SRC 可覆盖）
 python -m pip install -e ".[textgen,ml,cst,gguf]"
 
-python main.py status          # 挂载服务并打印健康
+python main.py status          # 挂载服务并打印健康（退出码 0/1/2）
 python main.py check           # 《格物录》世界观 SSOT 校验
 python main.py generate -n 10
 python main.py pipeline -n 5   # scan → generate → check → span
@@ -46,6 +46,7 @@ docs/SELF_EVOLUTION.md  # 自研 AI 进化环 v0
 docs/EVOLUTION_ROADMAP.md # 进化路线与升级清单
 docs/STATUS_REPORT.md   # 现状分析与对标报告
 docs/references/        # 大模型/自进化资料归档
+docs/references/audits/ # DeepSeek/元宝/第三方尽调报告归档
 HANDOFF.md              # 交接清单
 ```
 

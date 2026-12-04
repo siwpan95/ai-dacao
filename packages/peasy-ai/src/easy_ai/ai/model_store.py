@@ -43,9 +43,13 @@ def load_current(root: Path):
 def rollback(root: Path) -> dict | None:
     root = Path(root)
     versions = sorted((root / "versions").glob("peasy-*.pkl"))
-    if len(versions) < 2:
-        return None
-    previous = versions[-2]
+    meta = load_meta(root) or {}
+    parent = meta.get("parent")
+    previous = root / "versions" / f"peasy-{parent}.pkl" if parent else None
+    if previous is None or not previous.is_file():
+        if len(versions) < 2:
+            return None
+        previous = versions[-2]
     shutil.copyfile(previous, root / "current.pkl")
     meta = load_meta(root) or {}
     meta.update({"version": previous.stem.replace("peasy-", ""), "sha256": _digest(previous), "rolled_back": True})
