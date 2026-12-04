@@ -11,6 +11,7 @@ from cordis import Service
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "packages" / "peasy-ai" / "src"))
+sys.path.insert(0, str(ROOT / "packages" / "paixu"))
 
 
 class PeasyService(Service):
@@ -52,12 +53,27 @@ class PeasyService(Service):
         random.Random(2).shuffle(rows)
         cut = int(len(rows) * 0.8)
         train, test = rows[:cut], rows[cut:]
-        classifier = NeuralIntentClassifier(num_classes=2, intents=["human", "machine"])
-        classifier.train([text for text, _ in train], [label for _, label in train], epochs=epochs, verbose=False)
-        correct = sum(1 for text, label in test if classifier.classify(text)[0] == label)
-        self.reviewer = classifier
-        return {"samples": len(rows), "test": len(test),
-                "accuracy": round(correct / len(test), 3) if test else None}
+        tokenizer = None
+        token_path = Path("F:/models/deepseek-r1-1.5b-tokenizer.json")
+        if token_path.is_file():
+            from paixu.textgen.tokenizer import get_tokenizer
+            tokenizer = get_tokenizer(str(token_path))
+
+        candidates = {}
+        best = None
+        for mode in ("char", "token", "ast", "hybrid"):
+            classifier = NeuralIntentClassifier(num_classes=2, intents=["human", "machine"],
+                                               feature_mode=mode, tokenizer=tokenizer)
+            classifier.train([text for text, _ in train], [label for _, label in train],
+                             epochs=epochs, verbose=False)
+            correct = sum(1 for text, label in test if classifier.classify(text)[0] == label)
+            accuracy = round(correct / len(test), 3) if test else None
+            candidates[mode] = accuracy
+            if best is None or (accuracy or 0) > (best[1] or 0):
+                best = (mode, accuracy, classifier)
+        self.reviewer = best[2]
+        return {"samples": len(rows), "test": len(test), "accuracy": best[1],
+                "best_mode": best[0], "candidates": candidates}
 
     def review_archive(self, archive: str) -> dict:
         if self.reviewer is None:

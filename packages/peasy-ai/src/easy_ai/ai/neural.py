@@ -394,10 +394,13 @@ class NeuralIntentClassifier:
         "unknown",       # 未知
     ]
 
-    def __init__(self, num_classes: Optional[int] = None, intents: Optional[List[str]] = None):
+    def __init__(self, num_classes: Optional[int] = None, intents: Optional[List[str]] = None,
+                 feature_mode: str = "char", tokenizer=None):
         self.intents = intents or self.DEFAULT_INTENTS[:num_classes] if num_classes else self.DEFAULT_INTENTS
         self.num_classes = len(self.intents)
-        self._vectorizer_dim = 256  # 特征哈希维度（不再依赖字符 Unicode 排序）
+        self._feature_mode = feature_mode
+        self._tokenizer = tokenizer
+        self._vectorizer_dim = 256 + (10 if feature_mode in ("ast", "hybrid") else 0)
         self._model: Optional[MiniMLP] = None
         self._char_vocab: Dict[str, int] = {}
         self._label_to_idx: Dict[str, int] = {label: i for i, label in enumerate(self.intents)}
@@ -417,28 +420,12 @@ class NeuralIntentClassifier:
             self._char_vocab[char] = i + 1  # 0 留给 padding
 
     def _vectorize(self, texts: List[str], max_len: int = 50) -> np.ndarray:
-        """特征哈希：字符 uni/bi/trigram 全部映射到固定维度。
-
-        旧实现按 Unicode 排序取前 128 个字符，中文几乎全被截断；
-        n-gram 又写在 vocab_size 之后，通常越界。这里改为哈希，避免词表截断。
-        """
+        """按 feature_mode 走 char / token / AST / hybrid 特征。"""
         if not _HAS_NUMPY:
             return None
+        from .features import combine
 
-        import zlib
-
-        n = len(texts)
-        vectors = np.zeros((n, self._vectorizer_dim), dtype=np.float64)
-        for i, text in enumerate(texts):
-            for size, weight in ((1, 1.0), (2, 0.7), (3, 0.4)):
-                for start in range(0, max(0, len(text) - size + 1)):
-                    token = text[start:start + size]
-                    slot = zlib.crc32(token.encode("utf-8")) % self._vectorizer_dim
-                    vectors[i, slot] += weight
-            norm = np.linalg.norm(vectors[i])
-            if norm > 0:
-                vectors[i] /= norm
-        return vectors
+        return combine(texts, mode=self._feature_mode, tokenizer=self._tokenizer)
 
     def train(self, texts: List[str], labels: List[str],
               epochs: int = 100, lr: float = 0.05, verbose: bool = True):

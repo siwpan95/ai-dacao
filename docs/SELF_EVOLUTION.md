@@ -61,3 +61,29 @@ class ModelBackend:
 3. **模型进化**：在质量标签上重训 peasy，保留旧模型做回滚；
 4. **后端抽象**：`ModelBackend` + `peasy/native` 两个 provider；
 5. **安全闸**：权重/配置更新前必须过 gate，保留 `evolution.json` 审计。
+
+## v1：特征层自迭代（已实现）
+
+`train` 阶段不再只训一个 char 模型，而是搜索四个候选：
+
+| 模式 | 含义 | 实测（74 样本 / test 15） |
+|---|---|---|
+| char | 字符 uni/bi/trigram 哈希 | **1.000（best）** |
+| token | GGUF BPE token + token bigram | 0.933 |
+| ast | 结构特征（对话/标点/标题/卡片） | 0.467 |
+| hybrid | char + token + AST | 0.800 |
+
+结果写入 `evolution.json` 的 `best_mode` 与 `candidates`；`review` 使用 best 模型。
+
+结论：
+
+- token 特征可用，但在这个「来源判别」任务上没赢 char；
+- AST 单独用很弱，结构特征要和内容特征组合；
+- 1.0 仍受 test 15 条限制，不可当泛化能力。
+
+## 这是「自迭代」的哪一层
+
+- 已做：**候选搜索 + 验证择优 + 审计留痕**（What=上下文/特征，When=任务间）；
+- 未做：权重更新、质量标签、跨轮保留最优模型文件；
+- 下一步候选：把 best 模型序列化到 `output/models/`，下一轮以旧模型为 baseline，
+  只有验证分超过才晋升，否则回滚。

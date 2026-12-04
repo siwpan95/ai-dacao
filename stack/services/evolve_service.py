@@ -30,7 +30,12 @@ class EvolveService(Service):
             action = "expand_audit"
         else:
             action = "collect_quality_labels"
-        record = {"ts": time.strftime("%Y-%m-%d %H:%M:%S"), "roles": roles, "action": action}
+        state_path = self.out / "state.json"
+        train = {}
+        if state_path.is_file():
+            train = json.loads(state_path.read_text("utf-8")).get("stages", {}).get("train", {}).get("result", {})
+        record = {"ts": time.strftime("%Y-%m-%d %H:%M:%S"), "roles": roles, "action": action,
+                  "best_mode": train.get("best_mode"), "candidates": train.get("candidates")}
         history = self.out / "evolution.json"
         rows = json.loads(history.read_text("utf-8")) if history.is_file() else []
         rows.append(record)
