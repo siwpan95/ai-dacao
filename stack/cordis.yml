@@ -28,7 +28,7 @@ services:
       # 用于对照 F4（外部模型）与给 F5 提供稳定输入。
       annotate:
         enabled: false
-        pos: rule            # off / rule / external
+        pos: rule            # rule / hanlp / ltp（后两者需自装，未装会明确报错）
   - id: textpipe
     config:
       # 默认关。关着的时候每个方法直接返回原值（见 paixu/textpipe/pipeline.py），

@@ -642,4 +642,15 @@ main.py eval --gold gold.v2     → v2 金标 125 条：accuracy 0.672（v2 未�
   - C4：`eval/textpipe_edge.jsonl` 12 条 + `tools/check_textpipe_edge.py` 三条断言
   - **基线三段变化（关键数据）**：`n` 兜底 0.901 → `UNK` 兜底 **0.656 / UNK 32.8%**
     → 补通用高频字后 **0.954 / UNK 1.5%**。中间那个 0.656 证明原 0.901 有相当部分靠蒙。
+- **F4 L2Provider 完成**：`provider.py` 三层分离（provider 忠于自身切分 / 投影统一裁决 / chunk 由规则统一算）
+  - 三条边界裁决写死在 `project_spans`：完全落入 / 跨边界标 split / 未覆盖标 UNK（不猜）
+  - `tools/test_provider_projection.py` 用假 provider 测 5 种边界（含 hallucinated 片段），5/5 过
+    —— 投影层是 F4 唯一有判断逻辑的地方，必须能脱离 hanlp 测试
+  - `tools/compare_providers.py` 出三方对照；未装的 provider 标「不可用 + 原因 + 许可提示」
+  - 许可提示按 provider 分别写（把 HanLP 的说明复制给 LTP 是没核实过的推测）
+  - pipeline 的 annotate stage 切到 provider 路径
+- **跨域 UNK 46.4% vs 域内 1.5%**：先疑投影 bug，实测不是 ——
+  UNK 全来自规则词表没覆盖的字（群/机器/茶水间/对齐/结）。
+  gold 是域内测试，生成产物是跨域测试，差 30 倍。
+  **这个差距就是 F4 存在的理由**；保留数字，当跨域监控指标用，不靠补词表粉饰
 

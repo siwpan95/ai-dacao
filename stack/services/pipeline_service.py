@@ -416,57 +416,64 @@ class PipelineService(Service):
         """对最新一批产物做 L1 切分 + L2 标注，输出结构统计。
 
         **默认关**（`config.annotate.enabled`）。关着时返回 skipped、零开销；
-        开着才真正跑。为什么要它作为 stage 而不是散在别处：
-        「标注」是 L1 之后的一道独立可观测环节，不是生成器的内部细节。
+        开着才真正跑。provider 由 `config.annotate.pos` 决定：
+        `rule`（零依赖）/ `hanlp` / `ltp`（需自装，未装会明确报错而不是静默降级）。
         """
         spec = (self.config.get("annotate") or {})
         if not spec.get("enabled"):
             return {"skipped": "annotate 关闭（config.annotate.enabled）"}
 
-        from paixu.textpipe.annotate import annotate_document, get_annotator
+        from paixu.textpipe.provider import available_providers, get_provider, run_provider
         from paixu.textpipe.segment import build_document, verify_spans
 
-        archive = self._archive_dir()
-        files = sorted(archive.glob("*.jsonl"))[-1:]
+        name = spec.get("pos", "rule")
+        info = available_providers().get(name)
+        if info is None or not info.available:
+            return {"skipped": f"provider {name} 不可用",
+                    "reason": (info.reason if info else "未注册"),
+                    "可选": sorted(available_providers())}
+
+        files = sorted(self._archive_dir().glob("*.jsonl"))[-1:]
         if not files:
             return {"skipped": "没有产物可标注"}
-
-        rows = []
-        for line in files[0].read_text("utf-8").splitlines():
-            if line.strip():
-                rows.append(json.loads(line))
+        rows = [json.loads(line) for line in files[0].read_text("utf-8").splitlines()
+                if line.strip()]
         if not rows:
             return {"skipped": "产物为空"}
 
-        annotator = get_annotator(spec.get("pos", "rule"))
+        provider = get_provider(name)
         pos_counts: dict[str, int] = {}
         chunk_counts: dict[str, int] = {}
         problems: list[str] = []
-        sentences = clauses = tokens = 0
+        splits = skipped = sentences = clauses = tokens = 0
 
         for row in rows:
             document = build_document(row.get("text", ""))
-            annotate_document(document, annotator)
+            stats = run_provider(document, provider)
+            splits += stats["splits"]
+            skipped += stats["skipped"]
             problems.extend(verify_spans(document))
-            stats = document.stats()
-            sentences += stats["sentences"]
-            clauses += stats["clauses"]
+            structure = document.stats()
+            sentences += structure["sentences"]
+            clauses += structure["clauses"]
             for sentence in document.sentences():
                 for clause in sentence.clauses:
                     for token in clause.tokens:
                         tokens += 1
-                        pos_counts[token.pos or "?"] = pos_counts.get(token.pos or "?", 0) + 1
+                        pos_counts[token.pos or "UNK"] = pos_counts.get(token.pos or "UNK", 0) + 1
                 for chunk in sentence.chunks:
                     chunk_counts[chunk.kind] = chunk_counts.get(chunk.kind, 0) + 1
 
         return {
-            "annotator": getattr(annotator, "name", "?"),
+            "provider": name,
             "items": len(rows),
             "sentences": sentences,
             "clauses": clauses,
             "tokens": tokens,
             "pos": dict(sorted(pos_counts.items(), key=lambda kv: -kv[1])),
             "chunks": chunk_counts,
+            "splits": splits,
+            "skipped_fragments": skipped,
             "span_problems": problems[:5],
         }
 
