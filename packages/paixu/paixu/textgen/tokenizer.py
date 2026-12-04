@@ -5,7 +5,8 @@
 设计依据：
 - 「什么是 token」：token 是模型输入的最小单位，切法由统计高频组合决定；
 - govrule 调研指出「中文 1 字≈1 token」只是粗估，缺实测 —— 本模块提供 token_count。
-- 词表来自 F:/models/deepseek-r1-1.5b-tokenizer.json（GGUF v3，151,936 token）。
+- 词表由 `AI_DACAO_TOKENIZER` 环境变量或 `--tokens` 指定（GGUF v3 导出，151,936 token）；
+  不指定则不启用 token 计数，只走 AST 校验。
 """
 from __future__ import annotations
 

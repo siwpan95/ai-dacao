@@ -124,11 +124,11 @@ def check(text: str, tokenizer=None, with_tokens: bool = False) -> Dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--file", required=True)
-    parser.add_argument("--tokens", default="F:/models/deepseek-r1-1.5b-tokenizer.json")
+    parser.add_argument("--tokens", default=None, help="tokenizer JSON；不传则只验 AST")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     text = Path(args.file).expanduser().read_text("utf-8-sig")
-    tokenizer = get_tokenizer(args.tokens) if Path(args.tokens).is_file() else None
+    tokenizer = get_tokenizer(args.tokens) if args.tokens and Path(args.tokens).is_file() else None
     if args.check:
         import json
         print(json.dumps(check(text, tokenizer), ensure_ascii=False, indent=1))

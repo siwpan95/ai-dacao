@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import time
 from pathlib import Path
@@ -67,7 +68,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", required=True)
     parser.add_argument("--pretrain", required=True)
-    parser.add_argument("--tokenizer", default="F:/models/deepseek-r1-1.5b-tokenizer.json")
+    parser.add_argument("--tokenizer", default=os.environ.get("AI_DACAO_TOKENIZER") or None,
+                        help="tokenizer JSON；不传则跳过 token 模式")
     args = parser.parse_args()
 
     rows = load_rows(Path(args.data).expanduser())

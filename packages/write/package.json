@@ -8,6 +8,9 @@
   "main": "tools/host.mjs",
   "scripts": {
     "check": "node tools/host.mjs check",
+    "check:fast": "node tools/host.mjs check --level fast",
+    "check:deep": "node tools/host.mjs check --level deep",
+    "check:hygiene": "node tools/host.mjs check --level hygiene",
     "check:package": "node tools/host.mjs check package",
     "check:doc": "node tools/host.mjs check doc-review",
     "check:consistency": "node tools/host.mjs check consistency",

@@ -1,6 +1,7 @@
 """5 折 CV：MLP vs Linear（质量标签），报均值/标准差。"""
 from __future__ import annotations
 
+import os
 import random
 import re
 import sys
@@ -32,7 +33,11 @@ def lines(path: Path):
 
 
 def main() -> int:
-    tokenizer = get_tokenizer("F:/models/deepseek-r1-1.5b-tokenizer.json")
+    tokens = os.environ.get("AI_DACAO_TOKENIZER")
+    if not tokens or not Path(tokens).is_file():
+        print("需要 tokenizer：设 AI_DACAO_TOKENIZER 指向 GGUF 导出的 tokenizer JSON", file=sys.stderr)
+        return 2
+    tokenizer = get_tokenizer(tokens)
     human = []
     for path in (ROOT / "packages" / "write").rglob("*.md"):
         if "正文" in path.parts:

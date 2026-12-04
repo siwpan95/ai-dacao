@@ -79,7 +79,7 @@ peasy review 的缺陷与增强记录见 `docs/PEASY_REVIEW.md`；进化环见 `
 - `packages/write` 未带 `node_modules`；全量 `npm run check` 需先 `npm install`（新仓已验：0 错误 / 2 警告 / PASS）。
 - pipeline 已接 train/review/select（peasy-ai）；review 三档：accept/audit/negative。
 - `span` 默认只验 AST；token 扫描按需，tokenizer 缓存后首载 0.44s。
-- tokenizer 路径默认 `F:/models/...`，可用 `AI_DACAO_TOKENIZER` 覆盖。
+- tokenizer 可选，用 `AI_DACAO_TOKENIZER` 指定；不设则 span 只验 AST（不烤盘符）。
 
 ## 迁移
 

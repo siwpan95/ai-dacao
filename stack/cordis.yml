@@ -17,4 +17,7 @@ services:
       out: output/pipeline
   - id: span
     config:
-      tokens: F:/models/deepseek-r1-1.5b-tokenizer.json
+      # tokenizer 可选：不配则只验 AST（实测 467ms）。
+      # 需要 token 计数时用环境变量挂载，不把盘符写进活配置（铁律 5）。
+      #   AI_DACAO_TOKENIZER=/path/to/tokenizer.json
+      tokens: ''

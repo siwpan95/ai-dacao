@@ -15,4 +15,5 @@ services:
   - id: span
     impl: stack.services.span_service:SpanService
     config:
-      tokens: F:/models/deepseek-r1-1.5b-tokenizer.json
+      # 不烤盘符；需要 token 计数时设 AI_DACAO_TOKENIZER
+      tokens: ''

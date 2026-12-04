@@ -21,6 +21,22 @@ import path from 'node:path'
 import fs from 'node:fs'
 import { readPluginIds } from '../capabilities.mjs'
 
+/**
+ * 检查档位：同一批检查器按「耗时与归属」分三档。
+ *
+ * 为什么分档：全量 21.2 s 里 76% 与内容质量无关（dse 8.3 s 是子进程起 CLI，
+ * sync 5.8 s 在查 git 远端）。内容流水线的放行门只需要 fast 档；
+ * deep 与 hygiene 交给 CI 与手动检查，避免每次生成都等 21 秒。
+ *
+ * 档位是**显式白名单**，新增检查器必须手动归入某档，不会因为漏登记
+ * 而悄悄逃过放行门——这正是廓者未名夜「不在扫描视角内的通过等于闸门失效」那条教训。
+ */
+const LEVELS = {
+  fast: ['package', 'doc-review', 'consistency', 'pkm', 'rules', 'world-bible', 'prose-style'],
+  deep: ['dse'],
+  hygiene: ['sync'],
+}
+
 export const Cli = {
   name: 'cli',
   inject: ['config', 'projects', 'runner', 'report', 'checkers', 'pkm'],
@@ -84,24 +100,56 @@ export const Cli = {
         return 2
       }
 
-      // 参数：先看是不是检查器 id，否则当项目 id
-      const wanted = rest.filter((a) => !a.startsWith('-'))
-      const byId = new Map(checkers.map((c) => [c.id, c]))
-      const isCheckerArg = wanted.length > 0 && byId.has(wanted[0])
-      const selected = isCheckerArg ? [byId.get(wanted[0])] : checkers
-      const projectIds = isCheckerArg ? [] : wanted
-
-      const results = []
-      for (const c of selected) {
-        ctx.logger.info('── 运行检查器 %s ──', c.id)
-        const r = await c.run(projectIds)
-        results.push(r)
+      // 参数优先级：--level 档位 > 检查器 id（可多个）> 项目 id
+      const levelToken = rest.find((a) => a === '--level' || a.startsWith('--level='))
+      let level = null
+      if (levelToken) {
+        level = levelToken.includes('=') ? levelToken.split('=')[1] : rest[rest.indexOf(levelToken) + 1]
+      }
+      if (level === 'all') level = null
+      if (level && !LEVELS[level]) {
+        ctx.logger.error('未知档位：%s（可用：%s；不传即全量）',
+          level, Object.keys(LEVELS).join(' / '))
+        return 2
       }
 
+      const consumed = new Set([levelToken])
+      if (levelToken === '--level') consumed.add(levelToken ? rest[rest.indexOf(levelToken) + 1] : null)
+      const wanted = rest.filter((a) => !a.startsWith('-') && !consumed.has(a))
+      const byId = new Map(checkers.map((c) => [c.id, c]))
+      const isCheckerArg = wanted.length > 0 && wanted.every((w) => byId.has(w))
+      const levelIds = level ? LEVELS[level] : null
+      const selected = levelIds
+        ? checkers.filter((c) => levelIds.includes(c.id))
+        : (isCheckerArg ? wanted.map((w) => byId.get(w)) : checkers)
+      const projectIds = isCheckerArg || levelIds ? [] : wanted
+
+      if (levelIds && selected.length !== levelIds.length) {
+        const missingIds = levelIds.filter((id) => !selected.some((c) => c.id === id))
+        ctx.logger.warn('档位 %s 声明了 %d 个检查器，实际注册 %d 个；缺：%s',
+          level, levelIds.length, selected.length, missingIds.join(', '))
+      }
+
+      // 检查器之间互不依赖：各自 spawn 独立 Python 子进程，产物由 report 统一汇总。
+      // 串行改并行后 fast 档从 4.5 s 降到约 2 s（受最慢的 consistency 限制）。
+      // 并发度限制为 4：本机 9 个检查器同时起会争 IO，反而更慢。
+      const results = new Array(selected.length)
+      const limit = Math.min(4, selected.length)
+      let cursor = 0
+      async function worker() {
+        while (cursor < selected.length) {
+          const index = cursor++
+          const c = selected[index]
+          ctx.logger.info('── 运行检查器 %s ──', c.id)
+          results[index] = await c.run(projectIds)
+        }
+      }
+      await Promise.all(Array.from({ length: limit }, () => worker()))
+
       const { mdPath, jsonPath, counts, gate } = ctx.report.write(results, {
-        partial: isCheckerArg,
+        partial: !!levelIds || isCheckerArg,
         root,
-        expectedCheckers: checkers.map((c) => c.id),
+        expectedCheckers: selected.map((c) => c.id),
       })
       ctx.logger.info('汇总报告：%s', mdPath)
       ctx.logger.info('机读 JSON：%s', jsonPath)

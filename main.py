@@ -41,9 +41,14 @@ async def run(args) -> int:
         return 0 if len(services) == len(SERVICE_IDS) and peasy.get("available") and span.get("ok") else 2
 
     if args.command == "check":
-        text = ctx.write.check_world()
-        print(text)
-        return 0 if "0 ERROR" in text and "通过" in text else 1
+        level = getattr(args, "check_level", "fast")
+        if level == "world":
+            text = ctx.write.check_world()
+            print(text)
+            return 0 if "0 ERROR" in text and "通过" in text else 1
+        result = ctx.write.full_check(level)
+        print(result)
+        return 0 if result["ok"] else 1
 
     if args.command == "generate":
         text = ctx.paixu.generate(args.n, args.seed)
@@ -87,7 +92,12 @@ def cli() -> int:
     parser = argparse.ArgumentParser(prog="ai-dacao")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("status")
-    sub.add_parser("check")
+    check = sub.add_parser("check")
+    check.add_argument(
+        "--level", dest="check_level", choices=("fast", "deep", "hygiene", "all", "world"),
+        default="fast",
+        help="fast=内容门（默认）/ deep=dse / hygiene=git 同步 / all=全量 / world=世界观 SSOT",
+    )
     generate = sub.add_parser("generate")
     generate.add_argument("-n", type=int, default=10)
     generate.add_argument("--seed", type=int, default=1)
