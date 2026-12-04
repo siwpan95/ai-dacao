@@ -151,3 +151,36 @@
 与本模块重复且更弱。正确做法是让 peasy 通过端口调用本模块的 `Tokenizer`，
 但那是 peasy 的公开接口变更（1.13.0 已发版），需要先在 peasy 侧加端口。
 
+### 打通结果（2026-12-05）
+
+三处改动，让「同一份词表、同一套 id」成为可执行的事实：
+
+| 位置 | 改动 | 验证 |
+|---|---|---|
+| peasy 1.14.0 | `kind="hf"` 从占位变实现（`HFTokenizer`，读 vocab + merges） | PyPI + Gitee Release `v1.14.0`；482 passed |
+| `tools/tokenizer_parity.py` | 同一批文本两边 encode 逐 id 比对 | **10 条用例 0 分歧**（空串 / 全角空格 / 换行 / 中英混排 / Markdown 符号） |
+| `stack/services/span_service.py` | 词表按「环境变量 > 配置 > hf > GGUF」挑，结果带 `tokenizer_source` | 有 hf 时 `hf`，移走后自动 `gguf` |
+
+**同一文件两种口径的差距（6070 字符的正文规格文档）**
+
+```
+hf   4,775 token  (0.787 token/字)
+gguf 10,315 token (1.699 token/字)   ← 偏大 116%
+```
+
+比之前用三句话估的 30% 更狠，因为技术文档里英文/数字多，merges 的价值被放大。
+
+**为什么不能只改一处**：`span_service` 原先在 `cordis.yml` 里写死
+`tokens: vendor/tokenizer/deepseek-r1-1.5b.json`，导致「有更准的词表」这条永远用不上
+（`tokenizer_source` 一直是 `explicit`）。改成候选列表后两种 checkout 都能跑：
+有 hf 用 hf，干净 checkout 退回 GGUF（偏大但不崩）。
+
+**`tools/tokenizer_parity.py` 没进 CI**：它需要 7 MB 词表，而词表在 `output/`
+（不入库）。放进 CI 要么每次下 7 MB，要么在缺词表时静默跳过 ——
+两种都不好。定位是「换实现或换词表时手动跑的一次性验证」，写在这里而不是 CI 里。
+
+**判官的 tokenizer 仍是 `char`，本轮没改**。依据是实测：
+`candidates` 里 `mlp:token` 只有 **0.503**（接近随机），`mlp:char` 0.899、`mlp:hybrid` 0.935。
+token 特征对「判断文笔好坏」这件事几乎没信息量。tokenizer 的真正用处在别处：
+span 计数准确、以及将来训语言模型的输入层。
+

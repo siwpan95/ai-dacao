@@ -25,6 +25,8 @@ services:
       # skeleton_corpus: packages/write/蜀山之撼天凡蚁登天路漫漫
   - id: span
     config:
-      # tokenizer 默认取仓内词表（vendor/tokenizer/），保证换机评测口径一致；
-      # 相对路径按仓根解析，可用 AI_DACAO_TOKENIZER 覆盖。
-      tokens: vendor/tokenizer/deepseek-r1-1.5b.json
+      # 不写死 tokens：按 SpanService.TOKENIZER_CANDIDATES 的顺序挑
+      #   1. output/tokenizer/qwen2-1.5b-tokenizer.json（hf，带 merges，准）
+      #   2. vendor/tokenizer/deepseek-r1-1.5b.json（GGUF 导出，无 merges，偏大 30%）
+      # 也可用 AI_DACAO_TOKENIZER 显式指定，或在这里写 tokens: <路径> 覆盖。
+      # 写死 GGUF 的话「有更准的词表」这条永远用不上（实测踩过）。

@@ -545,4 +545,11 @@ main.py eval --gold gold.v2     → v2 金标 125 条：accuracy 0.672（v2 未�
 **语料规模（准确值，替换此前估算）**：272 个正文文件 / 262 万字符 =
 **2.25 M token**（Qwen2 官方 merges 实测 0.857 token/字）。
 此前按「1.5–2.5 字/token」估的 105–175 万是拿 GGUF 退化口径算的，偏低约 30%。
+- **B18 token 互通**：peasy 1.14.0 的 `kind="hf"` 从占位变实现；
+  `tools/tokenizer_parity.py` 10 条用例 0 分歧；`span_service` 词表改候选列表
+  （hf 优先，GGUF 兜底），结果带 `tokenizer_source`
+- **B19 同一文件两种口径差 116%**：hf 4,775 / gguf 10,315 token（6070 字符文档），
+  不是此前估的 30%；技术文档英文多，merges 价值被放大
+- **判官保持 char**：`mlp:token` 实测 0.503（接近随机）vs `mlp:char` 0.899，
+  token 特征对文笔判断几乎无信息量，换 tokenizer 不会改善判官
 

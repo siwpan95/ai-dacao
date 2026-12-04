@@ -13,7 +13,7 @@ license = {text = "MIT-0"}
 dependencies = ["pypinyin>=0.50"]
 
 [project.optional-dependencies]
-peasy = ["peasy-ai>=1.13,<2"]
+peasy = ["peasy-ai>=1.14,<2"]
 govrule = ["govrule"]
 textgen = ["PyYAML>=6.0"]
 ml = ["numpy>=1.26"]

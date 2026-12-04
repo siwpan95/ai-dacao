@@ -29,3 +29,19 @@ python -m build && python -m twine check dist/*
 
 若将来引入新依赖或内嵌新组件，必须在此表增行，并在 `pyproject.toml` 的
 `license-files` 中补上其许可文件路径。
+
+## Qwen2 tokenizer 词表（可选资产，不随仓分发）
+
+`tools/fetch_tokenizer.py` 可从 hf-mirror 取 Qwen/Qwen2-1.5B 的 `tokenizer.json`
+（7,028,015 B，sha256 `f7c9b2db…`），默认落 `output/tokenizer/`（gitignore）。
+
+| 项 | 内容 |
+|---|---|
+| 上游 | Qwen/Qwen2-1.5B（阿里云通义千问团队） |
+| 许可 | **Apache-2.0** |
+| 借用范围 | 仅 `model.vocab` 与 `model.merges`（词表与合并规则），不含模型权重 |
+| 是否入库 | **否**。`--target vendor` 可写进仓，但需在此登记分发声明并说明体积 +4.7 MB |
+
+Apache-2.0 要求分发时保留许可与声明；因为默认不分发，所以这里只记来源。
+若将来入库，须附上游 LICENSE 全文并在本节写明。
+
