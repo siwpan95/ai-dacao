@@ -397,7 +397,7 @@ class NeuralIntentClassifier:
     def __init__(self, num_classes: Optional[int] = None, intents: Optional[List[str]] = None):
         self.intents = intents or self.DEFAULT_INTENTS[:num_classes] if num_classes else self.DEFAULT_INTENTS
         self.num_classes = len(self.intents)
-        self._vectorizer_dim = 128  # 特征向量维度
+        self._vectorizer_dim = 256  # 特征哈希维度（不再依赖字符 Unicode 排序）
         self._model: Optional[MiniMLP] = None
         self._char_vocab: Dict[str, int] = {}
         self._label_to_idx: Dict[str, int] = {label: i for i, label in enumerate(self.intents)}
@@ -417,62 +417,28 @@ class NeuralIntentClassifier:
             self._char_vocab[char] = i + 1  # 0 留给 padding
 
     def _vectorize(self, texts: List[str], max_len: int = 50) -> np.ndarray:
-        """将文本列表转换为特征向量（Char-BoW + 位置编码）。"""
+        """特征哈希：字符 uni/bi/trigram 全部映射到固定维度。
+
+        旧实现按 Unicode 排序取前 128 个字符，中文几乎全被截断；
+        n-gram 又写在 vocab_size 之后，通常越界。这里改为哈希，避免词表截断。
+        """
         if not _HAS_NUMPY:
             return None
 
+        import zlib
+
         n = len(texts)
-        vectors = np.zeros((n, self._vectorizer_dim))
-
+        vectors = np.zeros((n, self._vectorizer_dim), dtype=np.float64)
         for i, text in enumerate(texts):
-            # Char-level one-hot 统计
-            char_counts = np.zeros(len(self._char_vocab) + 1)
-            for char in text:
-                idx = self._char_vocab.get(char, 0)
-                char_counts[idx] += 1
-
-            # 归一化
-            total = char_counts.sum()
-            if total > 0:
-                char_counts = char_counts / total
-
-            # 映射到固定维度
-            vocab_size = len(self._char_vocab) + 1
-            for j in range(min(vocab_size, self._vectorizer_dim)):
-                vectors[i, j] = char_counts[j % vocab_size] * (1.0 if j < vocab_size else 0.0)
-
-            # 简单的 n-gram 特征（bigram + trigram）
-            ngram_features = self._extract_ngram_features(text)
-            for j, val in enumerate(ngram_features):
-                pos = vocab_size + j
-                if pos < self._vectorizer_dim:
-                    vectors[i, pos] = val
-
+            for size, weight in ((1, 1.0), (2, 0.7), (3, 0.4)):
+                for start in range(0, max(0, len(text) - size + 1)):
+                    token = text[start:start + size]
+                    slot = zlib.crc32(token.encode("utf-8")) % self._vectorizer_dim
+                    vectors[i, slot] += weight
+            norm = np.linalg.norm(vectors[i])
+            if norm > 0:
+                vectors[i] /= norm
         return vectors
-
-    def _extract_ngram_features(self, text: str, max_features: int = 64) -> np.ndarray:
-        """提取字符 n-gram 特征（bigram 和 trigram）。"""
-        if not _HAS_NUMPY:
-            return np.array([])
-        features = np.zeros(max_features)
-        ngram_counts: Dict[str, int] = {}
-
-        # Bigram
-        for i in range(len(text) - 1):
-            ng = text[i:i+2]
-            ngram_counts[ng] = ngram_counts.get(ng, 0) + 1
-
-        # Trigram
-        for i in range(len(text) - 2):
-            ng = text[i:i+3]
-            ngram_counts[ng] = ngram_counts.get(ng, 0) + 1
-
-        # 取频率最高的 n-gram
-        top = sorted(ngram_counts.items(), key=lambda x: -x[1])[:max_features]
-        for j, (_, count) in enumerate(top):
-            features[j] = min(count / 10.0, 1.0)  # 归一化
-
-        return features
 
     def train(self, texts: List[str], labels: List[str],
               epochs: int = 100, lr: float = 0.05, verbose: bool = True):

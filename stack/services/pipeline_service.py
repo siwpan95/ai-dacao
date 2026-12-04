@@ -11,6 +11,8 @@ from pathlib import Path
 
 from cordis import Service
 
+ROOT = Path(__file__).resolve().parents[2]
+
 
 class PipelineService(Service):
     inject = ["write", "paixu", "span"]
@@ -32,9 +34,12 @@ class PipelineService(Service):
             ("scan", lambda: self.ctx.paixu.scan().splitlines()[0]),
             ("generate", lambda: self.ctx.paixu.generate(n, seed, str(self.out / "archive"))),
             ("check", lambda: self.ctx.write.check_world()),
-            ("review", lambda: self.ctx.paixu.auto_review(
-                str(self.out / "archive"), os.environ["AI_DACAO_MODEL"], str(self.out))
-             if os.environ.get("AI_DACAO_MODEL") else {"skipped": "AI_DACAO_MODEL 未设置"}),
+            ("train", lambda: self.ctx.peasy.train_reviewer(
+                str(ROOT / "packages" / "write" / "格物录" / "正文"),
+                str(ROOT / "output" / "dacao-gen.txt"))
+             if (ROOT / "output" / "dacao-gen.txt").is_file() else {"skipped": "训练语料缺失"}),
+            ("review", lambda: self.ctx.peasy.review_archive(str(self.out / "archive"))),
+            ("select", lambda: self.ctx.peasy.select(str(self.out / "archive"), str(self.out))),
             ("span", lambda: self.ctx.span.check_file(str(self.ctx.write.root / "零件库" / "02-制度型零件.md"))),
         ]
         for name, fn in stages:

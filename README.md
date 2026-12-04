@@ -51,15 +51,16 @@ HANDOFF.md              # 交接清单
 | `paixu` | write 索引、生成、自动评审 |
 | `peasy` | `easy_ai` 后端状态、推理 |
 | `span` | 统一坐标（字节/行列）校验 |
-| `pipeline` | scan → generate → check → span，带 `state.json` 与 `--resume` |
+| `pipeline` | scan → generate → train → review → select → check → span，带 `state.json` 与 `--resume` |
 
 流水线每阶段写 `output/pipeline/state.json`；失败即停，`--resume` 跳过已完成阶段。
+peasy review 的缺陷与增强记录见 `docs/PEASY_REVIEW.md`。
 
 ## 边界与已知缺口
 
 - Cordis 运行时默认取**同级目录**的 `allin/vendor/cordis/src`（`CORDIS_SRC` 可覆盖）；换机时保持 ai-dacao 与 allin 同根目录布局即可，无硬编码盘符。
 - `packages/write` 未带 `node_modules`；全量 `npm run check` 需先 `npm install`（新仓已验：0 错误 / 2 警告 / PASS）。
-- pipeline 已接 review 阶段（需 `AI_DACAO_MODEL`）；训练/选样未接。
+- pipeline 已接 train/review/select（peasy-ai）；review 三档：accept/audit/negative。
 - `span` 默认只验 AST；token 扫描按需，tokenizer 缓存后首载 0.44s。
 - tokenizer 路径默认 `F:/models/...`，可用 `AI_DACAO_TOKENIZER` 覆盖。
 
