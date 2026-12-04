@@ -94,3 +94,60 @@
 
 基线已按正确口径重写为 0.672（仍标 `provisional`，因为 v2 未人工复核）。
 """
+
+## lexer / parser 盘点与改造（2026-12-05）
+
+回答「能否引入 lexer/parser，把 token 与文字转换放进 paixu」：
+**两样都在 paixu 里，缺的是数据与接通，不是代码。**
+
+| 能力 | 位置 | 现状 |
+|---|---|---|
+| lexer（BPE 编码） | `paixu/textgen/tokenizer.py` | 完整，含 `encode` / `decode` / `count`，decode 无损 |
+| detokenizer | 同上 `decode()` | 完整，字节级还原 |
+| 结构 parser | `paixu/textgen/cst.py`（tree-sitter Markdown）、`span.py`（纯 Python AST） | 完整，解析标题/段落/代码块/卡片坐标 |
+| 中文句法 parser | 无 | 有意不做，理由见下 |
+| 浅句法（句形） | `tools/skeleton_gen.py` 的分句 + 长度桶 | 已在用，未正式化进 paixu |
+
+### 改造：Tokenizer 支持 HuggingFace 格式
+
+此前只认 GGUF 头部导出（`tokenizer.tokens` + `scores`），而 GGUF **不含 merges**，
+只能拿 `-len(token)` 当合并优先级（越长越优先），BPE 退化成字符级：
+
+| 词表 | 中文 | 英文 | 真实正文 3000 字 |
+|---|---|---|---|
+| GGUF 导出（无 merges，2.0 MB） | 1.29 token/字 | 0.93 | — |
+| Qwen2 官方（151,387 条 merges，7.0 MB） | 1.00 | **0.27** | **0.857 token/字** |
+
+英文差 3.4 倍。改法是 `_parse()` 归一两种格式：`model.vocab` + `model.merges` 视为
+`style="hf"`（不加 `</w>`、rank 取 merges 下标），否则按 `style="gguf"` 走旧路径。
+两种格式 encode/decode 都实测无损。
+
+### 一个数字修正
+
+之前按「1.5–2.5 字/token」估全库 105–175 万 token，那是拿 GGUF 的退化口径算的。
+用官方 merges 实测 **0.857 token/字**，262 万字符正文 = **2.25 M token**（不是 1.75 M）。
+
+### 为什么不引入中文句法 parser
+
+中文依存/成分句法分析需要模型级依赖（HanLP / LTP / Stanford），本仓是「零三方依赖」
+的定位。更重要的是：**骨架生成不需要句法树**。它要的是「句形」（几个分句、每分句多长），
+那是统计量，不是树。加一个句法 parser 只会让依赖变重，而生成侧用不上。
+
+真正缺的「句法感」在别处：分句之间的语义连贯（同段取样的固有副作用，见
+`PIPELINE-GAPS` 里「人物指代会串」）。那不是句法树能解决的，是语义表示问题。
+
+### 词表放在哪
+
+`tools/fetch_tokenizer.py` 默认下到 `output/tokenizer/`（已 gitignore），
+带 sha256 校验（`f7c9b2db…`，7,028,015 B）。
+
+**没有默认写进 `vendor/`**，两个原因：体积 +4.7 MB；Qwen2 是 Apache-2.0，
+入库要在 `THIRD_PARTY_NOTICES.md` 里登记分发声明。这两项属于仓库结构变更，需单独确认。
+`--target vendor` 可以写进去，脚本会提示这两条。
+
+### 下一步（跨仓，未做）
+
+`peasy` 的 `easy_ai.quality.tokenizer.FileTokenizer` 是逐字符查表（`vocab.get(char, 0)`），
+与本模块重复且更弱。正确做法是让 peasy 通过端口调用本模块的 `Tokenizer`，
+但那是 peasy 的公开接口变更（1.13.0 已发版），需要先在 peasy 侧加端口。
+

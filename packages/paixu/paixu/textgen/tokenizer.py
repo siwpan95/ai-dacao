@@ -1,12 +1,22 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Tokenizer：从 GGUF 导出的词表做 GPT-2 字节 BPE，给自研 AI 用。
+"""Tokenizer：GPT-2 字节 BPE 的 lexer / detokenizer，给自研 AI 与判官共用。
 
 设计依据：
 - 「什么是 token」：token 是模型输入的最小单位，切法由统计高频组合决定；
 - govrule 调研指出「中文 1 字≈1 token」只是粗估，缺实测 —— 本模块提供 token_count。
-- 词表由 `AI_DACAO_TOKENIZER` 环境变量或 `--tokens` 指定（GGUF v3 导出，151,936 token）；
-  不指定则不启用 token 计数，只走 AST 校验。
+- 词表由 `AI_DACAO_TOKENIZER` 环境变量或 `--tokens` 指定；不指定则不启用 token 计数。
+
+支持两种词表格式（2026-12-05 加）：
+
+| 格式 | 结构 | merges | 实测压缩率 |
+|---|---|---|---|
+| `hf`（HuggingFace `tokenizer.json`） | `model.vocab` + `model.merges` | 完整（Qwen2 为 151,387 条） | 正文 **0.887** token/字，英文 0.27/字 |
+| `gguf`（GGUF 头部导出） | `tokenizer.tokens` + `tokenizer.scores` | **没有** | 中文 1.29/字、英文 0.93/字 |
+
+GGUF 头部导出不含 merges，只能拿 `-len(token)` 当合并优先级（「越长越优先」），
+等于把 BPE 退化成字符级：英文 0.93 token/字（真值 0.27，差 3.4 倍）。
+要准确计数就得用 `hf` 格式的词表。
 """
 from __future__ import annotations
 
@@ -47,30 +57,62 @@ class Tokenizer:
                 data = pickle.loads(cache.read_bytes())
             except (OSError, pickle.PickleError, EOFError):
                 data = None
+            # 旧缓存没有 style 字段（支持 hf 格式前写的），直接作废重建
+            if isinstance(data, dict) and "style" not in data:
+                data = None
         if data is None:
-            payload = json.loads(source.read_text("utf-8"))["tokenizer"]
-            tokens = payload["tokens"]
-            scores = payload.get("scores") or []
-            ranks = scores if len(scores) == len(tokens) else [-len(token) for token in tokens]
-            data = {"tokens": tokens, "ranks": ranks}
+            raw = json.loads(source.read_text("utf-8"))
+            data = self._parse(raw)
             try:
                 cache.write_bytes(pickle.dumps(data, protocol=4))
             except OSError:
                 pass
+        self.style: str = data["style"]
         self.tokens: List[str] = data["tokens"]
         self.rank = {token: data["ranks"][index] for index, token in enumerate(self.tokens)}
         self.id_of = {token: index for index, token in enumerate(self.tokens)}
         self.b2u = bytes_to_unicode()
 
+    @staticmethod
+    def _parse(raw: dict) -> dict:
+        """两种格式归一成 (tokens, ranks, style)。
+
+        ranks 的语义是「这个 token 在合并序列里的序号，越小越先合并」：
+        - hf：直接取 merges 的下标；
+        - gguf：没有 merges，退化为 `-len(token)`（越长越优先）。
+        """
+        model = raw.get("model") if isinstance(raw, dict) else None
+        if isinstance(model, dict) and isinstance(model.get("vocab"), dict):
+            vocab = model["vocab"]
+            tokens = [None] * (max(vocab.values()) + 1)
+            for token, index in vocab.items():
+                if 0 <= index < len(tokens):
+                    tokens[index] = token
+            merged = [token if token is not None else "" for token in tokens]
+            ranks = [-len(token) for token in merged]
+            for order, pair in enumerate(model.get("merges") or []):
+                key = "".join(pair.split(" ")) if isinstance(pair, str) else "".join(pair)
+                index = vocab.get(key)
+                if index is not None:
+                    ranks[index] = order
+            return {"tokens": merged, "ranks": ranks, "style": "hf"}
+
+        payload = raw["tokenizer"]
+        tokens = payload["tokens"]
+        scores = payload.get("scores") or []
+        ranks = scores if len(scores) == len(tokens) else [-len(token) for token in tokens]
+        return {"tokens": tokens, "ranks": ranks, "style": "gguf"}
+
     @lru_cache(maxsize=50000)
     def _encode_piece(self, piece: str) -> tuple[int, ...]:
+        suffix = "</w>" if self.style == "gguf" else ""
         # 无 scores 的 GGUF 无法靠合并顺序拼出中文；词表里存在整字节串时直接取。
-        if len(piece) == 1 and "一" <= piece <= "鿿":
+        if self.style == "gguf" and len(piece) == 1 and "一" <= piece <= "鿿":
             raw = "".join(self.b2u[byte] for byte in piece.encode("utf-8"))
             for candidate in (raw + "</w>", raw):
                 if candidate in self.id_of:
                     return (self.id_of[candidate],)
-        word = "".join(self.b2u[byte] for byte in piece.encode("utf-8")) + "</w>"
+        word = "".join(self.b2u[byte] for byte in piece.encode("utf-8")) + suffix
         parts = list(word)
         while len(parts) > 1:
             # 用「按位置顺序扫描 + 严格小于」取代对 set 取 min：
