@@ -1,57 +1,69 @@
 # AI大操练（ai-dacao）
 
-三合一整合工程：**唯一入口**，write / paixu / peasy-ai 作为子包由 Cordis 配置树挂载。
-不再保留三个独立入口。
+三合一整合工程：**唯一入口**，`write` / `paixu` / `peasy-ai` 作为子包，由 Cordis 配置树挂载。
+三个旧仓的远端已删除，历史以 bundle 形式留在本仓。
 
-## 结构
-
-```
-main.py                 # 唯一 CLI：status / check / generate / bench
-stack/                  # Cordis 配置树 + 服务
-packages/
-  write/                # 事实源：正文/设定/模板/零件/PKM
-  paixu/                # 生成/选样/训练/闭环
-  peasy-ai/             # 自研 AI 核心（easy_ai）
-```
-
-## 命令
+## 快速开始
 
 ```bash
-python main.py status     # 挂载四服务并打印健康
-python main.py check      # write 世界观 SSOT 校验
+# 依赖：Python 3.11+；Cordis 运行时默认取 G:/repos/allin/vendor/cordis/src
+python -m pip install -e ".[textgen,ml,cst,gguf]"
+
+python main.py status          # 挂载服务并打印健康
+python main.py check           # 《格物录》世界观 SSOT 校验
 python main.py generate -n 10
-python main.py pipeline -n 5
+python main.py pipeline -n 5   # scan → generate → check → span
+python main.py pipeline --resume
 python main.py bench --data <dataset.jsonl> --pretrain <dir>
 ```
 
-`status` 实测：
+`status` 验收快照（2026-12-04）：
 
 ```
-services: ['write', 'paixu', 'peasy', 'span']
 write: {'docs': 1813, 'links': 2851}
-paixu: write 资产: ...\packages\write（来源 索引，41.4 ms）
+paixu: write 资产: ...\packages\write（来源 索引，41.7 ms）
 peasy: {'available': True, 'backend': 'NeuralIntentClassifier'}
 span: {'ok': True, 'problems': [], 'cards': 5}
 ```
 
-## 流水线
+## 结构
 
-`python main.py pipeline -n 5`：scan → generate → check → span，每阶段写
-`output/pipeline/state.json`；`--resume` 跳过已完成阶段，失败不重跑上游。
-服务实现由 `stack/registry.py` 白名单解析，配置树只写 id。
-
-## 依赖
-
-Cordis 运行时复用 `G:/repos/allin/vendor/cordis/src`（`CORDIS_SRC` 可覆盖）。
-Python 依赖按需装：
-
-```bash
-pip install -e ".[textgen,ml,cst,gguf]"
+```
+main.py                 # 唯一 CLI
+stack/
+  cordis.yml            # 配置树：只写服务 id
+  registry.py           # 服务白名单：id → 实现类
+  services/             # write / paixu / peasy / span / pipeline
+packages/
+  write/                # 事实源：正文/设定/模板/零件/PKM
+  paixu/                # 生成/选样/训练/闭环
+  peasy-ai/             # 自研 AI 核心（easy_ai）
+bundles/                # 旧三仓完整历史（write/paixu/peasy-ai）
+docs/RETROSPECTIVE.md   # 本次复盘
+HANDOFF.md              # 交接清单
 ```
 
-## 迁移状态
+## 服务与流水线
 
-- write / paixu / peasy-ai 已复制进 `packages/`（排除 .git/.venv/构建产物）；
-- 三个旧仓远端已删除并复核 404（Gitee/GitHub）；
-- bundle 留痕在仓内 `bundles/`（write/paixu/peasy-ai，均 verify 通过）；
-- 旧本地目录移至 `G:/repos/_archive-ai-dacao/`，不再作为独立入口。
+| 服务 | 能力 |
+|---|---|
+| `write` | 资产索引、`kb_ask` 引用问答、world-bible 校验 |
+| `paixu` | write 索引、生成、自动评审 |
+| `peasy` | `easy_ai` 后端状态、推理 |
+| `span` | 统一坐标（字节/行列）校验 |
+| `pipeline` | scan → generate → check → span，带 `state.json` 与 `--resume` |
+
+流水线每阶段写 `output/pipeline/state.json`；失败即停，`--resume` 跳过已完成阶段。
+
+## 边界与已知缺口
+
+- Cordis 运行时复用 `G:/repos/allin/vendor/cordis/src`，未 vendoring；换机需设 `CORDIS_SRC`。
+- `packages/write` 未带 `node_modules`；全量 `npm run check` 需先 `npm install`。
+- pipeline 尚未接自动评审/训练阶段（当前四阶段只验证通路）。
+- `span` 首次加载 15 万 token 词表约 13s，同进程后续缓存。
+- tokenizer 路径为绝对路径 `F:/models/...`，换机需改配置。
+
+## 迁移
+
+旧三仓远端已删并复核 404；本地归档在 `G:/_archive-ai-dacao/`；
+bundle 在 `bundles/`，均 `git bundle verify` 通过。
