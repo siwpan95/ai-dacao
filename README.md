@@ -43,6 +43,7 @@ bundles/                # 旧三仓完整历史（write/paixu/peasy-ai）
 docs/RETROSPECTIVE.md   # 本次复盘
 docs/SELF_EVOLUTION.md  # 自研 AI 进化环 v0
 docs/EVOLUTION_ROADMAP.md # 进化路线与升级清单
+docs/STATUS_REPORT.md   # 现状分析与对标报告
 docs/references/        # 大模型/自进化资料归档
 HANDOFF.md              # 交接清单
 ```
