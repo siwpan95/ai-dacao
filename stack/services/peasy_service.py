@@ -278,22 +278,15 @@ class PeasyService(Service):
 
     # ------------------------------------------------------------------
     def audit_list(self, limit: int = 20) -> list[dict]:
-        """列出待人工看的 audit 档（`select` 分出来但没定性的那批）。"""
-        path = ROOT / "output" / "pipeline" / "selected.jsonl"
-        if not path.is_file():
-            return []
-        rows = [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
-        # 去重是防御性的：正常情况下 select 已经去过重，但历史文件可能还带着重复
-        seen, pending = set(), []
-        for row in rows:
-            if row.get("role") != "audit":
-                continue
-            key = str(row.get("id") or "")
-            if key in seen:
-                continue
-            seen.add(key)
-            pending.append(row)
-        return pending[:limit]
+        """列出待人工看的 audit 档（`select` 分出来但没定性的那批）。
+
+        读并集（template 与 skeleton 各有一份 selected），否则另一个模式的
+        待办条目在 audit list 里根本看不到。
+        """
+        from stack import selected_io
+
+        rows = selected_io.load(ROOT / "output" / "pipeline")
+        return [row for row in rows if row.get("role") == "audit"][:limit]
 
     def audit_set(self, item_id: str, decision: str) -> dict:
         """把一条 audit 定性为 accept 或 negative，写回 `selected.jsonl`。
@@ -303,35 +296,27 @@ class PeasyService(Service):
         """
         if decision not in ("accept", "negative"):
             raise ValueError(f"decision 只能是 accept / negative，收到 {decision}")
-        path = ROOT / "output" / "pipeline" / "selected.jsonl"
-        if not path.is_file():
-            return {"updated": 0, "error": "selected.jsonl 不存在"}
-        lines = path.read_text("utf-8").splitlines()
-        updated, found = 0, None
-        out = []
-        for line in lines:
-            if not line.strip():
-                continue
-            row = json.loads(line)
-            if row.get("id") == item_id:
-                if row.get("role") != "audit":
-                    raise ValueError(f"{item_id} 的 role 是 {row.get('role')}，不是 audit")
-                row["role"] = decision
-                row["audited_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
-                updated = 1
-                found = row
-            out.append(json.dumps(row, ensure_ascii=False))
-        if not updated:
+        from stack import selected_io
+
+        rows = selected_io.load(ROOT / "output" / "pipeline")
+        current = next((row for row in rows if str(row.get("id") or "") == item_id), None)
+        if current is None:
             return {"updated": 0, "error": f"未找到 {item_id}"}
-        path.write_text("\n".join(out) + "\n", encoding="utf-8")
-        return {"updated": 1, "id": item_id, "role": found.get("role"),
-                "template": found.get("template")}
+        if current.get("role") != "audit":
+            raise ValueError(f"{item_id} 的 role 是 {current.get('role')}，不是 audit")
+        result = selected_io.update(ROOT / "output" / "pipeline", item_id,
+                                    role=decision,
+                                    audited_at=time.strftime("%Y-%m-%d %H:%M:%S"))
+        row = result.get("row") or {}
+        return {"updated": 1, "id": item_id, "role": row.get("role"),
+                "template": row.get("template"), "path": result.get("path")}
 
     def add_feedback(self, role: str = "good", limit: int = 5) -> dict:
-        path = ROOT / "output" / "pipeline" / "selected.jsonl"
-        if not path.is_file():
-            return {"added": 0, "error": "selected.jsonl 不存在"}
-        rows = [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+        from stack import selected_io
+
+        rows = selected_io.load(ROOT / "output" / "pipeline")
+        if not rows:
+            return {"added": 0, "error": "没有 selected 记录"}
         rows.sort(key=lambda row: -row.get("p_good", 0))
         chosen = [row for row in rows if row.get("role") in ("top", "audit")][:limit]
         target = ROOT / "output" / "labels" / "quality.jsonl"

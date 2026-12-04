@@ -31,6 +31,18 @@ jobs:
         run: python tools/contract_smoke.py --transport both
       - name: Pipeline single stage (no model needed)
         run: python main.py pipeline --stage scan
+      - name: Shape fidelity (skeleton reproduces corpus shape)
+        # 回归门：验证「怎么写」的机制没坏（抽样失败率、形状对齐、越界产出）。
+        # 语料固定一本即可——它是机制检查，不是内容质检；换书就改这一行。
+        run: python tools/shape_check.py --corpus "packages/write/蜀山之撼天凡蚁登天路漫漫" --samples 200
+      - name: Shape check self-test (must fail without index)
+        # 反向用例：关掉倒排后必须报不达标。一个永远不会失败的检查器等于没有检查器。
+        run: |
+          if python tools/shape_check.py --corpus "packages/write/蜀山之撼天凡蚁登天路漫漫" --samples 200 --no-index; then
+            echo "shape_check 在关闭倒排后仍然通过，检查器失效"; exit 1
+          else
+            echo "反向用例按预期失败"
+          fi
       - name: Gold set schema
         run: python tools/eval_gold.py --check-only
       - name: Paixu tests

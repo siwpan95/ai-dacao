@@ -81,6 +81,21 @@ class PipelineService(Service):
     def _file_sha(self, path: pathlib.Path) -> str:
         return hashlib.sha256(path.read_bytes()).hexdigest()[:16] if path.is_file() else "missing"
 
+    def _dir_sha(self, directory: pathlib.Path) -> str:
+        """目录下所有 jsonl 的聚合哈希。
+
+        产物按日期分文件（`products-20261205.jsonl`），所以按固定文件名取哈希
+        永远是 "missing" —— 实测 T15 写的 `archive/gen.jsonl` 早就不存在了，
+        等于 review / select 的输入哈希从上线起就没变过，改了产物也不会重跑。
+        """
+        if not directory.is_dir():
+            return "missing"
+        digest = hashlib.sha256()
+        for path in sorted(directory.glob("*.jsonl")):
+            digest.update(path.name.encode("utf-8"))
+            digest.update(path.read_bytes())
+        return digest.hexdigest()[:16]
+
     def _model_version(self) -> str:
         meta = ROOT / "output" / "models" / "peasy" / "meta.json"
         if not meta.is_file():
@@ -107,9 +122,10 @@ class PipelineService(Service):
             digest.update(self._file_sha(ROOT / "eval" / "gold.jsonl").encode())
             digest.update(self._model_version().encode())
         elif name in ("review", "select"):
-            digest.update(self._file_sha(self.out / "archive" / "gen.jsonl").encode())
+            # 跟生成模式走：skeleton 产物在 archive-skeleton，读错目录等于永远不重跑
+            digest.update(self._dir_sha(self._archive_dir()).encode())
         elif name == "evolve":
-            digest.update(self._file_sha(self.out / "selected.jsonl").encode())
+            digest.update(self._dir_sha(self.out).encode())
         return digest.hexdigest()[:12]
 
     def _eval(self) -> dict:
@@ -178,7 +194,7 @@ class PipelineService(Service):
                 return {"skipped": "skeleton 模式需要 skeleton_corpus"}
             # 与 template 模式的产物分开存：混在一个目录里，review/select 会把两种
             # 分布的文本一起分档，统计就没意义了（实测 37 条里混进了 5 条骨架产物）
-            archive = self.out / "archive-skeleton"
+            archive = self._archive_dir()
             archive.mkdir(parents=True, exist_ok=True)
             result = subprocess.run(
                 [sys.executable, str(ROOT / "tools" / "skeleton_gen.py"),
@@ -204,9 +220,26 @@ class PipelineService(Service):
             return {"mode": "skeleton", "corpus": str(corpus),
                     "paragraphs": payload.get("paragraphs"),
                     "shapes": payload.get("shapes"),
+                    "shape_index": payload.get("shape_index"),
+                    "max_clauses": payload.get("max_clauses"),
+                    # 产出率是否参与了抽骨架：adjusted_shapes > 0 才说明
+                    # selected.jsonl 里的反馈真的回到了生成侧
+                    "weighting": payload.get("weighting"),
                     "written": len(items), "path": str(target)}
 
         return self.ctx.paixu.generate(params["n"], params["seed"], str(self.out / "archive"))
+
+    def _mode(self) -> str:
+        return str(self.config.get("generate_mode") or "template").lower()
+
+    def _archive_dir(self) -> Path:
+        """当前生成模式对应的产物目录。
+
+        generate / review / select 三处必须用同一个目录，否则闭环是断的：
+        实测 skeleton 产物写进 archive-skeleton，而 review 与 select 还在读
+        archive —— 骨架产物从来没被分档过，产出率权重自然永远拿不到证据。
+        """
+        return self.out / ("archive-skeleton" if self._mode() == "skeleton" else "archive")
 
     def _stage_check(self, params: dict):
         return self.ctx.write.check_world()
@@ -224,7 +257,7 @@ class PipelineService(Service):
         return self._eval()
 
     def _stage_review(self, params: dict):
-        return self.ctx.peasy.review_archive(str(self.out / "archive"))
+        return self.ctx.peasy.review_archive(str(self._archive_dir()))
 
     # role 的优先级：同一个 id 被多次选出时，保留最能代表它的那条
     ROLE_RANK = {"accept": 3, "top": 2, "audit": 1, "negative": 0}
@@ -265,7 +298,26 @@ class PipelineService(Service):
         return {"before": len(rows), "after": len(best)}
 
     def _stage_select(self, params: dict):
-        result = self.ctx.peasy.select(str(self.out / "archive"), str(self.out))
+        """分档并落到**模式专属**的 selected 文件。
+
+        peasy.select 只会写 `<out>/selected.jsonl`，两个模式共用一份就会互相覆盖：
+        实测跑一次 template，20 条骨架证据全没了，产出率权重又回到 0。
+        所以先让 peasy 写到 staging 目录，再落到 selected_io 指定的文件。
+        """
+        from stack import selected_io
+
+        mode = self._mode()
+        staging = self.out / f".select-{mode}"
+        result = self.ctx.peasy.select(str(self._archive_dir()), str(staging))
+        produced = staging / "selected.jsonl"
+        if produced.is_file():
+            rows = [json.loads(line) for line in produced.read_text("utf-8").splitlines()
+                    if line.strip()]
+            target = selected_io.save(self.out, mode, rows)
+            result["path"] = str(target)
+            imported = staging / "__imported__"
+            imported.parent.mkdir(parents=True, exist_ok=True)
+            produced.replace(imported)
         result["dedupe"] = self._dedupe_selected()
         return result
 
@@ -277,10 +329,11 @@ class PipelineService(Service):
         为什么不默认写进内容库：写进哪本书、哪个目录属于内容结构决策，
         代码只负责「有落点、不重复、可追溯」，落点由配置决定。
         """
-        source = self.out / "selected.jsonl"
-        if not source.is_file():
-            return {"skipped": "selected.jsonl 不存在"}
-        rows = [json.loads(line) for line in source.read_text("utf-8").splitlines() if line.strip()]
+        from stack import selected_io
+
+        rows = selected_io.load(self.out)
+        if not rows:
+            return {"skipped": "没有 selected 记录"}
         accepted = [row for row in rows if row.get("role") in ("accept", "top")]
         if not accepted:
             return {"accepted": 0, "added": 0}
@@ -318,10 +371,11 @@ class PipelineService(Service):
         全量回流会把训练集拉向段子分布，污染金标意义。
         去重按文本 sha256，与 `peasy_service.add_feedback` 共用同一份标签文件。
         """
-        source = self.out / "selected.jsonl"
-        if not source.is_file():
-            return {"skipped": "selected.jsonl 不存在"}
-        rows = [json.loads(line) for line in source.read_text("utf-8").splitlines() if line.strip()]
+        from stack import selected_io
+
+        rows = selected_io.load(self.out)
+        if not rows:
+            return {"skipped": "没有 selected 记录"}
         picked = [row for row in rows
                   if row.get("role") in ("accept", "top") and float(row.get("p_good") or 0) >= 0.8][:5]
         if not picked:

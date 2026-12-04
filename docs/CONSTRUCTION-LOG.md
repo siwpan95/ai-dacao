@@ -439,3 +439,26 @@ accept 的段子写不进任何一本书；用《蜀山》正文做 rerank 语�
 `skeleton` 模式的产物写 `archive-skeleton/`，与 template 的 `archive/` 分开 ——
 混在一起时 review 会把两种分布一起分档（实测 37 条里混进 5 条骨架产物）。
 
+## W8 机制修复（2026-12-05）
+
+用户判断：**写什么不是目的，怎么写才是；写什么是结果。** 本轮只修机制，不碰落点、不产内容。
+
+- **B8 骨架倒排**：`compose` 抽样失败率 30.8% → **0.3%**；失败随分句数单调上升
+  （2 分句 16% / 8 分句 71%），等于系统性丢长句骨架
+- **B9 形状对齐**：产出与语料的形状总变差距离 0.109 → **0.021**
+- **B10 max_clauses**：语料最大「段落」65 分句（每行一句、行间无空行），
+  以上不建骨架；骨架 1001 → 610 种，越界产出 0
+- **B11 闭环断点**：`review`/`select` 只读 `archive`，skeleton 产物写
+  `archive-skeleton` → 骨架产出从未被分档。改 `_archive_dir()` 三处共用；
+  实测 `generate 20 → review 28/2 → select 去重 20 → evolve accept 19`
+- **B12 产出率回灌**：`shape_weights()` 频次 × exp(gain × (平滑产出率 − 先验))，
+  少样本拉回先验；受控实验好骨架 12.5%→17.0%、坏骨架 4.5%→2.0%
+- **B13 shape_check**：三条判据（TV ≤ 0.10 / 越界 0 / 失败率 ≤ 2%）+ 反向用例，
+  蜀山 0.039、霜语 0.033，已进 CI
+- **B7 落点**不再记为缺口：它是配置项，不是机制
+- **B14 selected 分文件**：两模式共用一份会被覆盖（实测骨架证据 20 → 0）；
+  新增 `stack/selected_io.py`，下游（adopt/feedback/evolve/audit）读并集
+- **B15 input_hash 指向不存在的文件**：写的是 `archive/gen.jsonl`，实际是
+  `products-<date>.jsonl` → 恒为 `"missing"`，review/select 的 resume 语义从 T15 起是假的；
+  改 `_dir_sha()` 目录聚合
+

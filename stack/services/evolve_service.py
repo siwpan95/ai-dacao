@@ -16,24 +16,24 @@ class EvolveService(Service):
         self.out = Path((config or {}).get("out", "output/pipeline")).resolve()
 
     def step(self) -> dict:
-        selected = self.out / "selected.jsonl"
+        from stack import selected_io
+
+        # 读并集：template 与 skeleton 各有一份 selected，只读一份会漏掉另一个模式的产出
+        rows = selected_io.load(self.out)
         roles = {"accept": 0, "audit": 0, "negative": 0, "top": 0}
         # 模板级产出率：哪个模板产出的 accept 多，是「回到生成器」的唯一依据。
         # 之前只记全局计数，等于知道「这轮还行」，但不知道「哪个模板行」。
         template_stats: dict[str, dict[str, int]] = {}
-        if selected.is_file():
-            for line in selected.read_text("utf-8").splitlines():
-                if line.strip():
-                    row = json.loads(line)
-                    role = row.get("role")
-                    if role in roles:
-                        roles[role] += 1
-                    template = str(row.get("template") or "")
-                    if template:
-                        slot = template_stats.setdefault(
-                            template, {"accept": 0, "audit": 0, "negative": 0, "top": 0})
-                        if role in slot:
-                            slot[role] += 1
+        for row in rows:
+            role = row.get("role")
+            if role in roles:
+                roles[role] += 1
+            template = str(row.get("template") or "")
+            if template:
+                slot = template_stats.setdefault(
+                    template, {"accept": 0, "audit": 0, "negative": 0, "top": 0})
+                if role in slot:
+                    slot[role] += 1
         if roles["accept"] > 0:
             action = "promote_accept"
         elif roles["top"] > 0:

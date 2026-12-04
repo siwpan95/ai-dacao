@@ -13,6 +13,10 @@
 2. **同段取样**：同一句的分句取自**同一段落**，而不是全库随机 —— 全库随机会让
    分句主题不连（原型 4 例里有 1 例因此语义勉强）；
 3. **重排**：每条位子生成 k 倍候选，用 3-gram 对数似然挑最像该书的。
+
+第四条约束（W8 加）：**选骨架要读产出率**。此前只按语料频次抽骨架，等于只会模仿，
+不知道自己写得怎么样。现在把「频次」与「被采纳的比例」乘起来 —— 频次保证像这本书，
+产出率让写得好的骨架多出现。少样本用贝叶斯平滑拉回先验，避免一轮噪声改掉分布。
 """
 from __future__ import annotations
 
@@ -37,8 +41,13 @@ def bucket(n: int) -> str:
     return "1-5" if n <= 5 else "6-10" if n <= 10 else "11-15" if n <= 15 else "16+"
 
 
-def load_paragraphs(corpus: pathlib.Path) -> list[list[str]]:
-    """按段落返回分句列表；段落是「语义近似单位」，同段取样靠它。"""
+def load_paragraphs(corpus) -> list[list[str]]:
+    """按段落返回分句列表；段落是「语义近似单位」，同段取样靠它。
+
+    接受 str 或 Path：CLI 传 str、库调用传 Path，此前只有后者能跑
+    （实测 load_paragraphs("packages/...") 直接 AttributeError）。
+    """
+    corpus = pathlib.Path(corpus)
     paragraphs: list[list[str]] = []
     for path in sorted(corpus.rglob("*.md")):
         if "正文" not in path.parts or not is_narrative_name(path):
@@ -84,27 +93,121 @@ class NgramScorer:
         return total / max(hits, 1)
 
 
-def build(paragraphs: list[list[str]], rng: random.Random):
-    """统计骨架频次，并按长度桶建全库池（段落内找不到时兜底）。"""
+# role → 收益分。top/audit 记 0.5 而不是 0：它们是「还没定」，不是「坏」。
+ROLE_REWARD = {"accept": 1.0, "top": 0.5, "audit": 0.5, "negative": 0.0}
+
+
+def shape_id(shape) -> str:
+    """骨架的稳定 id，必须与 archive 里 template 字段的后半段一致。"""
+    n_clause, buckets = shape
+    return f"{n_clause}分句/" + "+".join(buckets)
+
+
+def load_feedback(path: pathlib.Path) -> dict[str, dict]:
+    """从 selected.jsonl 统计每个骨架的产出结果。
+
+    用 selected 而不是 evolution.json：后者是每轮快照，跨轮累加会重复计数；
+    selected 是当前集合去重后的结果，role 是人工改档后的最终结论。
+    """
+    if not path.is_file():
+        return {}
+    stats: dict[str, dict] = {}
+    for line in path.read_text("utf-8").splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        template = str(row.get("template") or "")
+        if not template.startswith("skeleton:"):
+            continue
+        role = row.get("role")
+        if role not in ROLE_REWARD:
+            continue
+        slot = stats.setdefault(template.split(":", 1)[1],
+                                {"reward": 0.0, "total": 0, "accept": 0, "negative": 0})
+        slot["reward"] += ROLE_REWARD[role]
+        slot["total"] += 1
+        slot["accept"] += 1 if role == "accept" else 0
+        slot["negative"] += 1 if role == "negative" else 0
+    return stats
+
+
+def shape_weights(shapes, feedback: dict, alpha: float = 5.0, gain: float = 1.5,
+                  min_samples: int = 5) -> tuple[dict, dict]:
+    """把语料频次与产出率合成「抽哪个骨架」的权重。
+
+    两条极端都要避免：
+    - 只用频次：只会模仿语料，写得差的骨架照样高频出现（W7 的状态）；
+    - 只用产出率：5 条样本里 1 条 negative 就把某个骨架判死，是拿噪声改分布。
+
+    所以乘起来，并做贝叶斯平滑：样本越少，平滑后的产出率越贴近全局先验；
+    低于 min_samples 的骨架直接不调（保留频次），让证据先攒够。
+    """
+    total_reward = sum(s["reward"] for s in feedback.values())
+    total_n = sum(s["total"] for s in feedback.values())
+    prior = (total_reward / total_n) if total_n else 0.5
+
+    weights: dict = {}
+    adjusted = 0
+    for shape, freq in shapes.items():
+        key = shape_id(shape)
+        slot = feedback.get(key)
+        if not slot or slot["total"] < min_samples:
+            weights[shape] = float(freq)
+            continue
+        shrunk = (slot["reward"] + alpha * prior) / (slot["total"] + alpha)
+        weights[shape] = freq * math.exp(gain * (shrunk - prior))
+        adjusted += 1
+    info = {"prior": round(prior, 3), "evidence_shapes": len(feedback),
+            "adjusted_shapes": adjusted, "alpha": alpha, "gain": gain,
+            "min_samples": min_samples}
+    return weights, info
+
+
+def build(paragraphs: list[list[str]], rng: random.Random, max_clauses: int = 6):
+    """统计骨架频次，并按长度桶建全库池（段落内找不到时兜底）。
+
+    第三个返回值是「骨架 → 段落下标」的倒排：没有它，compose 只能随机挑段落
+    再检查桶是否齐全，实测失败率 30.8%，且随分句数上升（2 分句 16%、8 分句 71%）
+    —— 等于系统性丢掉长句骨架，产出比语料更偏短句。
+    """
     shapes: collections.Counter = collections.Counter()
     global_pool: dict[str, list[str]] = collections.defaultdict(list)
-    for clauses in paragraphs:
-        shapes[(len(clauses), tuple(bucket(len(c)) for c in clauses))] += 1
+    by_shape: dict[tuple, list[int]] = collections.defaultdict(list)
+    for index, clauses in enumerate(paragraphs):
         for clause in clauses:
             global_pool[bucket(len(clause))].append(clause)
-    return shapes, global_pool
+        # 超过 max_clauses 的块不建骨架：实测语料最大「段落」有 65 个分句，
+        # 那是每行一句、行间无空行的排版，被当成了一个段落。照它建骨架就会
+        # 生成 15+ 分句的长句（CLI 实测出现过）。这些分句仍进 global_pool，
+        # 只当槽位素材，不当句形样本。
+        if len(clauses) > max_clauses:
+            continue
+        shape = (len(clauses), tuple(bucket(len(c)) for c in clauses))
+        shapes[shape] += 1
+        by_shape[shape].append(index)
+    return shapes, global_pool, by_shape
 
 
-def compose(shapes, paragraphs, global_pool, rng: random.Random):
-    """按高频骨架拼一条；优先同段取样，找不到才退全库。"""
-    if not shapes:
+def compose(shapes, paragraphs, global_pool, rng: random.Random, weights=None,
+            by_shape=None):
+    """按骨架权重拼一条；优先同段取样，找不到才退全库。
+
+    weights 为空时退化为语料频次（与 W7 行为一致），方便做对照实验。
+    by_shape 为空时退回「随机挑段落再检查」，只在外部没有倒排时用。
+    """
+    if not shapes and not weights:
         return None
-    shape = rng.choices(list(shapes), weights=list(shapes.values()), k=1)[0]
+    if not weights:
+        weights = dict(shapes)
+    shape = rng.choices(list(weights), weights=list(weights.values()), k=1)[0]
     n_clause, buckets = shape
 
-    candidates = [p for p in paragraphs if len(p) >= n_clause]
-    if candidates:
-        pool = rng.choice(candidates)
+    if by_shape and by_shape.get(shape):
+        pool = paragraphs[rng.choice(by_shape[shape])]
+    else:
+        candidates = [p for p in paragraphs if len(p) >= n_clause]
+        pool = rng.choice(candidates) if candidates else None
+    if pool:
         by_bucket: dict[str, list[str]] = collections.defaultdict(list)
         for clause in pool:
             by_bucket[bucket(len(clause))].append(clause)
@@ -146,6 +249,13 @@ def main() -> int:
     parser.add_argument("-n", type=int, default=5)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--rerank-k", type=int, default=3, help="每条位子生成几倍候选再挑")
+    parser.add_argument("--feedback", default=str(ROOT / "output" / "pipeline" / "selected.jsonl"),
+                        help="产出率来源（selected.jsonl）；不存在则纯按频次")
+    parser.add_argument("--no-feedback", action="store_true", help="关掉产出率加权，做对照")
+    parser.add_argument("--gain", type=float, default=1.5, help="产出率对权重的影响强度")
+    parser.add_argument("--min-samples", type=int, default=5, help="骨架至少几条样本才参与调整")
+    parser.add_argument("--max-clauses", type=int, default=6,
+                        help="超过这个分句数的块不建骨架（排版噪音，不是句形）")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
@@ -176,15 +286,20 @@ def main() -> int:
         print(f"没有可用的叙事段落：{corpus}", file=sys.stderr)
         return 2
 
-    shapes, global_pool = build(paragraphs, random.Random(args.seed))
+    shapes, global_pool, by_shape = build(paragraphs, random.Random(args.seed),
+                                          max_clauses=args.max_clauses)
     scorer = NgramScorer([c for p in paragraphs for c in p])
     rng = random.Random(args.seed)
+
+    feedback = {} if args.no_feedback else load_feedback(pathlib.Path(args.feedback))
+    weights, weight_info = shape_weights(shapes, feedback, gain=args.gain,
+                                         min_samples=args.min_samples)
 
     out = []
     for index in range(args.n):
         best = None
         for _ in range(max(1, args.rerank_k)):
-            candidate = compose(shapes, paragraphs, global_pool, rng)
+            candidate = compose(shapes, paragraphs, global_pool, rng, weights, by_shape)
             if candidate is None:
                 continue
             candidate["score"] = round(scorer.score(candidate["text"]), 3)
@@ -197,6 +312,9 @@ def main() -> int:
     if args.json:
         print(json.dumps({"paragraphs": len(paragraphs),
                           "shapes": len(shapes),
+                          "shape_index": len(by_shape),
+                          "max_clauses": args.max_clauses,
+                          "weighting": weight_info,
                           "items": out}, ensure_ascii=False, indent=1))
     else:
         for item in out:
