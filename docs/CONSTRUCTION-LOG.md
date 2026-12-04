@@ -288,3 +288,26 @@ if promoted:
 结论：**加数据不是解法**，训练集内的 val/test 不能作为决策依据。
 下一步是 E2（让训练 bad 与金标同源）与 E3（检查表分解）。详见 `docs/ABILITY-TRACK.md`。
 
+## peasy 1.13.0 落地（2026-12-05）
+
+| 项 | 内容 |
+|---|---|
+| PyPI | `1.13.0`（wheel + sdist，twine check 双 PASSED） |
+| Gitee | Release `v1.13.0`（id 1408810） |
+| Git | peasy `cbf55e9` + tag `v1.13.0`；双远端一致 |
+| ai-dacao | 依赖改为 `peasy-ai>=1.13,<2`；venv 装 PyPI 版（非 editable）验证通过 |
+
+实测（PyPI 1.13.0，非本地路径）：
+
+```
+pipeline --stage train → 候选 20261205-020745
+金标 0.624 < 现役 0.672 → held
+rejected: {"kept": "candidate in versions/, current unchanged"}
+现役仍是 20261204-192436
+```
+
+这条链路走通了：**训练产出候选 → 本仓用金标评估 → 不达标就只留 versions/，不动现役**。
+之前 peasy 的棘轮让「改进无法落地」，现在反过来——「改进可以评估，噪声进不来」。
+
+顺带修掉：同一秒内连续训练会撞版本号并覆盖前一个 pkl；三处测试硬编码 `1.12.0` 改为读 `_version.VERSION`。
+

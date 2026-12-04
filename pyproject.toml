@@ -10,7 +10,7 @@ requires-python = ">=3.11"
 dependencies = ["pypinyin>=0.50"]
 
 [project.optional-dependencies]
-peasy = ["peasy-ai>=1.8,<2"]
+peasy = ["peasy-ai>=1.13,<2"]
 govrule = ["govrule"]
 textgen = ["PyYAML>=6.0"]
 ml = ["numpy>=1.26"]
