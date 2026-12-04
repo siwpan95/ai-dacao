@@ -1,0 +1,35 @@
+slot: 动作
+entries:
+  # 前半是具体动作（有画面），后半是黑话梗（有共鸣）。
+  # 只用黑话不写动作，句子会变成名词堆砌 —— 这是「词条要有动词」这条线的由来。
+  - text: 把模板套了三层
+    weight: 2
+  - text: 复制粘贴了八百行
+    weight: 2
+  - text: 对着关键词发呆
+    weight: 2
+  - text: 默默关掉了文档
+    weight: 2
+  - text: 把注释当成了正文
+    weight: 1
+  - text: 回了句「收到」就关了窗口
+    weight: 1
+  - text: 把上一版另存为「终版」
+    weight: 1
+  # ---- 扩充：把「大厂黑话」当被吐槽的对象，而不是当正文 ----
+  - text: 对着三页需求改了八版
+    weight: 2
+  - text: 在周报里写了三千字废话
+    weight: 2
+  - text: 把复盘会开成了分锅会
+    weight: 2
+  - text: 为了「对齐一下」开了四十分钟会
+    weight: 2
+  - text: 把「闭环」两个字写进了三个文档
+    weight: 1
+  - text: 把别人的方案拆成了自己的
+    weight: 1
+  - text: 在群里发了个「收到」就没再看
+    weight: 1
+  - text: 拿测试环境当了线上用
+    weight: 1

@@ -1,0 +1,8 @@
+# 碎片包：给自动循环用的最小内容包。
+# 模板只引用 {碎片}，其余靠内置包的 {收尾}（不加 --no-builtin 时）。
+# 循环会把每圈生成的文案切碎、写回 output/auto/碎片.txt，下一圈重新加载后参与生成。
+id: fragment
+version: 0.1.0
+locale: zh-CN
+schema: 1
+priority: 20

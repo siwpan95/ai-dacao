@@ -1,0 +1,12 @@
+# 通用润色包 · 运行产物（v8.1+ 相对路径后产物落包内）
+# 已入库的工作产物（reports/gate-*、brief/、ear/）不受影响：ignore 对已跟踪文件无效
+src/
+draft/
+out/
+# stats.py 自动生成的批报告；gate 报告 gate-*.{md,json} 仍需手工入库
+reports/stats-*.md
+# Python 缓存
+__pycache__/
+*.pyc
+# 打包产物
+*.zip

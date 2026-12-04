@@ -1,0 +1,48 @@
+id: guji-lunyu
+name: 论语
+source: guji_puller/kanseki/library/daizhige
+note: 仅统计量，不含原文；语料来自 guji_puller 公有领域库
+features:
+  sentences: 1567
+  chars: 19763
+  avg_chars: 12.61
+  median_chars: 11.0
+  p10_chars: 5.0
+  p90_chars: 21.0
+  cv_chars: 0.521
+  short15_share: 0.725
+  long35_share: 0.007
+  comma_per_1000: 78.63
+  period_per_1000: 0.0
+  dash_per_1000: 0.0
+  ellipsis_per_1000: 0.0
+  question_per_1000: 0.0
+  exclaim_per_1000: 0.0
+  semicolon_per_1000: 0.0
+  ttr: 0.069
+  top_char_share: 0.079
+  dialogue_share: 0.902
+  func_per_1000: 75.34
+  dash_share: 0.0
+  length_hist:
+  - 0.929
+  - 0.057
+  - 0.01
+  - 0.003
+  - 0.0
+  - 0.0
+constraints:
+  avg_chars:
+    min: 10.7
+    max: 14.5
+  short_share_15:
+    threshold: 15
+    min: 0.675
+  cv:
+    min: 0.42
+    max: 0.62
+  long_share_35:
+    threshold: 35
+    max: 0.057
+banned: []
+license: public-domain-claim

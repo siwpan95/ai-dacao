@@ -1,0 +1,83 @@
+{
+  "_说明": "本书文风档案（机读）。由 tools/stylebook.py 从已交付成稿提取，人工确认后冻结。gate 用它做 diff。",
+  "sample": {
+    "chapters": 56,
+    "chars": 170527,
+    "from_ch": 3000,
+    "to_ch": 3828
+  },
+  "sentence": {
+    "median": 31.3,
+    "p25": 29.0,
+    "p75": 34.9,
+    "sd_median": 21.0,
+    "cv_median": 0.6,
+    "long25_median": 60.3,
+    "short8_median": 15.3
+  },
+  "para": {
+    "median": 52.7,
+    "p25": 49.2,
+    "p75": 56.9
+  },
+  "dialogue": {
+    "median": 13.3,
+    "p25": 7.1,
+    "p75": 18.6,
+    "note": "冷叙事，观察型章节可低至 0；不设下限"
+  },
+  "punct": {
+    "semicolon_median": 46.5,
+    "note": "本书特征：分号密度高，勿按常规压",
+    "semicolon_note": "拐点分段：331 之前 46（60—84），332 之后 28（20—30）。46 是断崖前长句流水章的特征，不宜当作全书常数；by_type 里按章型给了各自基线。"
+  },
+  "fingerprint": {
+    "median": 22.5,
+    "p75": 29.6,
+    "limit": 35
+  },
+  "ending": {
+    "last_median": 42.5,
+    "kinds": {
+      "话收": 3,
+      "动作收": 5,
+      "物收": 30,
+      "其他": 18
+    },
+    "note": "物收/动作收为主，末句宜短"
+  },
+  "pattern_per_k": {
+    "median": 5.0
+  },
+  "tolerance": {
+    "mean_dev": 25,
+    "cv_dev": 30,
+    "dlg_dev": 40,
+    "semi_dev": 35,
+    "slop_dev": 30
+  },
+  "_by_type说明": "v6.1 分段基线：按章型取基线，避免用同一把尺子量所有章。判定见 stylebook.type_of()。",
+  "by_type": {
+    "action": {
+      "sentence": 29.5,
+      "long25": 62.0,
+      "semi": 30.0,
+      "para": 52.0,
+      "note": "动作/工序章：说字<5且分号<35"
+    },
+    "dialogue": {
+      "sentence": 22.0,
+      "long25": 42.0,
+      "semi": 50.0,
+      "para": 52.0,
+      "note": "对话章：说字>=10或分号>=45"
+    },
+    "still": {
+      "sentence": 23.0,
+      "long25": 42.0,
+      "semi": 28.0,
+      "para": 62.0,
+      "note": "静场章：说字<5且段长>60"
+    }
+  }
+}

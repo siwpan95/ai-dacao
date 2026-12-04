@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+output/
+build/
+dist/
+release/
+packages/*/build/
+packages/*/dist/
+packages/*/.venv/

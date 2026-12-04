@@ -1,0 +1,48 @@
+id: guji-hongloumeng
+name: 红楼梦
+source: guji_puller/kanseki/library/noveldown
+note: 仅统计量，不含原文；语料来自 guji_puller 公有领域库
+features:
+  sentences: 38349
+  chars: 812085
+  avg_chars: 21.18
+  median_chars: 18.0
+  p10_chars: 8.0
+  p90_chars: 38.0
+  cv_chars: 0.619
+  short15_share: 0.401
+  long35_share: 0.123
+  comma_per_1000: 70.18
+  period_per_1000: 0.0
+  dash_per_1000: 0.39
+  ellipsis_per_1000: 0.1
+  question_per_1000: 0.0
+  exclaim_per_1000: 0.0
+  semicolon_per_1000: 0.0
+  ttr: 0.006
+  top_char_share: 0.07
+  dialogue_share: 0.616
+  func_per_1000: 136.83
+  dash_share: 0.007
+  length_hist:
+  - 0.66
+  - 0.168
+  - 0.085
+  - 0.059
+  - 0.024
+  - 0.004
+constraints:
+  avg_chars:
+    min: 18.0
+    max: 24.4
+  short_share_15:
+    threshold: 15
+    min: 0.351
+  cv:
+    min: 0.52
+    max: 0.72
+  long_share_35:
+    threshold: 35
+    max: 0.173
+banned: []
+license: public-domain-claim

@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "data_as_of": "以 PKM/graph.json 为准",
+  "docs": 1900,
+  "by_type": {
+    "设定": 718,
+    "正文": 692,
+    "模板": 453,
+    "总览": 37
+  },
+  "total_links": 2967,
+  "total_broken": 0,
+  "knowledge_docs": 1208,
+  "knowledge_orphan_rate": 0.2,
+  "frontmatter_docs": 44,
+  "plugins": 16,
+  "projects_registered": 3,
+  "checkers_registered": 9,
+  "checker_adapters": 9,
+  "graph_schema": 1,
+  "sources": {
+    "docs/by_type/total_links/total_broken/knowledge_*/frontmatter_docs": "PKM/graph.json",
+    "plugins/projects_registered/checkers_registered": "tools/cordis.yml",
+    "checker_adapters": "tools/checkers/*.py",
+    "graph_schema": "PKM/graph.json",
+    "data_as_of": "PKM/graph.json"
+  }
+}

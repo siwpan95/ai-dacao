@@ -1,0 +1,19 @@
+# e₁：一错 —— 全篇只破一条，其余全对。第二处异常出现，恐怖就降格成奇观了。
+slot: 一错
+entries:
+  - text: 多出 107 号
+    weight: 2
+  - text: 名字少了一横
+    weight: 1
+  - text: 镜子里慢了半拍
+    weight: 2
+  - text: 电梯停在 19 层，门开了，外面是墙
+    weight: 2
+  - text: 收据上的金额是空的
+    weight: 1
+  - text: 布下面还有一层布
+    weight: 1
+  - text: 最后一排多站了一个人
+    weight: 2
+  - text: 值班表上多了一个没排班的名字
+    weight: 1

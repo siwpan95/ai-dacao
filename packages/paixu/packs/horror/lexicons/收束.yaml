@@ -1,0 +1,15 @@
+# E：收束 —— 越能了结越不恐怖。所以这里全是「没解决，只是停了」。
+slot: 收束
+entries:
+  - text: 你没回头
+    weight: 2
+  - text: 你数了两遍，还是少一层
+    weight: 2
+  - text: 你把收据折好放进口袋
+    weight: 1
+  - text: 你按了关门键
+    weight: 2
+  - text: 你说没事，然后走了
+    weight: 1
+  - text: 你决定明天再来一趟
+    weight: 1

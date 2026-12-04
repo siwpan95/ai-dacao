@@ -1,0 +1,16 @@
+# 修饰器：给已填好的槽位加前后缀。
+# 空串必须留下并给权重，否则「不加修饰」这一支永远抽不到。
+modifiers:
+  - slot: 动作
+    position: prefix
+    entries:
+      - text: ""
+        weight: 4
+      - text: 又一次
+        weight: 1
+      - text: 照例
+        weight: 1
+      - text: 面无表情地
+        weight: 1
+      - text: 顺手
+        weight: 1

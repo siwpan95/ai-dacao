@@ -1,0 +1,15 @@
+# S：感官符号 —— 每个场景取两三个，其中一个必须承载那处「不对」，其余只做氛围。
+slot: 感官
+entries:
+  - text: 日光灯嗡了一声就不响了
+    weight: 2
+  - text: 水龙头滴水的节奏慢了半拍
+    weight: 2
+  - text: 塑料椅子在地上拖出半米
+    weight: 1
+  - text: 电梯提示音提前响了
+    weight: 1
+  - text: 拖鞋擦过地砖，声音比人慢一步
+    weight: 2
+  - text: 空调出风口的塑料片一直在抖
+    weight: 1

@@ -1,0 +1,48 @@
+id: guji-tangwen
+name: 唐文续拾
+source: guji_puller/kanseki/library/daizhige
+note: 仅统计量，不含原文；语料来自 guji_puller 公有领域库
+features:
+  sentences: 7341
+  chars: 150878
+  avg_chars: 20.55
+  median_chars: 13.0
+  p10_chars: 8.0
+  p90_chars: 42.0
+  cv_chars: 0.95
+  short15_share: 0.567
+  long35_share: 0.141
+  comma_per_1000: 94.43
+  period_per_1000: 0.0
+  dash_per_1000: 0.0
+  ellipsis_per_1000: 0.0
+  question_per_1000: 0.0
+  exclaim_per_1000: 0.0
+  semicolon_per_1000: 0.0
+  ttr: 0.027
+  top_char_share: 0.094
+  dialogue_share: 0.062
+  func_per_1000: 19.54
+  dash_share: 0.0
+  length_hist:
+  - 0.727
+  - 0.1
+  - 0.059
+  - 0.053
+  - 0.035
+  - 0.026
+constraints:
+  avg_chars:
+    min: 17.5
+    max: 23.6
+  short_share_15:
+    threshold: 15
+    min: 0.517
+  cv:
+    min: 0.85
+    max: 1.05
+  long_share_35:
+    threshold: 35
+    max: 0.191
+banned: []
+license: public-domain-claim

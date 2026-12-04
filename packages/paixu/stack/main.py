@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""三合一 Cordis 栈：write / paixu / peasy-ai / span。
+
+    python stack/main.py            # 挂载并打印服务
+    python stack/main.py --demo     # 跑一轮 write → paixu → span
+
+Cordis 运行时来自 allin 的 vendor（CORDIS_SRC 可覆盖）。
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import importlib
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CORDIS_SRC = Path(os.environ.get("CORDIS_SRC", r"G:/repos/allin/vendor/cordis/src"))
+sys.path.insert(0, str(CORDIS_SRC))
+sys.path.insert(0, str(ROOT))
+
+from cordis import Context  # noqa: E402
+import yaml  # noqa: E402
+
+
+async def mount() -> Context:
+    ctx = Context()
+    config = yaml.safe_load((ROOT / "stack" / "cordis.yml").read_text("utf-8"))
+    for entry in config["services"]:
+        module_name, class_name = entry["impl"].split(":")
+        cls = getattr(importlib.import_module(module_name), class_name)
+        ctx.plugin(cls, entry.get("config") or {})
+    for _ in range(32):
+        await asyncio.sleep(0)
+    return ctx
+
+
+async def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--demo", action="store_true")
+    args = parser.parse_args()
+    ctx = await mount()
+    services = [name for name in ("write", "paixu", "peasy", "span") if getattr(ctx, name, None)]
+    print(f"mounted: {services}")
+    if args.demo:
+        print("write.summary:", ctx.write.summary())
+        print("paixu.scan:", ctx.paixu.scan().splitlines()[0])
+        print("peasy.status:", ctx.peasy.status())
+        print("span.check:", ctx.span.check_file(str(ROOT.parent / "write" / "零件库" / "02-制度型零件.md")))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(asyncio.run(main()))

@@ -1,0 +1,9 @@
+# 种子包：给 write → paixu 的句子级导入用。
+# 先 `paixu-textgen --seed-from ../write/小说/某部 --feed output/auto` 把句子写进 {种子}，
+# 再 `--content packs/seed --no-builtin` 生成。包里自带一组文学腔转折，
+# 不借用内置包的职场梗，避免「铁皮盖底下那只猫还在——结果库里没这个词」。
+id: seed
+version: 0.1.0
+locale: zh-CN
+schema: 1
+priority: 20

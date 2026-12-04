@@ -1,0 +1,9 @@
+# fragment 包自带收尾，才能 --no-builtin 独立跑（纯净循环）。
+slot: 收尾
+entries:
+  - text: 这活儿，脚本比人稳。
+    weight: 2
+  - text: 不用 token，真香。
+    weight: 2
+  - text: 版本号又数了一圈。
+    weight: 1

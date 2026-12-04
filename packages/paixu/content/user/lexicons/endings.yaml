@@ -1,0 +1,10 @@
+# 追加收尾：base 的三条「脚本比人稳」之外，本地还能有自己的腔调。
+# 合并后槽位里是「base 的 5 条 + 这里的 2 条」，不是覆盖。
+slot: 收尾
+entries:
+  - text: 这版先上，回头再改。
+    weight: 1
+    tags: [local]
+  - text: 反正明天还要再排一遍。
+    weight: 1
+    tags: [local]

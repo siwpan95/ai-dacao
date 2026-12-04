@@ -1,0 +1,18 @@
+# 场景卡：一行写完一个「本来该怎样 + 只破一处」。
+templates:
+  - id: tpl.horror.001
+    text: "{场所}。一切照规矩：{规程}。只有一处不对——{一错}。{感官}。{收束}。"
+    weight: 3
+    tags: [scene]
+  - id: tpl.horror.002
+    text: "本该{规程}。可{一错}。{感官}，然后只剩下{场所}该有的那种安静。{收束}。"
+    weight: 2
+    tags: [scene, long]
+  - id: tpl.horror.003
+    text: "【{场所}】{规程}；{一错}。{收束}。"
+    weight: 2
+    tags: [scene, short]
+  - id: tpl.horror.004
+    text: "别去数{场所}的{一错}——{感官}。{收束}。"
+    weight: 1
+    tags: [scene, short]

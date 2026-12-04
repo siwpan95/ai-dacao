@@ -1,0 +1,7 @@
+# 内置基础包：随 paixu 一起分发，改它会被下次安装覆盖。
+# 想定制请写 content/user/ —— 那里 priority 更高，同 ID 模板覆盖、词条追加。
+id: base
+version: 1.0.0
+locale: zh-CN
+schema: 1
+priority: 0

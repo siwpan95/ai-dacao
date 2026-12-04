@@ -1,0 +1,8 @@
+# 恐怖场景包：从 write/horror-motif-lab 的母题框架来的（MIT-0，词条为重写，未复制原文）。
+# 用它的公式：T =（R − e₁）× Δm − I − E —— 先把「本来该怎样」写全，只破一处。
+# 不随默认 ./content 加载：这是独立风格包，用 --content packs/horror 显式选择。
+id: horror
+version: 0.1.0
+locale: zh-CN
+schema: 1
+priority: 10

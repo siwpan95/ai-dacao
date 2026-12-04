@@ -1,0 +1,16 @@
+# 给种子包配的转折：文学腔，不借用内置包的职场梗。
+# 有了它，`--content packs/seed --no-builtin` 可以独立跑，不会把小说句子接上「结果库里没这个词」。
+slot: 转折
+entries:
+  - text: 后来我才知道，那天不是偶然
+    weight: 2
+  - text: 但没有人再提起这件事
+    weight: 2
+  - text: 直到很久以后，我才明白那句话的意思
+    weight: 2
+  - text: 可那扇门始终没有再打开
+    weight: 1
+  - text: 而这一次，我决定不再追问
+    weight: 1
+  - text: 屋子里的钟停在同一个刻度上
+    weight: 1

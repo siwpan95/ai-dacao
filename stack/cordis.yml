@@ -1,0 +1,18 @@
+# 三合一 Cordis 配置树（write / paixu / peasy-ai）
+# 参照 allin：配置树是唯一清单；实现走白名单，不允许任意 import。
+services:
+  - id: write
+    impl: stack.services.write_service:WriteService
+    config:
+      root: packages/write
+  - id: paixu
+    impl: stack.services.paixu_service:PaixuService
+    config:
+      root: packages/paixu
+  - id: peasy
+    impl: stack.services.peasy_service:PeasyService
+    config: {}
+  - id: span
+    impl: stack.services.span_service:SpanService
+    config:
+      tokens: F:/models/deepseek-r1-1.5b-tokenizer.json

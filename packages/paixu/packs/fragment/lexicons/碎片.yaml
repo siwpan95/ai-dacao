@@ -1,0 +1,11 @@
+# 种子碎片：循环第一圈的起点。之后由粉碎机往里加，只增不减。
+slot: 碎片
+entries:
+  - text: 他把模板套了三层
+    weight: 3
+  - text: 结果甲方说还是要第一版
+    weight: 3
+  - text: 凌晨三点的工位
+    weight: 2
+  - text: 不用 token
+    weight: 2

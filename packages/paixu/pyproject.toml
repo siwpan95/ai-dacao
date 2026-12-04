@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paixu"
+version = "1.44.0"
+description = "按拼音排序文本行，剥离行首编号与标点；附带内容库驱动的随机文案生成器"
+readme = "README.md"
+requires-python = ">=3.9"
+# SPDX 表达式（PEP 639）：与 allin 的 allin-governance 同一写法，
+# 避免 `license = { text = ... }` 在 setuptools 77+ 每次构建打弃用告警。
+license = "MIT-0"
+license-files = ["LICENSE"]
+authors = [{ name = "siwpan" }]
+keywords = ["pinyin", "sort", "chinese", "cli", "text"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Text Processing :: General",
+]
+dependencies = ["pypinyin>=0.50"]
+
+[project.optional-dependencies]
+# textgen 的内容包是 YAML，PyYAML 只在这一路需要；排序功能不依赖它
+textgen = ["PyYAML>=6.0"]
+# 第二实现：CST/tree-sitter。默认不 import，装 extra 即可启用
+cst = ["tree-sitter>=0.23", "tree-sitter-markdown>=0.3"]
+# GGUF 拆解/向量导出
+gguf = ["gguf>=0.10", "numpy>=1.26"]
+# 自研小模型后端
+ml = ["numpy>=1.26"]
+dev = ["pytest>=8.0", "PyYAML>=6.0"]
+
+[project.urls]
+Homepage = "https://gitee.com/siwpan/paixu"
+Repository = "https://gitee.com/siwpan/paixu"
+Issues = "https://gitee.com/siwpan/paixu/issues"
+
+[project.scripts]
+paixu = "paixu.cli:main"
+paixu-textgen = "paixu.textgen.cli:main"
+
+[tool.setuptools]
+packages = ["paixu", "paixu.textgen"]
+
+[tool.setuptools.package-data]
+# 内置内容包随 wheel 分发；这里不能写 `**`，setuptools 的 package_data 不认递归通配
+"paixu.textgen" = ["content/base/*.yaml", "content/base/*/*.yaml", "content/styles/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

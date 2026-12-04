@@ -1,0 +1,48 @@
+id: guji-zhouyi
+name: 周易
+source: guji_puller/kanseki/library/daizhige
+note: 仅统计量，不含原文；语料来自 guji_puller 公有领域库
+features:
+  sentences: 2321
+  chars: 28701
+  avg_chars: 12.37
+  median_chars: 11.0
+  p10_chars: 6.0
+  p90_chars: 18.0
+  cv_chars: 0.552
+  short15_share: 0.752
+  long35_share: 0.013
+  comma_per_1000: 109.02
+  period_per_1000: 0.0
+  dash_per_1000: 0.0
+  ellipsis_per_1000: 0.0
+  question_per_1000: 0.0
+  exclaim_per_1000: 0.0
+  semicolon_per_1000: 0.0
+  ttr: 0.048
+  top_char_share: 0.109
+  dialogue_share: 0.201
+  func_per_1000: 66.2
+  dash_share: 0.0
+  length_hist:
+  - 0.955
+  - 0.026
+  - 0.011
+  - 0.004
+  - 0.003
+  - 0.001
+constraints:
+  avg_chars:
+    min: 10.5
+    max: 14.2
+  short_share_15:
+    threshold: 15
+    min: 0.702
+  cv:
+    min: 0.45
+    max: 0.65
+  long_share_35:
+    threshold: 35
+    max: 0.063
+banned: []
+license: public-domain-claim

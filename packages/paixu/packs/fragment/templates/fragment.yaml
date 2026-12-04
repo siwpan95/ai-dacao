@@ -1,0 +1,16 @@
+# 只引用 {碎片}，不放「【碎片】」这类字面标记 —— 切碎机分不清装饰与内容，
+# 会把标记词粘进碎片（实测产生过「碎片凌晨三点的工位」这种脏词）。
+# 可选段负责句末语气与连接方式，让同一批碎片产出不同结构。
+templates:
+  - id: tpl.fragment.001
+    text: "{碎片}[。|！|……]"
+    weight: 3
+    tags: [fragment]
+  - id: tpl.fragment.002
+    text: "{碎片}[——|，|；]{收尾}"
+    weight: 2
+    tags: [fragment, long]
+  - id: tpl.fragment.003
+    text: "{碎片}。[{收尾}]"
+    weight: 2
+    tags: [fragment]

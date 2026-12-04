@@ -1,0 +1,27 @@
+# 骨架：工位线。weight 控制出现频率，tag 供 --tag 过滤。
+# requires 是搭配约束：这个模板写的是「坐在{场景}」，所以场景只能是地点类词条。
+# 可选段让**结构**也参与随机：连接词、是否带收尾、句式前缀都能变。
+templates:
+  - id: tpl.workplace.001
+    text: "{主角}[在|这会儿在]{场景}{动作}[，|；]{转折}。[{收尾}]"
+    weight: 2
+    tags: [workplace]
+  # 「还在」只适配地点，必须拆出来单独加 requires ——
+  # 原来它和「在」共用一个可选段，结果 3000 条里 235 条是「为什么还在周会前五分钟」。
+  # 拆成两条模板，代价是模板数 +1，收益是 7.8% 的病句归零。
+  - id: tpl.workplace.001b
+    text: "{主角}还在{场景}{动作}[，|；]{转折}。[{收尾}]"
+    weight: 1
+    tags: [workplace]
+    requires:
+      场景: place
+  - id: tpl.workplace.002
+    text: "[别问|话说|不是我说，]{主角}为什么还[坐在|待在|钉在]{场景}——{动作}，{转折}。[{收尾}]"
+    weight: 2
+    tags: [workplace, long]
+    requires:
+      场景: place
+  - id: tpl.workplace.003
+    text: "【{场景}[实录|现场|见闻]】{主角}{动作}[；|，]{转折}。[{收尾}]"
+    weight: 1
+    tags: [workplace, short]

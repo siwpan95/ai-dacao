@@ -1,0 +1,55 @@
+# 场景带类型标签：模板可以用 requires 声明「我只要某一类」。
+# 这条直接修掉文档 §4.3 点名的瑕疵 —— 「别问打工人为什么还坐在需求变更群」。
+# 三类的区别：place 能「坐在」，time 是时间点，channel 是线上空间（群里/窗口）。
+slot: 场景
+entries:
+  - text: 凌晨三点的工位
+    weight: 2
+    tags: [place]
+  - text: 周会前五分钟
+    weight: 2
+    tags: [time]
+  - text: 需求变更群
+    weight: 2
+    tags: [channel]
+  - text: 茶水间
+    weight: 1
+    tags: [place]
+  - text: 电梯口那四十秒
+    weight: 1
+    tags: [place]
+  - text: 提交前的最后一分钟
+    weight: 1
+    tags: [time]
+  - text: 已读不回的小窗
+    weight: 1
+    tags: [channel]
+  # ---- 扩充：加具体地点与时间点，让「在X」「坐在X」都有得选 ----
+# 注意：词条别以拉丁字母/数字结尾 —— 后接汉字会粘成「会议室B准点下班」。
+  - text: 没有窗户的会议室
+    weight: 2
+    tags: [place]
+  - text: 工位对面的空椅子
+    weight: 1
+    tags: [place]
+  - text: 楼下的吸烟区
+    weight: 1
+    tags: [place]
+  - text: 公司的天台
+    weight: 1
+    tags: [place]
+  - text: 周五下班前十分钟
+    weight: 2
+    tags: [time]
+  - text: 发版当天的凌晨
+    weight: 1
+    tags: [time]
+  - text: 季度总结前一周
+    weight: 1
+    tags: [time]
+  - text: 那个五百人的大群
+    weight: 1
+    tags: [channel]
+  - text: 领导的私聊窗口
+    weight: 1
+    tags: [channel]

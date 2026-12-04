@@ -1,0 +1,28 @@
+slot: 收尾
+entries:
+  - text: 这活儿，脚本比人稳。
+    weight: 2
+  - text: 话糙理不糙，凑合能发。
+    weight: 2
+  - text: 不用 token，真香。
+    weight: 2
+    tags: [meme]
+  # pigeon 标签配合主角的 excludes：只有主角真的是鸽鸽，这句才出得来
+  - text: 鸽鸽的蛋还是没吃到。
+    weight: 1
+    tags: [meme, pigeon]
+  - text: 版本号就这么数到了 v12。
+    weight: 1
+  # 引用 + 修饰器一起用：${主角} 拿到的是已经套过修饰词的取值
+  - text: ${主角}明天还得再排一遍。
+    weight: 1
+  # ---- 扩充（v1.7）：6 → 10，理由同主角：6 条的理论下限就是 16.7%，
+  # 光靠调权重压不下去，只能加词。
+  - text: 流程走完了，问题还在。
+    weight: 2
+  - text: 需求冻结了，人心没冻。
+    weight: 1
+  - text: 复盘写得很漂亮，下次还这样。
+    weight: 1
+  - text: 这就是闭环：谁都没错，事没成。
+    weight: 1

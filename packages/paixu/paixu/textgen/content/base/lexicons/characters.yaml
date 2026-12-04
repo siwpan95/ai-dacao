@@ -1,0 +1,39 @@
+slot: 主角
+entries:
+  # excludes: [pigeon] —— 抽中这些主角后，本句不再出「鸽鸽」专属的收尾。
+  # 反向验证：主角是鸽鸽时没有这条排斥，收尾才允许用鸽鸽的梗。
+  - text: 打工人
+    weight: 3
+    excludes: [pigeon]
+  - text: 实习生
+    weight: 2
+    tags: [junior]
+    excludes: [pigeon]
+  - text: 深夜改稿的编辑
+    weight: 1
+    excludes: [pigeon]
+  - text: 鸽鸽
+    weight: 2
+    tags: [meme]
+  - text: 刚转正的新人
+    weight: 1
+    tags: [junior]
+    excludes: [pigeon]
+  - text: 群里那个机器人
+    weight: 1
+    tags: [meme]
+    excludes: [pigeon]
+  # ---- 扩充（v1.7）：补到 10 条。原来 6 条时，均匀抽样下最高频也有 16.7%，
+  # 想压到 15% 以下，至少得 7 条 —— 这是数学，不是感觉。
+  - text: 报销单被退回三次的人
+    weight: 1
+    excludes: [pigeon]
+  - text: 远程连线的外包
+    weight: 1
+    excludes: [pigeon]
+  - text: 提需求的产品经理
+    weight: 1
+    excludes: [pigeon]
+  - text: 用表格管理人生的项目经理
+    weight: 1
+    excludes: [pigeon]

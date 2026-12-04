@@ -1,0 +1,48 @@
+id: guji-mengzi
+name: 孟子
+source: guji_puller/kanseki/library/daizhige
+note: 仅统计量，不含原文；语料来自 guji_puller 公有领域库
+features:
+  sentences: 2826
+  chars: 42027
+  avg_chars: 14.87
+  median_chars: 13.0
+  p10_chars: 6.0
+  p90_chars: 25.0
+  cv_chars: 0.555
+  short15_share: 0.629
+  long35_share: 0.027
+  comma_per_1000: 83.11
+  period_per_1000: 0.0
+  dash_per_1000: 0.0
+  ellipsis_per_1000: 0.0
+  question_per_1000: 0.0
+  exclaim_per_1000: 0.0
+  semicolon_per_1000: 0.0
+  ttr: 0.046
+  top_char_share: 0.083
+  dialogue_share: 0.94
+  func_per_1000: 79.28
+  dash_share: 0.0
+  length_hist:
+  - 0.873
+  - 0.085
+  - 0.025
+  - 0.012
+  - 0.005
+  - 0.0
+constraints:
+  avg_chars:
+    min: 12.6
+    max: 17.1
+  short_share_15:
+    threshold: 15
+    min: 0.579
+  cv:
+    min: 0.46
+    max: 0.66
+  long_share_35:
+    threshold: 35
+    max: 0.077
+banned: []
+license: public-domain-claim

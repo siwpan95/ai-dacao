@@ -1,0 +1,7 @@
+# 同 ID 覆盖演示：tpl.workplace.003 在 base 里是「【场景实录】…」，
+# 这里换成带方括号的版本。槽位必须保持一致，否则 validate 会拦下来。
+templates:
+  - id: tpl.workplace.003
+    text: "[{场景}] {主角}{动作}，{转折}。{收尾}"
+    weight: 1
+    tags: [workplace, short, local]

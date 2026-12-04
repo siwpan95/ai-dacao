@@ -1,0 +1,29 @@
+# 卡套版：L4 生活卡 / L5 接口卡（字段即筛孔）
+
+cards:
+  life:
+    layer: L4
+    name: 生活卡
+    required: [place, time, action]
+    optional: [cost, info_channel, sensory]
+    questions:
+      place: 这事发生在哪（街/店/屋/城/村）
+      time: 什么时候（早/午/夜/季节）
+      action: 人在做什么（吃/买/走/住/做工）
+      cost: 花了什么（钱/粮/时间/人情）
+      info_channel: 消息怎么传（口信/告示/报纸/网络）
+      sensory: 哪个感官细节能让人信（气味/声音/温度）
+    keywords: [吃饭, 早饭, 午饭, 晚饭, 喝酒, 喝茶, 买菜, 赶集, 铺子, 街道, 屋子, 衣服, 鞋子, 马车, 船, 赶路, 住店, 工钱, 掌柜, 邻居, 清晨, 傍晚, 夜里]
+
+  interface:
+    layer: L5
+    name: 接口卡
+    required: [conflict, stake]
+    optional: [info_gap, taboo, protagonist_position]
+    questions:
+      conflict: 谁跟谁、为了什么起冲突
+      stake: 失败会失去什么（命/名/资格/人）
+      info_gap: 谁不知道什么，读者知道多少
+      taboo: 越界会触发什么代价
+      protagonist_position: 主角是受益者、边缘人还是 bug
+    keywords: [但是, 却, 必须, 不能, 否则, 威胁, 逼, 失去, 代价, 秘密, 瞒, 其实, 原来, 不知道, 禁忌]

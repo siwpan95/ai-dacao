@@ -1,0 +1,11 @@
+# 句子级模板：前半句是 write 的原文（不改写），后半句由 paixu 接。
+# 这就是「种子放大器」的最小形态 —— 声音是人的，转折是机器的。
+templates:
+  - id: tpl.seed.001
+    text: "{种子}"
+    weight: 1
+    tags: [seed]
+  - id: tpl.seed.002
+    text: "{种子}[——|，]{转折}"
+    weight: 2
+    tags: [seed, long]

@@ -1,0 +1,24 @@
+# Δm：场所 —— 选有明确用途的地方。用途越清楚，「不该在这」才越清楚。
+slot: 场所
+entries:
+  - text: 老小区的楼道
+    weight: 2
+    tags: [indoor]
+  - text: 地下车库 B3
+    weight: 2
+    tags: [indoor]
+  - text: 医院的夜班走廊
+    weight: 2
+    tags: [indoor]
+  - text: 殡仪馆的休息室
+    weight: 1
+    tags: [indoor]
+  - text: 24 小时便利店的关东煮柜前
+    weight: 1
+    tags: [indoor]
+  - text: 民宿二楼的尽头
+    weight: 1
+    tags: [indoor]
+  - text: 停了电的旧厂房
+    weight: 1
+    tags: [indoor]

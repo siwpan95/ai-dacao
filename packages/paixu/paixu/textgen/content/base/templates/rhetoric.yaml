@@ -1,0 +1,53 @@
+# 修辞骨架：把「200 句打工人段子」里反复出现的结构拆成模板。
+#
+# 三条设计依据（见 docs/textgen.md「模板设计」）：
+# 1. 篇幅 1–3 句，**第二句开始反转**（数英网 73 句反转文案的统计口径）；
+# 2. 铺垫七成、反转三成，三句内必须转弯（搞笑文案方法论）；
+# 3. 长度必须分档 —— 短句给冲击、中句说清楚、长句铺陈，全是同一长度会单调。
+#
+# 槽位复用是刻意的：同一模板里写两次 {场景}，拿到的是**同一个**场景
+# （上下文复用），对比句「别人在X，我在X」才成立。
+templates:
+  # ---- 短档：一句话一个落点 ----
+  - id: tpl.rhetoric.001
+    text: "{主角}[累|困|麻]吗？[{动作}|在{场景}]就对了。"
+    weight: 2
+    tags: [rhetoric, short]
+  - id: tpl.rhetoric.002
+    text: "【{场景}】不养闲人，只养{主角}。"
+    weight: 1
+    tags: [rhetoric, short]
+  - id: tpl.rhetoric.003
+    text: "所谓{场景}，就是{主角}{动作}的地方。"
+    weight: 1
+    tags: [rhetoric, short]
+
+  # ---- 中档：铺垫 + 反转 ----
+  - id: tpl.rhetoric.004
+    text: "别人在{场景}[摸鱼|准点下班|刷手机]，{主角}在{场景}{动作}。[{收尾}]"
+    weight: 2
+    tags: [rhetoric]
+    requires:
+      场景: place
+  - id: tpl.rhetoric.005
+    text: "[不拼爹|不拼学历|不拼背景]，[不拼话术|不拼PPT|不拼酒量]，{主角}只拼[命|手速|谁先关电脑]。[{收尾}]"
+    weight: 2
+    tags: [rhetoric]
+  - id: tpl.rhetoric.006
+    text: "{主角}为什么还在{场景}？{转折}。[{收尾}]"
+    weight: 2
+    tags: [rhetoric]
+    requires:
+      场景: place
+
+  # ---- 长档：铺陈到反转 ----
+  - id: tpl.rhetoric.007
+    text: "[周一|周二|周三]在{场景}{动作}，[周四|周五]还在{场景}{动作}，[周六|周日]醒来第一件事还是{场景}。{转折}。[{收尾}]"
+    weight: 1
+    tags: [rhetoric, long]
+    requires:
+      场景: place
+  - id: tpl.rhetoric.008
+    text: "有人[相爱|升职|准点下班]，有人[夜里看海|周末旅行|睡到中午]，{主角}在{场景}{动作}。[{收尾}]"
+    weight: 1
+    tags: [rhetoric, long]

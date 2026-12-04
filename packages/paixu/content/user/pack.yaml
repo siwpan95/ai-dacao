@@ -1,0 +1,7 @@
+# 用户覆盖包（示例）：priority 比 base 高，所以同 ID 模板会覆盖内置那份，
+# 词条则追加。这就是「不改内置、只加自定义」。
+id: user
+version: 0.1.0
+locale: zh-CN
+schema: 1
+priority: 100

@@ -1,0 +1,48 @@
+id: modern-zhuqizq
+name: 朱自清·背影
+source: guji_puller/kanseki/library/zhuqizq-by
+note: 仅统计量，不含原文；经 guji manifest + noveldown 适配器拉取
+features:
+  sentences: 1916
+  chars: 38040
+  avg_chars: 19.85
+  median_chars: 18.0
+  p10_chars: 8.0
+  p90_chars: 34.0
+  cv_chars: 0.63
+  short15_share: 0.416
+  long35_share: 0.083
+  comma_per_1000: 62.93
+  period_per_1000: 0.0
+  dash_per_1000: 1.26
+  ellipsis_per_1000: 0.32
+  question_per_1000: 0.0
+  exclaim_per_1000: 0.0
+  semicolon_per_1000: 0.0
+  ttr: 0.058
+  top_char_share: 0.063
+  dialogue_share: 0.205
+  func_per_1000: 186.59
+  dash_share: 0.021
+  length_hist:
+  - 0.71
+  - 0.162
+  - 0.076
+  - 0.03
+  - 0.015
+  - 0.006
+constraints:
+  avg_chars:
+    min: 16.9
+    max: 22.8
+  short_share_15:
+    threshold: 15
+    min: 0.366
+  cv:
+    min: 0.53
+    max: 0.73
+  long_share_35:
+    threshold: 35
+    max: 0.133
+banned: []
+license: public-domain-claim

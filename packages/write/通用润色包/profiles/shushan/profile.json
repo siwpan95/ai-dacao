@@ -1,0 +1,69 @@
+{
+  "series": "蜀山",
+  "book": "凡人登天路漫漫",
+  "kb_id": "ima_kb_UDyaN3jL",
+  "src_dir": "${WORKSPACE}/uploads",
+  "draft_dir": "${WORKSPACE}/draft",
+  "out_dir": "${WORKSPACE}",
+  "report_dir": "${WORKSPACE}/reports",
+  "deslop": {
+    "book_patterns": [
+      {
+        "name": "他数X：",
+        "pattern": "他数[^。？！]{0,10}[：:]",
+        "weight": 3
+      },
+      {
+        "name": "这一样",
+        "pattern": "这一样",
+        "weight": 2
+      },
+      {
+        "name": "他记下",
+        "pattern": "他记下",
+        "weight": 2
+      },
+      {
+        "name": "他认下",
+        "pattern": "他认下",
+        "weight": 1
+      },
+      {
+        "name": "他推开",
+        "pattern": "他推开",
+        "weight": 1
+      },
+      {
+        "name": "数进栏",
+        "pattern": "数(落)?进(了)?栏",
+        "weight": 2
+      },
+      {
+        "name": "一遍两遍",
+        "pattern": "一遍[^。]{0,6}两遍",
+        "weight": 2
+      }
+    ]
+  },
+  "target": {
+    "_说明": "目标带（对应 SPC 的控制限）：由本书近 36 章实测与拐点前基线共同确定，描述'过程现在应该在哪'。与 spec（硬门槛=规格限）分开：spec 不达即 FAIL，target 不达只报差距、不判死。依据见 docs/18。",
+    "sentence": [
+      22.0,
+      28.0
+    ],
+    "long25": [
+      40.0,
+      60.0
+    ],
+    "para": [
+      50.0,
+      70.0
+    ],
+    "cv": [
+      0.55,
+      0.78
+    ],
+    "_note": "331/332 断崖后实测：句长 17—24（中位 20.5）、长句 24—47%、段长 45—70；拐点前句长 30、长句 60—74%。目标带取'当前上沿到拐点前下沿'，是回升目标，不是及格线。"
+  },
+  "_说明": "本分类的项目差异项；通用项不要抄过来，只写不同的。路径可用 ${WORKSPACE} 占位，由 tools/profile.py use 展开。"
+}
