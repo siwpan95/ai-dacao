@@ -8,7 +8,11 @@ services:
     config:
       root: packages/paixu
   - id: peasy
-    config: {}
+    config:
+      # 质量判定的 transport：in_process（默认，热路径）| stdio（批量/离线）
+      # 也可用 AI_DACAO_QUALITY_TRANSPORT 临时覆盖，优先级高于本行。
+      #   transport: stdio
+      transport: in_process
   - id: evolve
     config:
       out: output/pipeline

@@ -37,9 +37,24 @@ def degrade(text: str) -> str:
 class PeasyService(Service):
     def __init__(self, ctx, config=None):
         super().__init__(ctx, "peasy")
-        from easy_ai.quality import QualityService
+        # 只依赖端口，不 import easy_ai.quality：
+        # 换 transport（进程内 ↔ stdio）改 app/wiring.py，这里不动。
+        import sys as _sys
 
-        self.quality = QualityService(model_dir=str(MODEL_DIR))
+        for path in (ROOT, ROOT / "src"):
+            if str(path) not in _sys.path:
+                _sys.path.insert(0, str(path))
+        from app.wiring import build_quality
+
+        self._peasy_config = None
+        try:
+            from easy_ai.kernel import Config
+
+            self._peasy_config = Config.load()
+        except Exception:  # noqa: BLE001 - 配置读不到就按环境变量/默认走
+            self._peasy_config = None
+        self.quality = build_quality(
+            str(MODEL_DIR), self._peasy_config, transport=(config or {}).get("transport"))
 
     # ------------------------------------------------------------------
     def status(self) -> dict:

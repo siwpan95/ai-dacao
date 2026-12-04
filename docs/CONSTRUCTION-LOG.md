@@ -90,3 +90,26 @@ eval   0.781 / 0.696 / 0.224  version 20261204-192436   ← 基线未被污染
 遗留：`train` 返回的 `version` 仍是「训练产物版本」，回滚后与现役版本不同。
 T14 改 state 结构时把两者分开（`trained_version` / `active_version`）。
 
+| T09 | 2026-12-05 | 服务直接互调 → `ports/` 五个 Protocol | 本轮 | quality 完整；其余四个只声明接口，不强行改写 |
+| T10 | 2026-12-05 | 无 → `adapters/{quality_inproc,quality_stdio}.py` | 本轮 | stdio 用环境变量把 model_dir 传给子进程（实测生效） |
+| T11 | 2026-12-05 | `peasy_service` 直接 `QualityService(...)` → 只持端口 | 本轮 | 优先级：env > cordis config > peasy config > 默认 |
+| T12 | 2026-12-05 | 无 → `tools/contract_smoke.py` | 本轮 | 两 transport 六方法字段完全一致 |
+
+## W2 的实测结论
+
+| 检查 | in_process | stdio |
+|---|---|---|
+| `status` 的 peasy 行 | contract v1 / 20261204-192436 / char | **完全相同** |
+| `route` 长句 | `fast_accept / good / 1.0` | **完全相同** |
+| `contract_smoke` 六方法 | 通过 | 通过 |
+
+`train` 在冒烟里用不存在的数据集调用，**期望报错**并确实报错——能报错说明端口签名对、
+异常能从子进程还原回调用方。
+
+`peasy_service` 不再 import `easy_ai.quality`：它只 import `app.wiring.build_quality`。
+这条是「契约优先」真正落地的地方——之前虽然走的是 QualityService，但实现细节仍直接
+写在服务里，换 transport 要改服务；现在只改装配函数。
+
+遗留：`ports/others.py` 的四个端口目前只有声明，`pipeline` 仍直接调 `ctx.write` / `ctx.paixu`。
+按清单「先做五个，够用就停」，端口化在 W3 拆 stage 时一并接（stage 函数收端口，而不是收 ctx）。
+
