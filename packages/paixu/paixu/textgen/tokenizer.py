@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import pickle
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -36,12 +37,27 @@ def get_tokenizer(path: str) -> "Tokenizer":
 
 class Tokenizer:
     def __init__(self, path: str | Path) -> None:
-        self.path = str(Path(path).expanduser())
-        payload = json.loads(Path(path).expanduser().read_text("utf-8"))["tokenizer"]
-        self.tokens: List[str] = payload["tokens"]
-        scores = payload.get("scores") or []
-        ranks = scores if len(scores) == len(self.tokens) else [-len(token) for token in self.tokens]
-        self.rank = {token: ranks[index] for index, token in enumerate(self.tokens)}
+        source = Path(path).expanduser()
+        self.path = str(source)
+        cache = source.with_suffix(source.suffix + ".pkl")
+        data = None
+        if cache.is_file() and cache.stat().st_mtime >= source.stat().st_mtime:
+            try:
+                data = pickle.loads(cache.read_bytes())
+            except (OSError, pickle.PickleError, EOFError):
+                data = None
+        if data is None:
+            payload = json.loads(source.read_text("utf-8"))["tokenizer"]
+            tokens = payload["tokens"]
+            scores = payload.get("scores") or []
+            ranks = scores if len(scores) == len(tokens) else [-len(token) for token in tokens]
+            data = {"tokens": tokens, "ranks": ranks}
+            try:
+                cache.write_bytes(pickle.dumps(data, protocol=4))
+            except OSError:
+                pass
+        self.tokens: List[str] = data["tokens"]
+        self.rank = {token: data["ranks"][index] for index, token in enumerate(self.tokens)}
         self.id_of = {token: index for index, token in enumerate(self.tokens)}
         self.b2u = bytes_to_unicode()
 

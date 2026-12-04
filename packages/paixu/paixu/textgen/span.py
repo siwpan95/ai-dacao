@@ -91,10 +91,10 @@ def card_ast(text: str) -> List[Dict]:
     return nodes
 
 
-def check(text: str, tokenizer=None) -> Dict:
+def check(text: str, tokenizer=None, with_tokens: bool = False) -> Dict:
     starts = _line_starts(text)
     problems = []
-    if tokenizer is not None:
+    if with_tokens and tokenizer is not None:
         spans = [Span(**row["span"]) for row in token_spans(text, tokenizer)]
         for left, right in zip(spans, spans[1:]):
             if left.end_byte > right.start_byte:

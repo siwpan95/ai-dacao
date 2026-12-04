@@ -19,7 +19,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 # Cordis 运行时默认取同级 allin 的 vendor（ai-dacao 与 allin 同仓族根目录布局下自动命中；
 # 其他布局用 CORDIS_SRC 覆盖）。
-CORDIS_SRC = Path(os.environ.get("CORDIS_SRC") or ROOT.parent / "allin" / "vendor" / "cordis" / "src")
+_local = ROOT / "vendor" / "cordis" / "src"
+_sibling = ROOT.parent / "allin" / "vendor" / "cordis" / "src"
+CORDIS_SRC = Path(os.environ.get("CORDIS_SRC") or (_local if _local.is_dir() else _sibling))
 sys.path.insert(0, str(CORDIS_SRC))
 sys.path.insert(0, str(ROOT))
 

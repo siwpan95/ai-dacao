@@ -22,9 +22,10 @@ class PaixuService(Service):
         report = scan_write(self.root.parent / "write")
         return "\n".join(summarize(report))
 
-    def generate(self, n: int = 10, seed: int = 1) -> str:
+    def generate(self, n: int = 10, seed: int = 1, archive: str | None = None) -> str:
         result = subprocess.run(
-            [sys.executable, "-m", "paixu.textgen", "-n", str(n), "--seed", str(seed), "--unique"],
+            [sys.executable, "-m", "paixu.textgen", "-n", str(n), "--seed", str(seed), "--unique"]
+            + (["--archive", archive] if archive else []),
             cwd=self.root, capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         return result.stdout.strip().splitlines()[-1] if result.stdout.strip() else result.stderr[-200:]

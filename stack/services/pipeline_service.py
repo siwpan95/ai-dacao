@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 from pathlib import Path
 
@@ -29,8 +30,11 @@ class PipelineService(Service):
         state = previous or {"run_id": time.strftime("%Y%m%d-%H%M%S"), "stages": {}, "ok": False}
         stages = [
             ("scan", lambda: self.ctx.paixu.scan().splitlines()[0]),
-            ("generate", lambda: self.ctx.paixu.generate(n, seed)),
+            ("generate", lambda: self.ctx.paixu.generate(n, seed, str(self.out / "archive"))),
             ("check", lambda: self.ctx.write.check_world()),
+            ("review", lambda: self.ctx.paixu.auto_review(
+                str(self.out / "archive"), os.environ["AI_DACAO_MODEL"], str(self.out))
+             if os.environ.get("AI_DACAO_MODEL") else {"skipped": "AI_DACAO_MODEL 未设置"}),
             ("span", lambda: self.ctx.span.check_file(str(self.ctx.write.root / "零件库" / "02-制度型零件.md"))),
         ]
         for name, fn in stages:
