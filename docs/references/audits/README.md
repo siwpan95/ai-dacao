@@ -35,6 +35,7 @@
 ## 仍未修
 
 - **CI**：未做（按约定暂缓）；
+- 阈值已按验证集标定（accept=0.74, precision=0.911, coverage=0.372）。
 - **write 全量 gate**：已进 pipeline 的 `gate` 阶段；
 - **pickle 信任边界**：`load_current` 校验 sha256 + 限定可信根；
 - **status 全库卡数**：已加 `cards_total`（当前 29）；

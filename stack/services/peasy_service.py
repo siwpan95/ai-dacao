@@ -104,10 +104,15 @@ class PeasyService(Service):
 
         try:
             import numpy as np
-            from easy_ai.ai.calibration import fit_temperature
+            from easy_ai.ai.calibration import apply_temperature, fit_temperature, operating_threshold
             probs = np.asarray([best[2].predict_proba(text) for text, _ in test])
             labels = np.asarray([0 if label == "good" else 1 for _, label in test])
             best[2].temperature = fit_temperature(probs, labels)
+            calibrated = apply_temperature(probs, best[2].temperature)
+            operating = operating_threshold(calibrated, labels, 0.9)
+            best[2].accept_threshold = operating["threshold"]
+            best[2].escalate_threshold = round(operating["threshold"] * 0.7, 3)
+            best[2].operating = operating
         except Exception:
             best[2].temperature = 1.0
 
@@ -127,6 +132,9 @@ class PeasyService(Service):
                 "mode": best[0], "accuracy": best[1], "candidates": candidates,
                 "samples": len(rows), "test": len(test), "label_mode": "quality",
                 "temperature": getattr(best[2], "temperature", 1.0),
+                "accept_threshold": getattr(best[2], "accept_threshold", 0.75),
+                "escalate_threshold": getattr(best[2], "escalate_threshold", 0.55),
+                "operating": getattr(best[2], "operating", {}),
                 "parent": (baseline or {}).get("version"),
             })
             self.reviewer = best[2]
@@ -152,10 +160,17 @@ class PeasyService(Service):
                                          "source": "human_feedback"}, ensure_ascii=False) + "\n")
         return {"added": len(chosen), "path": str(target)}
 
-    def route(self, text: str, accept: float = 0.75, escalate: float = 0.55) -> dict:
+    def route(self, text: str, accept: float | None = None, escalate: float | None = None) -> dict:
         if self.reviewer is None:
-            from easy_ai.ai.model_store import load_current
+            from easy_ai.ai.model_store import load_current, load_meta
             self.reviewer = load_current(ROOT / "output" / "models" / "peasy", ROOT)
+            meta = load_meta(ROOT / "output" / "models" / "peasy") or {}
+            accept = accept if accept is not None else meta.get("accept_threshold", 0.75)
+            escalate = escalate if escalate is not None else meta.get("escalate_threshold", 0.55)
+        if accept is None:
+            accept = getattr(self.reviewer, "accept_threshold", 0.75)
+        if escalate is None:
+            escalate = getattr(self.reviewer, "escalate_threshold", 0.55)
         from easy_ai.ai.backend import PeasyBackend, route
         return route(PeasyBackend(self.reviewer), text, accept, escalate).__dict__
 

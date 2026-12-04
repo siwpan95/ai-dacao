@@ -38,3 +38,20 @@ def ece(probs: np.ndarray, labels: np.ndarray, bins: int = 10) -> float:
         if mask.any():
             total += abs(confidence[mask].mean() - correct[mask].mean()) * mask.mean()
     return float(total)
+
+
+def operating_threshold(probs, labels, target_precision: float = 0.9):
+    """在验证集上选阈值：precision >= target 下最大化覆盖率。"""
+    p_good = probs[:, 0]
+    best = {"threshold": 0.95, "coverage": 0.0, "precision": 0.0}
+    for step in range(50, 96):
+        threshold = step / 100
+        mask = p_good >= threshold
+        if not mask.any():
+            continue
+        precision = float((labels[mask] == 0).mean())
+        coverage = float(mask.mean())
+        if precision >= target_precision and coverage > best["coverage"]:
+            best = {"threshold": threshold, "coverage": round(coverage, 3),
+                    "precision": round(precision, 3)}
+    return best

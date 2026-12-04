@@ -186,3 +186,18 @@ evolve 动作 **`promote_accept`**。
 
 调研依据：级联用小模型先跑，置信度不足再升级；阈值应按成本-质量在验证集上标定，
 且高风险请求应默认升级，不能只看省钱。
+
+## 十二、P1 第六轮：阈值按验证集标定
+
+不再手拍 0.6：
+
+- `operating_threshold()` 在验证集上搜「precision ≥ 0.9 时覆盖率最大」的阈值；
+- 本轮：accept=0.74，coverage=0.372，precision=0.911；escalate=0.518；
+- 写入 `meta.json`，`route` 默认使用标定值；
+- review 5 条：accept 2 / negative 3，select 与 review 一致。
+
+仍然存在：
+
+- test 121 条单次切分，阈值本身也有方差；
+- 质量正样本仍少，coverage 只有 37%；
+- native 多模态后端仍是占位。
