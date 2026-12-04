@@ -67,3 +67,14 @@ accept 0 / audit 5 / negative 11
 2. 用「卡片硬门 pass/reject」或编辑采纳记录做**质量标签**，替代 provenance；
 3. 校准 confidence（temperature/isotonic），再决定 accept 阈值；
 4. 训练/选样已进 pipeline，下一步把选出的 audit 批做程序抽检。
+
+## 追加：质量标签模式（P1）
+
+- 旧：human vs machine（provenance）→ 生成稿必然全 bad；
+- 新：human 原句 vs 同一句的退化版（句序打乱/去标点/重复尾巴）→ 只学质量退化；
+- 数据：600 条（300 good / 300 bad），test 120；
+- 结果：char 0.742 / token 0.875 / AST 0.842 / **hybrid 0.892**；
+- review 仍 0 accept，但 select 增加 `top`（P(good) 前 10%），本轮 1/3 进 top。
+
+结论：质量标签方向对，但缺「生成稿被采纳」的正样本；下一步必须从编辑记录/硬门
+构建真实 good 样本，否则 accept 永远为 0。

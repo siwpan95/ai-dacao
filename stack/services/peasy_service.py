@@ -1,4 +1,4 @@
-"""peasy-ai 服务：训练/评审/选样。"""
+"""peasy-ai 服务：质量标签训练 / 评审 / 选样。"""
 from __future__ import annotations
 
 import json
@@ -12,6 +12,14 @@ from cordis import Service
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "packages" / "peasy-ai" / "src"))
 sys.path.insert(0, str(ROOT / "packages" / "paixu"))
+
+
+def degrade(text: str) -> str:
+    """构造低质量样本：句序打乱 + 去标点 + 重复尾巴。"""
+    parts = [p for p in re.split(r"(?<=[。！？])", text) if p.strip()]
+    random.Random(len(text)).shuffle(parts)
+    merged = "".join(parts).replace("，", "").replace("。", "，")
+    return (merged + merged[-12:])[:160]
 
 
 class PeasyService(Service):
@@ -42,27 +50,31 @@ class PeasyService(Service):
 
         human = []
         for path in Path(human_dir).rglob("*.md"):
-            if any(mark in path.name for mark in ("模板", "设定", "README", "CHANGELOG", "索引", "总览")):
+            if "正文" not in path.parts:
                 continue
             human.extend(lines(path))
         machine = lines(Path(machine_file))
         random.Random(0).shuffle(human)
         random.Random(1).shuffle(machine)
-        n = min(len(human), len(machine), 300)
-        rows = [(text, "human") for text in human[:n]] + [(text, "machine") for text in machine[:n]]
+        n = min(len(human), 300)
+        positives = human[:n]
+        negatives = [degrade(text) for text in human[:n]]
+        random.Random(3).shuffle(negatives)
+        negatives = negatives[:n]
+        rows = [(text, "good") for text in positives] + [(text, "bad") for text in negatives]
         random.Random(2).shuffle(rows)
         cut = int(len(rows) * 0.8)
         train, test = rows[:cut], rows[cut:]
+
         tokenizer = None
         token_path = Path("F:/models/deepseek-r1-1.5b-tokenizer.json")
         if token_path.is_file():
             from paixu.textgen.tokenizer import get_tokenizer
             tokenizer = get_tokenizer(str(token_path))
 
-        candidates = {}
-        best = None
+        candidates, best = {}, None
         for mode in ("char", "token", "ast", "hybrid"):
-            classifier = NeuralIntentClassifier(num_classes=2, intents=["human", "machine"],
+            classifier = NeuralIntentClassifier(num_classes=2, intents=["good", "bad"],
                                                feature_mode=mode, tokenizer=tokenizer)
             classifier.train([text for text, _ in train], [label for _, label in train],
                              epochs=epochs, verbose=False)
@@ -71,12 +83,13 @@ class PeasyService(Service):
             candidates[mode] = accuracy
             if best is None or (accuracy or 0) > (best[1] or 0):
                 best = (mode, accuracy, classifier)
+
         from easy_ai.ai.model_store import load_current, load_meta, save
 
         model_dir = ROOT / "output" / "models" / "peasy"
         baseline = load_meta(model_dir)
         promoted = True
-        if baseline and (best[1] or 0) < (baseline.get("accuracy") or 0):
+        if baseline and baseline.get("label_mode") == "quality" and (best[1] or 0) < (baseline.get("accuracy") or 0):
             loaded = load_current(model_dir)
             if loaded is not None:
                 self.reviewer = loaded
@@ -85,29 +98,34 @@ class PeasyService(Service):
             best[2]._tokenizer = None
             meta = save(best[2], model_dir, {
                 "mode": best[0], "accuracy": best[1], "candidates": candidates,
-                "samples": len(rows), "test": len(test), "parent": (baseline or {}).get("version"),
+                "samples": len(rows), "test": len(test), "label_mode": "quality",
+                "parent": (baseline or {}).get("version"),
             })
             self.reviewer = best[2]
         else:
             meta = baseline
         return {"samples": len(rows), "test": len(test), "accuracy": best[1],
-                "best_mode": best[0], "candidates": candidates,
+                "best_mode": best[0], "candidates": candidates, "label_mode": "quality",
                 "promoted": promoted, "baseline": (baseline or {}).get("accuracy"),
                 "version": meta.get("version")}
 
-    def review_archive(self, archive: str) -> dict:
-        if self.reviewer is None:
-            return {"skipped": "reviewer 未训练"}
+    def _rows(self, archive: str):
         rows = []
         for path in Path(archive).glob("*.jsonl"):
             for line in path.read_text("utf-8").splitlines():
                 if line.strip():
                     rows.append(json.loads(line))
-        counts = {"human": 0, "machine": 0, "accept": 0, "audit": 0, "negative": 0}
+        return rows
+
+    def review_archive(self, archive: str) -> dict:
+        if self.reviewer is None:
+            return {"skipped": "reviewer 未训练"}
+        rows = self._rows(archive)
+        counts = {"good": 0, "bad": 0, "accept": 0, "audit": 0, "negative": 0}
         for row in rows:
             label, confidence = self.reviewer.classify(row.get("text", ""))
             counts[label] = counts.get(label, 0) + 1
-            if label == "human" and confidence >= 0.6:
+            if label == "good" and confidence >= 0.6:
                 counts["accept"] += 1
             elif confidence < 0.6:
                 counts["audit"] += 1
@@ -118,24 +136,28 @@ class PeasyService(Service):
     def select(self, archive: str, out: str, min_confidence: float = 0.6) -> dict:
         if self.reviewer is None:
             return {"skipped": "reviewer 未训练"}
+        scored = []
+        for row in self._rows(archive):
+            label, confidence = self.reviewer.classify(row.get("text", ""))
+            p_good = confidence if label == "good" else 1 - confidence
+            if label == "good" and confidence >= min_confidence:
+                role = "accept"
+            elif confidence < min_confidence:
+                role = "audit"
+            else:
+                role = "negative"
+            scored.append(({**row, "peasy": label, "confidence": round(confidence, 3), "p_good": round(p_good, 3)}, role))
+        top_n = max(1, len(scored) // 10)
+        top_ids = {id(row) for row, _ in sorted(scored, key=lambda item: -item[0]["p_good"])[:top_n]}
         selected = []
-        for path in Path(archive).glob("*.jsonl"):
-            for line in path.read_text("utf-8").splitlines():
-                if not line.strip():
-                    continue
-                row = json.loads(line)
-                label, confidence = self.reviewer.classify(row.get("text", ""))
-                if label == "human" and confidence >= min_confidence:
-                    role = "accept"
-                elif confidence < min_confidence:
-                    role = "audit"
-                else:
-                    role = "negative"
-                selected.append({**row, "peasy": label, "confidence": round(confidence, 3), "role": role})
+        for row, role in scored:
+            if role == "negative" and id(row) in top_ids:
+                role = "top"
+            selected.append({**row, "role": role})
         target = Path(out) / "selected.jsonl"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text("\n".join(json.dumps(row, ensure_ascii=False) for row in selected), encoding="utf-8")
-        counts = {"accept": 0, "audit": 0, "negative": 0}
+        counts = {"accept": 0, "audit": 0, "negative": 0, "top": 0}
         for row in selected:
             counts[row["role"]] += 1
         return {"selected": len(selected), **counts, "path": str(target)}

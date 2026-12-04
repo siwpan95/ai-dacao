@@ -17,7 +17,7 @@ class EvolveService(Service):
 
     def step(self) -> dict:
         selected = self.out / "selected.jsonl"
-        roles = {"accept": 0, "audit": 0, "negative": 0}
+        roles = {"accept": 0, "audit": 0, "negative": 0, "top": 0}
         if selected.is_file():
             for line in selected.read_text("utf-8").splitlines():
                 if line.strip():
@@ -26,6 +26,8 @@ class EvolveService(Service):
                         roles[role] += 1
         if roles["accept"] > 0:
             action = "promote_accept"
+        elif roles["top"] > 0:
+            action = "review_top"
         elif roles["audit"] > 0:
             action = "expand_audit"
         else:

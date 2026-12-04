@@ -35,7 +35,7 @@ class PipelineService(Service):
             ("generate", lambda: self.ctx.paixu.generate(n, seed, str(self.out / "archive"))),
             ("check", lambda: self.ctx.write.check_world()),
             ("train", lambda: self.ctx.peasy.train_reviewer(
-                str(ROOT / "packages" / "write" / "格物录" / "正文"),
+                str(ROOT / "packages" / "write"),
                 str(ROOT / "output" / "dacao-gen.txt"))
              if (ROOT / "output" / "dacao-gen.txt").is_file() else {"skipped": "训练语料缺失"}),
             ("review", lambda: self.ctx.peasy.review_archive(str(self.out / "archive"))),
