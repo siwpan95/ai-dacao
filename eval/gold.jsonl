@@ -1,0 +1,16 @@
+{"id":"g001","text":"雨停在傍晚，屋檐还在滴水。他把伞收拢，靠在门边，听见屋里有人翻动书页。","label":"good","source":"handwritten","split":"gold"}
+{"id":"g002","text":"她没再解释，只把那张旧车票放回口袋。窗外的站台一寸寸退远，像谁把话咽了回去。","label":"good","source":"handwritten","split":"gold"}
+{"id":"g003","text":"锅里的水开了，白汽顶起锅盖。老人拿筷子敲了敲边沿，说再等一会儿，面还没透。","label":"good","source":"handwritten","split":"gold"}
+{"id":"g004","text":"会议散了，走廊里只剩打印机的声音。他把没喝完的茶倒掉，杯底沉着两片发黑的叶子。","label":"good","source":"handwritten","split":"gold"}
+{"id":"g005","text":"巷子很窄，两边晾着衣服。风一过，水滴落在青石板上，行人侧身让了让，又继续往前走。","label":"good","source":"handwritten","split":"gold"}
+{"id":"g006","text":"他翻到最后一页，才发现前面几页被撕掉了。缺口很整齐，像是有人耐心地不想让他看见。","label":"good","source":"handwritten","split":"gold"}
+{"id":"g007","text":"夜深了，楼下还有人在搬东西。箱子磕到台阶，发出闷响，随后是一阵压低声音的道歉。","label":"good","source":"handwritten","split":"gold"}
+{"id":"g008","text":"她把手套摘下来，指尖冻得发红。摊主递来一杯热水，她接了，却没急着喝。","label":"good","source":"handwritten","split":"gold"}
+{"id":"g009","text":"打工人为什么还在茶水间？因为产品经理又加了两个字。不用 token，真香。","label":"bad","source":"template_slop","split":"gold"}
+{"id":"g010","text":"领导的私聊窗口，报销单被退回三次的人又一次对着三页需求改了八版，结果需求文档改到了第九版。反正明天还要再排一遍。","label":"bad","source":"template_slop","split":"gold"}
+{"id":"g011","text":"话说群里那个机器人为什么还待在茶水间为了对齐一下开了四十分钟会结果又开了个对齐会这活儿脚本比人稳","label":"bad","source":"no_punctuation","split":"gold"}
+{"id":"g012","text":"他他他走进走进屋里屋里，看看看见桌上上上有一封封封信，信信信没有有有拆开。","label":"bad","source":"repetition","split":"gold"}
+{"id":"g013","text":"今天天气不错。今天天气不错。今天天气不错。今天天气不错。今天天气不错。","label":"bad","source":"repetition","split":"gold"}
+{"id":"g014","text":"她走了。他坐下。天黑了。灯亮了。饭凉了。","label":"bad","source":"flat_sentences","split":"gold"}
+{"id":"g015","text":"这个方案我们需要拉齐一下颗粒度，打通底层逻辑，形成闭环，赋能业务，沉淀方法论。","label":"bad","source":"jargon_slop","split":"gold"}
+{"id":"g016","text":"第一步第二步第三步第四步第五步第六步第七步第八步第九步第十步。","label":"bad","source":"enumeration_slop","split":"gold"}

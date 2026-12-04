@@ -1,0 +1,29 @@
+{
+ "generated_at": "2026-12-04 18:04:35",
+ "sources": [
+  {
+   "kind": "human_feedback",
+   "path": "output\\labels\\quality.jsonl",
+   "count": 1,
+   "sha256": "b3b16a54b93a9210"
+  },
+  {
+   "kind": "machine_generated",
+   "path": "output\\dacao-gen.txt",
+   "count": 300,
+   "sha256": "d01423e5c00152db"
+  },
+  {
+   "kind": "human_prose",
+   "path": "packages/write/**/正文",
+   "count": 272,
+   "sha256": "f2e70d3ff384ff84"
+  },
+  {
+   "kind": "gold",
+   "path": "eval/gold.jsonl",
+   "count": 16,
+   "sha256": "517a59fdd0bdef4c"
+  }
+ ]
+}

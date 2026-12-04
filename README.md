@@ -16,6 +16,8 @@ python main.py pipeline -n 5   # scan → generate → check → span
 python main.py pipeline --resume
 python main.py feedback --role good --limit 5  # 把 selected 的 top 标为质量正样本
 python main.py route --text "待判定文本"
+python main.py eval            # 金标回归（质量门）
+python main.py ledger          # 数据台账
 python main.py bench --data <dataset.jsonl> --pretrain <dir>
 ```
 
@@ -44,6 +46,8 @@ bundles/                # 旧三仓完整历史（write/paixu/peasy-ai）
 docs/RETROSPECTIVE.md   # 本次复盘
 docs/SELF_EVOLUTION.md  # 自研 AI 进化环 v0
 docs/EVOLUTION_ROADMAP.md # 进化路线与升级清单
+eval/gold.jsonl         # 固定金标集（16 条）
+data/ledger.json        # 数据来源台账
 docs/STATUS_REPORT.md   # 现状分析与对标报告
 docs/references/        # 大模型/自进化资料归档
 docs/references/audits/ # DeepSeek/元宝/第三方尽调报告归档

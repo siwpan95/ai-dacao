@@ -23,6 +23,8 @@ jobs:
         run: npm ci --no-audit --no-fund && npm run pkm:build
       - name: Service smoke
         run: python main.py status
+      - name: Gold set schema
+        run: python tools/eval_gold.py --check-only
       - name: Paixu tests
         env:
           PYTHONPATH: packages/paixu

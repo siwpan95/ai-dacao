@@ -7,6 +7,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -32,6 +34,13 @@ class PipelineService(Service):
 
     def _fingerprint(self, n: int, seed: int) -> str:
         return hashlib.sha1(f"{n}:{seed}".encode()).hexdigest()[:12]
+
+    def _eval(self) -> dict:
+        result = subprocess.run([sys.executable, str(ROOT / "tools" / "eval_gold.py")],
+                                cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if result.returncode != 0:
+            raise RuntimeError(f"gold eval failed: {result.stdout[-300:]} {result.stderr[-200:]}")
+        return json.loads(result.stdout.strip().splitlines()[-1])
 
     def _gate(self) -> dict:
         result = self.ctx.write.full_check()
@@ -61,6 +70,7 @@ class PipelineService(Service):
                 str(ROOT / "packages" / "write"),
                 str(ROOT / "output" / "dacao-gen.txt"))
              if (ROOT / "output" / "dacao-gen.txt").is_file() else {"skipped": "训练语料缺失"}),
+            ("eval", lambda: self._eval()),
             ("review", lambda: self.ctx.peasy.review_archive(str(self.out / "archive"))),
             ("select", lambda: self.ctx.peasy.select(str(self.out / "archive"), str(self.out))),
             ("evolve", lambda: self.ctx.evolve.step()),
