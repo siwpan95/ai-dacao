@@ -30,6 +30,8 @@ async def run(args) -> int:
         print(ctx.paixu.generate(args.n, args.seed))
     elif args.command == "pipeline":
         print(ctx.pipeline.run(args.n, args.seed, args.resume))
+    elif args.command == "feedback":
+        print(ctx.peasy.add_feedback(args.role, args.limit))
     elif args.command == "bench":
         subprocess.run(
             [sys.executable, str(ROOT / "packages" / "paixu" / "tools" / "benchmark_backends.py"),
@@ -51,6 +53,9 @@ def cli() -> int:
     pipeline.add_argument("-n", type=int, default=5)
     pipeline.add_argument("--seed", type=int, default=1)
     pipeline.add_argument("--resume", action="store_true")
+    feedback = sub.add_parser("feedback")
+    feedback.add_argument("--role", choices=("good", "bad"), default="good")
+    feedback.add_argument("--limit", type=int, default=5)
     bench = sub.add_parser("bench")
     bench.add_argument("--data", required=True)
     bench.add_argument("--pretrain", default="output/pretrain")

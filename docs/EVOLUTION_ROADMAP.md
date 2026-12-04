@@ -99,3 +99,16 @@
 - 没有「人写采纳的生成稿」正样本，accept 仍为 0；
 - quality 标签是合成的，只能证明「能识别退化」，不能证明「能识别好文」；
 - 校准未做，0.6 阈值是拍的。
+
+## 六、P1 第二轮：人工反馈回路
+
+新增 `python main.py feedback --role good --limit N`：
+
+- 从 `selected.jsonl` 取 `top/audit` 行；
+- 写入 `output/labels/quality.jsonl`；
+- 下一轮 `train` 把它们并入 good/bad 样本。
+
+实测：标 1 条 top 为 good 后，samples 600→601，review 出现 **accept=1**。
+但仍暴露一致性问题：同一轮 `select` 记 accept=0、只把该条记 `top`，
+说明 review 与 select 的阈值/角色判定未共用同一函数——下一轮应先抽公共判定，
+再谈 accept 阈值。

@@ -14,6 +14,7 @@ python main.py check           # 《格物录》世界观 SSOT 校验
 python main.py generate -n 10
 python main.py pipeline -n 5   # scan → generate → check → span
 python main.py pipeline --resume
+python main.py feedback --role good --limit 5  # 把 selected 的 top 标为质量正样本
 python main.py bench --data <dataset.jsonl> --pretrain <dir>
 ```
 

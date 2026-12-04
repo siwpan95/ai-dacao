@@ -57,8 +57,15 @@ class PeasyService(Service):
         random.Random(0).shuffle(human)
         random.Random(1).shuffle(machine)
         n = min(len(human), 300)
-        positives = human[:n]
-        negatives = [degrade(text) for text in human[:n]]
+        feedback_path = ROOT / "output" / "labels" / "quality.jsonl"
+        accepted, rejected = [], []
+        if feedback_path.is_file():
+            for line in feedback_path.read_text("utf-8").splitlines():
+                if line.strip():
+                    item = json.loads(line)
+                    (accepted if item.get("label") == "good" else rejected).append(item["text"])
+        positives = human[:n] + accepted
+        negatives = [degrade(text) for text in human[:n]] + rejected
         random.Random(3).shuffle(negatives)
         negatives = negatives[:n]
         rows = [(text, "good") for text in positives] + [(text, "bad") for text in negatives]
@@ -108,6 +115,21 @@ class PeasyService(Service):
                 "best_mode": best[0], "candidates": candidates, "label_mode": "quality",
                 "promoted": promoted, "baseline": (baseline or {}).get("accuracy"),
                 "version": meta.get("version")}
+
+    def add_feedback(self, role: str = "good", limit: int = 5) -> dict:
+        path = ROOT / "output" / "pipeline" / "selected.jsonl"
+        if not path.is_file():
+            return {"added": 0, "error": "selected.jsonl 不存在"}
+        rows = [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+        rows.sort(key=lambda row: -row.get("p_good", 0))
+        chosen = [row for row in rows if row.get("role") in ("top", "audit")][:limit]
+        target = ROOT / "output" / "labels" / "quality.jsonl"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("a", encoding="utf-8") as handle:
+            for row in chosen:
+                handle.write(json.dumps({"text": row["text"], "label": "good" if role == "good" else "bad",
+                                         "source": "human_feedback"}, ensure_ascii=False) + "\n")
+        return {"added": len(chosen), "path": str(target)}
 
     def _rows(self, archive: str):
         rows = []
