@@ -56,9 +56,19 @@ async def run(args) -> int:
         return 0 if text else 1
 
     if args.command == "pipeline":
-        state = ctx.pipeline.run(args.n, args.seed, args.resume)
+        if getattr(args, "list_stages", False):
+            for name, desc in ctx.pipeline._stage_specs():
+                print(f"{name:<10}{desc}")
+            return 0
+        only = [item.strip() for item in (args.stage or "").split(",") if item.strip()] or None
+        state = ctx.pipeline.run(args.n, args.seed, args.resume, only)
         print(state)
-        return 0 if state.get("ok") else 1
+        # 只跑部分 stage 时，只要这些 stage 都 ok 就算成功
+        if only:
+            ok = all(state["stages"].get(name, {}).get("ok") for name in only)
+        else:
+            ok = bool(state.get("ok"))
+        return 0 if ok else 1
 
     if args.command == "feedback":
         result = ctx.peasy.add_feedback(args.role, args.limit)
@@ -105,6 +115,9 @@ def cli() -> int:
     pipeline.add_argument("-n", type=int, default=5)
     pipeline.add_argument("--seed", type=int, default=1)
     pipeline.add_argument("--resume", action="store_true")
+    pipeline.add_argument("--stage", default="", help="只跑指定 stage，逗号分隔（eval 或 eval,train）")
+    pipeline.add_argument("--list-stages", dest="list_stages", action="store_true",
+                          help="列出全部 stage 与依赖说明")
     feedback = sub.add_parser("feedback")
     feedback.add_argument("--role", choices=("good", "bad"), default="good")
     feedback.add_argument("--limit", type=int, default=5)

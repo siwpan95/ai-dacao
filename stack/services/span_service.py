@@ -11,9 +11,16 @@ from paixu.textgen.tokenizer import get_tokenizer
 
 
 class SpanService(Service):
+    DEFAULT_TOKENS = "vendor/tokenizer/deepseek-r1-1.5b.json"
+
     def __init__(self, ctx, config=None):
         super().__init__(ctx, "span")
-        self.tokens = os.environ.get("AI_DACAO_TOKENIZER") or (config or {}).get("tokens")
+        base = Path(__file__).resolve().parents[2]
+        raw = (os.environ.get("AI_DACAO_TOKENIZER")
+               or (config or {}).get("tokens")
+               or self.DEFAULT_TOKENS)
+        path = Path(raw)
+        self.tokens = str(path if path.is_absolute() else (base / path))
 
     def count_cards(self, root: str) -> int:
         return count_cards(root)

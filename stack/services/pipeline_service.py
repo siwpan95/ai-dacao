@@ -17,6 +17,20 @@ from stack.services.lock import PipelineLock
 
 ROOT = Path(__file__).resolve().parents[2]
 
+# stage 名与说明：顺序即执行顺序，改动这里就改了流水线
+STAGE_SPECS = [
+    ("scan", "内容库扫描"),
+    ("generate", "生成 n 条"),
+    ("check", "世界观 SSOT 校验"),
+    ("gate", "write 工具链内容门（fast 档）"),
+    ("train", "训练并过金标门"),
+    ("eval", "金标评测"),
+    ("review", "逐条评审"),
+    ("select", "按置信度分档选样"),
+    ("evolve", "写进化信号"),
+    ("span", "坐标/卡片校验"),
+]
+
 
 class PipelineService(Service):
     inject = ["write", "paixu", "peasy", "span", "evolve"]
@@ -95,16 +109,34 @@ class PipelineService(Service):
             raise RuntimeError(f"write gate failed: {result.get('tail')}")
         return result
 
-    def run(self, n: int = 5, seed: int = 1, resume: bool = False) -> dict:
+    def run(self, n: int = 5, seed: int = 1, resume: bool = False,
+            only: list[str] | None = None) -> dict:
         with PipelineLock(self.out / "state.lock"):
-            return self._run(n, seed, resume)
+            return self._run(n, seed, resume, only)
 
-    def _run(self, n: int = 5, seed: int = 1, resume: bool = False) -> dict:
+    # cordis 的 traceable 会把方法包成「传 self」的调用，staticmethod 会在那里报
+    # TypeError（takes 0 positional arguments but 1 was given）。所以这里用模块级常量
+    # + 实例方法，别改成 staticmethod。
+    def _stage_specs(self):
+        """stage 名与说明。顺序即执行顺序。"""
+        return STAGE_SPECS
+
+    def stage_names(self) -> list[str]:
+        return [name for name, _ in STAGE_SPECS]
+
+    def _run(self, n: int = 5, seed: int = 1, resume: bool = False,
+             only: list[str] | None = None) -> dict:
+        known = self.stage_names()
+        if only:
+            unknown = [name for name in only if name not in known]
+            if unknown:
+                raise ValueError(f"未知 stage：{unknown}（可用：{'/'.join(known)}）")
         fingerprint = self._fingerprint(n, seed)
         previous = {}
-        if resume and (self.out / "state.json").is_file():
+        # 只跑部分 stage 时必须沿用已有 state：否则 --stage eval 会把其他 stage 的记录抹掉。
+        if (resume or only) and (self.out / "state.json").is_file():
             previous = json.loads((self.out / "state.json").read_text("utf-8"))
-            if previous.get("fingerprint") != fingerprint:
+            if not only and previous.get("fingerprint") != fingerprint:
                 previous = {}
         state = previous or {"run_id": time.strftime("%Y%m%d-%H%M%S"), "stages": {},
                              "ok": False, "fingerprint": fingerprint}
@@ -124,6 +156,8 @@ class PipelineService(Service):
             ("span", lambda: self.ctx.span.check_file(str(self.ctx.write.root / "零件库" / "02-制度型零件.md"))),
         ]
         for name, fn in stages:
+            if only and name not in only:
+                continue
             input_hash = self._input_hash(name, n, seed)
             previous = state.get("stages", {}).get(name, {})
             if resume and previous.get("ok") and previous.get("input_hash") == input_hash:
@@ -150,6 +184,11 @@ class PipelineService(Service):
                 self._save(state)
                 return state
             self._save(state)
-        state["ok"] = True
+        # 只跑部分 stage 时不改全局 ok：局部成功不等于全链通过。
+        if only:
+            state["partial"] = sorted(only)
+        else:
+            state["ok"] = True
+            state.pop("partial", None)
         self._save(state)
         return state

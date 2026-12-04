@@ -13,3 +13,6 @@ packages/*/.venv/
 
 # 施工临时脚本（不入库）
 .tmp*/
+vendor/tokenizer/*.pkl
+eval/gold.v2.jsonl
+eval/gold-candidates.jsonl
