@@ -20,6 +20,7 @@ packages/
 python main.py status     # 挂载四服务并打印健康
 python main.py check      # write 世界观 SSOT 校验
 python main.py generate -n 10
+python main.py pipeline -n 5
 python main.py bench --data <dataset.jsonl> --pretrain <dir>
 ```
 
@@ -32,6 +33,11 @@ paixu: write 资产: ...\packages\write（来源 索引，41.4 ms）
 peasy: {'available': True, 'backend': 'NeuralIntentClassifier'}
 span: {'ok': True, 'problems': [], 'cards': 5}
 ```
+
+## 流水线
+
+`python main.py pipeline -n 5`：scan → generate → check → span，每阶段写
+`output/pipeline/state.json`，失败不重跑上游；实测四阶段 ok。
 
 ## 依赖
 

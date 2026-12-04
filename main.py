@@ -19,7 +19,7 @@ async def run(args) -> int:
     ctx = await mount()
     if args.command == "status":
         summary = ctx.write.summary()
-        print("services:", [name for name in ("write", "paixu", "peasy", "span") if getattr(ctx, name, None)])
+        print("services:", [name for name in ("write", "paixu", "peasy", "span", "pipeline") if getattr(ctx, name, None)])
         print("write:", {"docs": summary.get("docs"), "links": summary.get("total_links")})
         print("paixu:", ctx.paixu.scan().splitlines()[0])
         print("peasy:", ctx.peasy.status())
@@ -28,6 +28,8 @@ async def run(args) -> int:
         print(ctx.write.check_world())
     elif args.command == "generate":
         print(ctx.paixu.generate(args.n, args.seed))
+    elif args.command == "pipeline":
+        print(ctx.pipeline.run(args.n, args.seed))
     elif args.command == "bench":
         subprocess.run(
             [sys.executable, str(ROOT / "packages" / "paixu" / "tools" / "benchmark_backends.py"),
@@ -45,6 +47,9 @@ def cli() -> int:
     generate = sub.add_parser("generate")
     generate.add_argument("-n", type=int, default=10)
     generate.add_argument("--seed", type=int, default=1)
+    pipeline = sub.add_parser("pipeline")
+    pipeline.add_argument("-n", type=int, default=5)
+    pipeline.add_argument("--seed", type=int, default=1)
     bench = sub.add_parser("bench")
     bench.add_argument("--data", required=True)
     bench.add_argument("--pretrain", default="output/pretrain")

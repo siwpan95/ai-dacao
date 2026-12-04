@@ -12,6 +12,10 @@ services:
   - id: peasy
     impl: stack.services.peasy_service:PeasyService
     config: {}
+  - id: pipeline
+    impl: stack.services.pipeline_service:PipelineService
+    config:
+      out: output/pipeline
   - id: span
     impl: stack.services.span_service:SpanService
     config:
