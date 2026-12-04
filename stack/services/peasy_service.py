@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import random
 import re
 import sys
@@ -41,112 +42,95 @@ class PeasyService(Service):
     def train_reviewer(self, human_dir: str, machine_file: str, epochs: int = 60) -> dict:
         from easy_ai.ai.neural import NeuralIntentClassifier
 
-        def lines(path: Path):
-            result = []
-            for raw in path.read_text("utf-8-sig", errors="ignore").splitlines():
-                for sentence in re.split(r"(?<=[。！？])", raw.strip()):
-                    sentence = sentence.strip()
-                    if 20 <= len(sentence) <= 120 and not sentence.startswith(("#", "|", "**")):
-                        result.append(sentence)
-            return result
+        artifact = ROOT / "data" / "train.jsonl"
+        if artifact.is_file():
+            rows = [json.loads(line) for line in artifact.read_text("utf-8").splitlines() if line.strip()]
+            train = [row for row in rows if row["split"] == "train"]
+            val = [row for row in rows if row["split"] == "val"]
+            test = [row for row in rows if row["split"] == "test"]
+            dataset_sha = json.loads((ROOT / "data" / "manifest.json").read_text("utf-8")).get("sha256")
+        else:
+            def lines(path):
+                result = []
+                for raw in Path(path).read_text("utf-8-sig", errors="ignore").splitlines():
+                    for sentence in re.split(r"(?<=[。！？])", raw.strip()):
+                        sentence = sentence.strip()
+                        if 20 <= len(sentence) <= 120 and not sentence.startswith(("#", "|", "**")):
+                            result.append(sentence)
+                return result
 
-        human = []
-        for path in Path(human_dir).rglob("*.md"):
-            if "正文" not in path.parts:
-                continue
-            human.extend(lines(path))
-        machine = lines(Path(machine_file))
-        random.Random(0).shuffle(human)
-        random.Random(1).shuffle(machine)
-        n = min(len(human), 300)
-        feedback_path = ROOT / "output" / "labels" / "quality.jsonl"
-        accepted, rejected = [], []
-        if feedback_path.is_file():
-            for line in feedback_path.read_text("utf-8").splitlines():
-                if line.strip():
-                    item = json.loads(line)
-                    (accepted if item.get("label") == "good" else rejected).append(item["text"])
-        positives = human[:n] + accepted
-        machine_slice = machine[: max(1, n // 3)]
-        degraded = [degrade(text) for text in human[: n - len(machine_slice)]]
-        negatives = machine_slice + degraded + rejected
-        random.Random(3).shuffle(negatives)
-        negatives = negatives[:n]
-        rows = [(text, "good") for text in positives] + [(text, "bad") for text in negatives]
-        random.Random(2).shuffle(rows)
-        cut = int(len(rows) * 0.8)
-        train, test = rows[:cut], rows[cut:]
+            human = []
+            for path in Path(human_dir).rglob("*.md"):
+                if "正文" in path.parts:
+                    human.extend(lines(path))
+            machine = lines(machine_file)
+            random.Random(0).shuffle(human)
+            n = min(len(human), 300)
+            data = [(text, "good") for text in human[:n]] + \
+                   [(degrade(text), "bad") for text in human[:n]] + \
+                   [(text, "bad") for text in machine[: max(1, n // 3)]]
+            random.Random(2).shuffle(data)
+            cut1, cut2 = int(len(data) * 0.7), int(len(data) * 0.85)
+            train = [{"text": t, "label": y} for t, y in data[:cut1]]
+            val = [{"text": t, "label": y} for t, y in data[cut1:cut2]]
+            test = [{"text": t, "label": y} for t, y in data[cut2:]]
+            dataset_sha = None
 
         tokenizer = None
-        token_path = Path("F:/models/deepseek-r1-1.5b-tokenizer.json")
+        token_path = Path(os.environ.get("AI_DACAO_TOKENIZER", "output/models/tokenizer.json"))
         if token_path.is_file():
             from paixu.textgen.tokenizer import get_tokenizer
             tokenizer = get_tokenizer(str(token_path))
+
+        def score(model, rows):
+            return round(sum(model.classify(row["text"])[0] == row["label"] for row in rows) / max(1, len(rows)), 3)
 
         candidates, best = {}, None
         for mode in ("char", "token", "ast", "hybrid"):
             classifier = NeuralIntentClassifier(num_classes=2, intents=["good", "bad"],
                                                feature_mode=mode, tokenizer=tokenizer)
-            classifier.train([text for text, _ in train], [label for _, label in train],
+            classifier.train([row["text"] for row in train], [row["label"] for row in train],
                              epochs=epochs, verbose=False)
-            correct = sum(1 for text, label in test if classifier.classify(text)[0] == label)
-            accuracy = round(correct / len(test), 3) if test else None
+            accuracy = score(classifier, val)
             key = f"mlp:{mode}"
             candidates[key] = accuracy
-            if best is None or (accuracy or 0) > (best[1] or 0):
+            if best is None or accuracy > best[1]:
                 best = (key, accuracy, classifier)
         from easy_ai.ai.linear import LinearTextClassifier
         for mode in ("token", "hybrid"):
             classifier = LinearTextClassifier(feature_mode=mode, tokenizer=tokenizer)
-            classifier.fit([text for text, _ in train], [label for _, label in train])
-            correct = sum(1 for text, label in test if classifier.classify(text)[0] == label)
-            accuracy = round(correct / len(test), 3) if test else None
+            classifier.fit([row["text"] for row in train], [row["label"] for row in train])
+            accuracy = score(classifier, val)
             key = f"linear:{mode}"
             candidates[key] = accuracy
-            if best is None or (accuracy or 0) > (best[1] or 0):
+            if best is None or accuracy > best[1]:
                 best = (key, accuracy, classifier)
 
-        try:
-            import numpy as np
-            from easy_ai.ai.calibration import apply_temperature, fit_temperature, operating_threshold
-            probs = np.asarray([best[2].predict_proba(text) for text, _ in test])
-            labels = np.asarray([0 if label == "good" else 1 for _, label in test])
-            best[2].temperature = fit_temperature(probs, labels)
-            calibrated = apply_temperature(probs, best[2].temperature)
-            operating = operating_threshold(calibrated, labels, 0.9)
-            best[2].accept_threshold = operating["threshold"]
-            best[2].escalate_threshold = round(operating["threshold"] * 0.7, 3)
-            best[2].operating = operating
-        except Exception:
-            best[2].temperature = 1.0
-
+        test_accuracy = score(best[2], test)
         from easy_ai.ai.model_store import load_current, load_meta, save
-
         model_dir = ROOT / "output" / "models" / "peasy"
         baseline = load_meta(model_dir)
-        promoted = True
-        if baseline and baseline.get("label_mode") == "quality" and (best[1] or 0) < (baseline.get("accuracy") or 0):
+        promote = True
+        if baseline and baseline.get("label_mode") == "quality" and baseline.get("test_accuracy") is not None and test_accuracy < baseline["test_accuracy"]:
             loaded = load_current(model_dir, ROOT)
             if loaded is not None:
                 self.reviewer = loaded
-                promoted = False
-        if promoted:
+                promote = False
+        if promote:
             best[2]._tokenizer = None
             meta = save(best[2], model_dir, {
-                "mode": best[0], "accuracy": best[1], "candidates": candidates,
-                "samples": len(rows), "test": len(test), "label_mode": "quality",
-                "temperature": getattr(best[2], "temperature", 1.0),
-                "accept_threshold": getattr(best[2], "accept_threshold", 0.75),
-                "escalate_threshold": getattr(best[2], "escalate_threshold", 0.55),
-                "operating": getattr(best[2], "operating", {}),
-                "parent": (baseline or {}).get("version"),
+                "mode": best[0], "accuracy": best[1], "test_accuracy": test_accuracy,
+                "candidates": candidates, "samples": len(rows), "train": len(train),
+                "val": len(val), "test": len(test), "label_mode": "quality",
+                "dataset_sha256": dataset_sha, "parent": (baseline or {}).get("version"),
             })
             self.reviewer = best[2]
         else:
             meta = baseline
-        return {"samples": len(rows), "test": len(test), "accuracy": best[1],
-                "best_mode": best[0], "candidates": candidates, "label_mode": "quality",
-                "promoted": promoted, "baseline": (baseline or {}).get("accuracy"),
+        return {"samples": len(rows), "train": len(train), "val": len(val), "test": len(test),
+                "val_accuracy": best[1], "test_accuracy": test_accuracy, "best_mode": best[0],
+                "candidates": candidates, "label_mode": "quality", "promoted": promote,
+                "baseline_test": (baseline or {}).get("test_accuracy"),
                 "version": meta.get("version")}
 
     def add_feedback(self, role: str = "good", limit: int = 5) -> dict:

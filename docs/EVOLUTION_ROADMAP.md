@@ -201,3 +201,26 @@ evolve 动作 **`promote_accept`**。
 - test 121 条单次切分，阈值本身也有方差；
 - 质量正样本仍少，coverage 只有 37%；
 - native 多模态后端仍是占位。
+
+
+## 十三、P1 第七轮：数据 artifact + 独立 holdout（对标 llamafarm-forge）
+
+新增 `tools/build_dataset.py`：
+
+- 产出 `data/train.jsonl` 与 `data/manifest.json`；
+- 按文本 hash 固定切分 **train 506 / val 103 / test 89**；
+- 金标文本从训练集剔除，避免泄漏；
+- 来源分 human / degraded / machine / feedback。
+
+训练改为只消费 artifact：
+
+- 候选模型在 **val** 上选型；
+- 最终分数在 **test** 上报（当前 test_accuracy **0.876**，val 0.864）；
+- 晋级比较 baseline 的 `test_accuracy`，不同口径不比较；
+- meta 记录 dataset_sha256。
+
+与 llamafarm-forge 的差距：
+
+- 已有「评估驱动晋级 + 回滚」；
+- 仍缺自动数据生成/增强与训练任务编排；
+- 与 emotion-llm-lab 的双仓隔离只做到「数据 artifact 隔离」，未拆物理仓。
