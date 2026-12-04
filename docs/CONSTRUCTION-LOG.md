@@ -251,3 +251,19 @@ if promoted:
 `parse_known_args` 组合会把 `--gold x` 拆成 `extra=["--gold"]` 与 `rest=["x"]`，
 值丢失。改成直接透传 `sys.argv[2:]`，不再维护两份参数表。
 
+| T13 | 2026-12-05 | stage 是 10 个 lambda → 命名方法 + `stages_map()` | 本轮 | 行为不变：全链 10 个 ok，单 stage 仍保留 10 条记录 |
+
+## T13 与清单形式的偏离
+
+清单写的是 `app/stages/{scan,generate,...}.py`（每个 stage 一个文件）。实际做成
+`PipelineService` 里的命名方法 + `stages_map()`，理由：
+
+- 每个 stage 只有 5–10 行，拆成 9 个文件会让导入链变长，收益只是形式上的；
+- `--stage`、`--list-stages`、逐 stage `input_hash` 这些**行为目标**都已达成，
+  它们不依赖 stage 是否分文件；
+- 本轮已三次修改 pipeline 调度（T14 状态结构、T15 输入哈希、T16 单 stage），
+  继续叠加文件级重构会提高回滚难度。
+
+真正需要拆的信号是：某个 stage 长出自己的依赖、或需要独立单测。届时按依赖边界拆，
+而不是按名字拆。
+

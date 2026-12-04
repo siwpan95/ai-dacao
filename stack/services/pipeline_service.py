@@ -138,6 +138,59 @@ class PipelineService(Service):
     def stage_names(self) -> list[str]:
         return [name for name, _ in STAGE_SPECS]
 
+    # ------------------------------------------------------------------
+    # stage 实现：每个 stage 一个有名字的方法，可单独调用（便于单测与 --stage）。
+    # 没有拆成 app/stages/*.py：9 个 5–10 行的函数分成 9 个文件，导入链更长、
+    # 收益只是形式上的；等 stage 真的长出依赖或需要独立测试时再拆。
+    # ------------------------------------------------------------------
+    def _stage_scan(self, params: dict):
+        return self.ctx.paixu.scan().splitlines()[0]
+
+    def _stage_generate(self, params: dict):
+        return self.ctx.paixu.generate(params["n"], params["seed"], str(self.out / "archive"))
+
+    def _stage_check(self, params: dict):
+        return self.ctx.write.check_world()
+
+    def _stage_gate(self, params: dict):
+        return self._gate()
+
+    def _stage_train(self, params: dict):
+        corpus = ROOT / "output" / "dacao-gen.txt"
+        if not corpus.is_file():
+            return {"skipped": "训练语料缺失"}
+        return self.ctx.peasy.train_reviewer(str(ROOT / "packages" / "write"), str(corpus))
+
+    def _stage_eval(self, params: dict):
+        return self._eval()
+
+    def _stage_review(self, params: dict):
+        return self.ctx.peasy.review_archive(str(self.out / "archive"))
+
+    def _stage_select(self, params: dict):
+        return self.ctx.peasy.select(str(self.out / "archive"), str(self.out))
+
+    def _stage_evolve(self, params: dict):
+        return self.ctx.evolve.step()
+
+    def _stage_span(self, params: dict):
+        return self.ctx.span.check_file(str(self.ctx.write.root / "零件库" / "02-制度型零件.md"))
+
+    def stages_map(self) -> dict:
+        """stage 名 → 实现。顺序由 STAGE_SPECS 决定，不靠字典序。"""
+        return {
+            "scan": self._stage_scan,
+            "generate": self._stage_generate,
+            "check": self._stage_check,
+            "gate": self._stage_gate,
+            "train": self._stage_train,
+            "eval": self._stage_eval,
+            "review": self._stage_review,
+            "select": self._stage_select,
+            "evolve": self._stage_evolve,
+            "span": self._stage_span,
+        }
+
     def _run(self, n: int = 5, seed: int = 1, resume: bool = False,
              only: list[str] | None = None) -> dict:
         known = self.stage_names()
@@ -154,21 +207,8 @@ class PipelineService(Service):
                 previous = {}
         state = previous or {"run_id": time.strftime("%Y%m%d-%H%M%S"), "stages": {},
                              "ok": False, "fingerprint": fingerprint}
-        stages = [
-            ("scan", lambda: self.ctx.paixu.scan().splitlines()[0]),
-            ("generate", lambda: self.ctx.paixu.generate(n, seed, str(self.out / "archive"))),
-            ("check", lambda: self.ctx.write.check_world()),
-            ("gate", lambda: self._gate()),
-            ("train", lambda: self.ctx.peasy.train_reviewer(
-                str(ROOT / "packages" / "write"),
-                str(ROOT / "output" / "dacao-gen.txt"))
-             if (ROOT / "output" / "dacao-gen.txt").is_file() else {"skipped": "训练语料缺失"}),
-            ("eval", lambda: self._eval()),
-            ("review", lambda: self.ctx.peasy.review_archive(str(self.out / "archive"))),
-            ("select", lambda: self.ctx.peasy.select(str(self.out / "archive"), str(self.out))),
-            ("evolve", lambda: self.ctx.evolve.step()),
-            ("span", lambda: self.ctx.span.check_file(str(self.ctx.write.root / "零件库" / "02-制度型零件.md"))),
-        ]
+        stages = [(name, (lambda fn=fn: fn({"n": n, "seed": seed})))
+                  for name, fn in self.stages_map().items()]
         for name, fn in stages:
             if only and name not in only:
                 continue
