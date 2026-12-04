@@ -14,3 +14,19 @@
 {"id":"g014","text":"她走了。他坐下。天黑了。灯亮了。饭凉了。","label":"bad","source":"flat_sentences","split":"gold"}
 {"id":"g015","text":"这个方案我们需要拉齐一下颗粒度，打通底层逻辑，形成闭环，赋能业务，沉淀方法论。","label":"bad","source":"jargon_slop","split":"gold"}
 {"id":"g016","text":"第一步第二步第三步第四步第五步第六步第七步第八步第九步第十步。","label":"bad","source":"enumeration_slop","split":"gold"}
+{"id":"g017","text":"院子里那棵枣树今年没结果，叶子却长得密。他搬了把椅子坐在树下，直到日影挪过墙头。","label":"good","source":"handwritten","split":"gold"}
+{"id":"g018","text":"信是早上到的，邮戳糊了一半。她拆开看了两行，又折回去，放进抽屉最底下。","label":"good","source":"handwritten","split":"gold"}
+{"id":"g019","text":"面馆的灯管闪了两下才亮。老板把菜单推过来，塑料封皮上有一层薄薄的油。","label":"good","source":"handwritten","split":"gold"}
+{"id":"g020","text":"他沿着河走，鞋底沾了泥。对岸有人在放风筝，线放得很长，风却不太稳。","label":"good","source":"handwritten","split":"gold"}
+{"id":"g021","text":"车站的钟慢了五分钟。她看了两次，还是把票攥在手里，站在检票口旁边等。","label":"good","source":"handwritten","split":"gold"}
+{"id":"g022","text":"厨房的窗没关严，风把挂历吹得翻了一页。母亲伸手按住，顺手把边角抹平。","label":"good","source":"handwritten","split":"gold"}
+{"id":"g023","text":"他把旧收音机拆开，零件排在桌上。找了半天，才发现是电池仓里的一根线断了。","label":"good","source":"handwritten","split":"gold"}
+{"id":"g024","text":"楼下的小孩在练跳绳，绳子打在地上，一下一下。天快黑了，他还没数到一百。","label":"good","source":"handwritten","split":"gold"}
+{"id":"g025","text":"这个项目我们要打通底层逻辑，拉齐颗粒度，形成闭环，赋能生态，沉淀一套可复用的方法论。","label":"bad","source":"jargon_slop","split":"gold"}
+{"id":"g026","text":"第一步调研第二步分析第三步设计第四步开发第五步测试第六步上线第七步复盘第八步优化。","label":"bad","source":"enumeration_slop","split":"gold"}
+{"id":"g027","text":"他走进屋里然后坐下然后拿起杯子然后喝了一口然后放下然后看向窗外然后叹了口气。","label":"bad","source":"connector_slop","split":"gold"}
+{"id":"g028","text":"今天很开心。今天很开心。今天很开心。今天很开心。今天很开心。今天很开心。","label":"bad","source":"repetition","split":"gold"}
+{"id":"g029","text":"她说这个事情吧就是说怎么说呢就是那个意思你懂吧反正就是那样然后你看着办吧。","label":"bad","source":"filler_slop","split":"gold"}
+{"id":"g030","text":"天黑了灯亮了人走了屋子空了桌子还在椅子还在杯子还在。","label":"bad","source":"flat_sentences","split":"gold"}
+{"id":"g031","text":"产品经理又加了一个需求，开发又改了一版，测试又提了一个 bug，老板又开了一个会。","label":"bad","source":"template_slop","split":"gold"}
+{"id":"g032","text":"我们需要在认知层面拉齐，在战略层面协同，在执行层面闭环，在组织层面沉淀，在生态层面赋能。","label":"bad","source":"jargon_slop","split":"gold"}
