@@ -19,3 +19,20 @@ def acceptable(text: str) -> bool:
     if text.count("。") + text.count("！") + text.count("？") == 0:
         return False
     return True
+
+# 非叙事文件：目录是「正文」，内容却是施工规格 / 台账 / 模板 / 报告。
+# 实测 `蜀山/正文/` 的 98 个文件里混着 `_正文施工规格-V3-卷三.md`、`回填台账-卷一.md`、
+# `机制台账.md` —— 它们的句子被当成叙事抽进训练集与金标。
+# 判定标准只有一条：这条文本会不会出现在读者看到的小说里？
+NON_NARRATIVE_MARKERS = (
+    "施工规格", "施工单", "台账", "模板", "索引", "报告", "清单", "说明",
+    "登记表", "分类表", "审计", "复盘", "指南", "规范", "字段", "契约",
+)
+
+
+def is_narrative_name(path) -> bool:
+    """按文件名判断是否为叙事正文。不读内容，只看名字里的用途标记。"""
+    name = path.stem
+    if name.startswith("_"):
+        return False
+    return not any(marker in name for marker in NON_NARRATIVE_MARKERS)
