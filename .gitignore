@@ -18,4 +18,4 @@ eval/gold.v2.jsonl
 eval/gold-candidates.jsonl
 
 # 提交信息临时文件
-.tmp_msg.txt
+.tmp_msg*.txt
