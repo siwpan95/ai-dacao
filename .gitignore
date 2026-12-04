@@ -10,3 +10,6 @@ release/
 packages/*/build/
 packages/*/dist/
 packages/*/.venv/
+
+# 施工临时脚本（不入库）
+.tmp*/
