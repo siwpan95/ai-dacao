@@ -138,7 +138,7 @@ class PeasyService(Service):
         v2 = ROOT / "eval" / "gold.v2.jsonl"
         return v2 if v2.is_file() else ROOT / "eval" / "gold.jsonl"
 
-    def _gold(self) -> dict:
+    def _gold(self, version: str | None = None) -> dict:
         """跑一次金标，拿当前现役模型的真实指标。
 
         为什么用子进程而不是 import：eval_gold 里带着「金标 → 指标」的完整口径
@@ -146,10 +146,12 @@ class PeasyService(Service):
         """
         import subprocess
 
+        args = [sys.executable, str(ROOT / "tools" / "eval_gold.py"),
+                "--gold", str(self.gold_path()), "--no-report"]
+        if version:
+            args += ["--model-version", version]
         result = subprocess.run(
-            [sys.executable, str(ROOT / "tools" / "eval_gold.py"),
-             "--gold", str(self.gold_path()), "--no-report"],
-            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
+            args, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         for line in reversed((result.stdout or "").splitlines()):
             if line.startswith("{"):
@@ -165,8 +167,15 @@ class PeasyService(Service):
             for item in os.environ.get("AI_DACAO_MODES", ",".join(DEFAULT_MODES)).split(",")
             if item.strip()
         )
-        result = self.quality.train(str(dataset), {"epochs": epochs, "modes": list(modes)})
+        # promote=never：候选只落 versions/，不动 current。
+        # 晋级由本仓用金标决定 —— peasy 内部的「不低于历史最优 test」是棘轮，
+        # 会让任何改进都上不了线（历史最优永远来自同一份数据）。
+        result = self.quality.train(
+            str(dataset),
+            {"epochs": epochs, "modes": list(modes), "promote": "never"},
+        )
         metrics = result.get("metrics") or {}
+        candidate = result.get("version", "")
 
         # 晋升否决：peasy 的 train() 用验证集择优，而验证集来自同一份构造数据集，
         # 与金标不同源。实测出现过「val 0.874 / test 0.888 但金标 0.781 → 0.750」的晋级，
@@ -176,8 +185,8 @@ class PeasyService(Service):
         # （约 2.5 条样本）分不清是改进还是抖动。容差取 0.005 时实测放行过一次
         # +0.008 的晋级，等于让噪声改模型。金标扩到 300 条后可收到 0.01。
         rejected = None
-        if result.get("promoted"):
-            after = self._gold()
+        if candidate and candidate != before.get("model_version"):
+            after = self._gold(candidate)
             delta = after.get("accuracy", 0.0) - before.get("accuracy", 0.0)
             history = self._candidates()
 
@@ -195,7 +204,7 @@ class PeasyService(Service):
                 decision = "promoted" if stable else "held"
 
             record = {
-                "version": result.get("version"),
+                "version": candidate,
                 "gold": after.get("accuracy"),
                 "delta": round(delta, 3),
                 "decision": decision,
@@ -203,18 +212,22 @@ class PeasyService(Service):
             }
             self._record_candidate(record)
 
-            if decision == "held":
-                from easy_ai.packs.quality.model_store import rollback
+            if decision == "promoted":
+                from easy_ai.packs.quality.model_store import promote as promote_version
 
-                rolled = rollback(MODEL_DIR)
+                promote_version(MODEL_DIR, candidate)
+                result["promoted"] = True
+                result["promoted_version"] = candidate
+            else:
+                # 候选留在 versions/，现役不动。不是回滚 —— 从来没有改过 current。
                 rejected = {
                     "reason": "提升幅度不足且未连续三次优于现役",
                     "before_accuracy": before.get("accuracy"),
                     "after_accuracy": after.get("accuracy"),
                     "delta": round(delta, 3),
                     "before_version": before.get("model_version"),
-                    "after_version": after.get("model_version"),
-                    "rolled_back_to": (rolled or {}).get("version"),
+                    "candidate_version": candidate,
+                    "kept": "candidate in versions/, current unchanged",
                 }
                 result["promoted"] = False
                 result["rejected_by_gold"] = rejected

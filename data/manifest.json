@@ -1,15 +1,15 @@
 {
- "generated_at": "2026-12-04 18:22:59",
+ "generated_at": "2026-12-05 02:03:51",
  "counts": {
-  "train": 506,
-  "val": 103,
-  "test": 89
+  "train": 839,
+  "val": 199,
+  "test": 156
  },
- "sha256": "4d7cd98eb989e23a",
+ "sha256": "57df6d12f7d3da13",
  "sources": {
-  "human": 299,
+  "human": 600,
   "degraded": 299,
-  "machine": 100,
-  "feedback": 0
+  "machine": 293,
+  "feedback": 2
  }
 }

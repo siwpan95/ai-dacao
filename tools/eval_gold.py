@@ -120,6 +120,8 @@ def main() -> int:
     parser.add_argument("--baseline", default=None, help="与基线报告比较；劣化则退出码 1，口径不同则 2")
     parser.add_argument("--write-baseline", default=None, help="把本次结果写成基线文件")
     parser.add_argument("--no-report", action="store_true", help="不落盘到 output/eval")
+    parser.add_argument("--model-version", default=None,
+                        help="评测指定版本（versions/ 下的 pkl），默认评现役")
     args = parser.parse_args()
     rows = load_gold(Path(args.gold))
     if args.check_only:
@@ -127,25 +129,41 @@ def main() -> int:
                           "bad": sum(r["label"] == "bad" for r in rows)}, ensure_ascii=False))
         return 0
 
-    model = load_current(ROOT / "output" / "models" / "peasy", ROOT)
+    model_dir = ROOT / "output" / "models" / "peasy"
+    if args.model_version:
+        from easy_ai.packs.quality.model_store import load_version
+
+        model = load_version(model_dir, args.model_version)
+        if model is None:
+            print(f"指定版本不存在：{args.model_version}", file=sys.stderr)
+            return 2
+    else:
+        model = load_current(model_dir, ROOT)
     if model is None:
         print("no current model; run pipeline first", file=sys.stderr)
         return 2
-    meta = load_meta(ROOT / "output" / "models" / "peasy") or {}
-    # tokenizer 由环境变量提供，不烤盘符。未设置时不注入——
-    # 这意味着 hybrid 模式会退回模型自带的 char 特征，指标口径随之变化，
-    # 所以显式打一条 stderr 提示，避免「跑了但不知道跑的是哪套特征」。
-    # 默认用仓内词表：评测口径必须可复现，不能依赖某个盘上的文件。
-    # 环境变量仍可覆盖（换模型/做对照实验时用）。
-    token_path = os.environ.get("AI_DACAO_TOKENIZER") or str(
-        ROOT / "vendor" / "tokenizer" / "deepseek-r1-1.5b.json"
-    )
+    meta = load_meta(model_dir) or {}
+    if args.model_version:
+        meta = {**meta, "version": args.model_version}
+    # tokenizer 由 manifest 的 spec 决定，不由评测脚本猜。
+    #
+    # 之前是「只要模型是 token/hybrid 就注入仓内 GGUF 词表」，结果是
+    # **训练用 char、评测用 GGUF**，特征口径不一致，金标分数被系统性压低。
+    # 现在按 spec 走：char → 不注入（用模型自带的字符特征）；file → 按记录的路径与哈希加载。
+    # 环境变量 `AI_DACAO_TOKENIZER` 仍可强制覆盖，用于对照实验。
+    spec = (meta.get("tokenizer") or {})
+    spec_kind = str(spec.get("kind") or "char")
     mode = getattr(model, "_feature_mode", "char")
+    token_path = os.environ.get("AI_DACAO_TOKENIZER")
+    if not token_path and spec_kind == "file" and spec.get("path"):
+        token_path = spec["path"]
+    if not token_path and spec_kind == "char":
+        token_path = None
     # 口径必须写进报告：同一个模型在有/无 tokenizer 下 ECE 差 0.03，
     # 而这不是模型变化，是特征口径变化。报告里不带这一项，两次结果就没法比。
     tokenizer_tag = "none"
-    if mode in ("token", "hybrid"):
-        if token_path and Path(token_path).is_file():
+    if mode in ("token", "hybrid") and token_path:
+        if Path(token_path).is_file():
             from paixu.textgen.tokenizer import get_tokenizer
             model._tokenizer = get_tokenizer(str(token_path))
             digest = hashlib.sha256(Path(token_path).read_bytes()).hexdigest()[:12]
@@ -153,8 +171,7 @@ def main() -> int:
             print(f"[eval] tokenizer={token_path} ({tokenizer_tag})", file=sys.stderr)
         else:
             print(
-                f"[eval] 警告：模型特征模式为 {mode}，但未设置 AI_DACAO_TOKENIZER；"
-                "本次评测退回 char 特征，指标与历史报告不可直接比较",
+                f"[eval] 警告：spec 指向 {token_path} 但文件不存在；改用模型自带 char 特征",
                 file=sys.stderr,
             )
 
