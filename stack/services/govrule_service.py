@@ -18,7 +18,8 @@ class GovruleService(Service):
         self.rules = cfg.get("rules", "rules")
 
     def available(self) -> bool:
-        return (self.root / "pyproject.toml").is_file()
+        import importlib.util
+        return importlib.util.find_spec("govrule") is not None or (self.root / "pyproject.toml").is_file()
 
     def status(self) -> dict:
         return {"available": self.available(), "root": str(self.root),
@@ -26,7 +27,7 @@ class GovruleService(Service):
 
     def run(self) -> dict:
         if not self.available():
-            return {"verdict": "Skip", "reason": "govrule 未安装或路径不存在"}
+            return {"verdict": "Skip", "reason": "govrule 未安装；pip install govrule 或配置 root"}
         result = subprocess.run(
             [sys.executable, "-m", "govrule", "run", "--rules", self.rules, "--root", "."],
             cwd=self.root, capture_output=True, text=True, encoding="utf-8", errors="replace",

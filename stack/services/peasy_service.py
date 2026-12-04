@@ -67,7 +67,9 @@ class PeasyService(Service):
                     item = json.loads(line)
                     (accepted if item.get("label") == "good" else rejected).append(item["text"])
         positives = human[:n] + accepted
-        negatives = [degrade(text) for text in human[:n]] + rejected
+        machine_slice = machine[: max(1, n // 3)]
+        degraded = [degrade(text) for text in human[: n - len(machine_slice)]]
+        negatives = machine_slice + degraded + rejected
         random.Random(3).shuffle(negatives)
         negatives = negatives[:n]
         rows = [(text, "good") for text in positives] + [(text, "bad") for text in negatives]

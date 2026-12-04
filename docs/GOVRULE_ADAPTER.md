@@ -12,7 +12,7 @@
 | 层 | 做法 | 状态 |
 |---|---|---|
 | L1 契约 | 仓根 `agent.contract.yml` 声明 role/entrypoint/verification | 已加 |
-| L2 适配器 | `stack/services/govrule_service.py`：subprocess 调 `python -m govrule run` | 已加，默认不挂载 |
+| L2 适配器 | `stack/services/govrule_service.py`：subprocess 调 `python -m govrule run`；`pip install govrule` 后自动可用 | 已加，默认不挂载 |
 | L3 判据 | 特殊规则留在 govrule；ai-dacao 只消费 verdict | 不合并 |
 
 ## 四值映射
@@ -27,6 +27,7 @@
 ## 为什么不做硬依赖
 
 - govrule 未安装时 ai-dacao 仍应能跑（`available=False → Skip`）；
+- 已加 optional extra：`pip install -e ".[govrule]"`；
 - 规则解释权单点归 govrule，ai-dacao 不复制 DSL；
 - CI 不拉 govrule 仓库，避免跨仓耦合；
 - 需要时在 cordis.yml 手动加：

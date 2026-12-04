@@ -33,7 +33,15 @@ class PipelineService(Service):
         os.replace(temp, target)
 
     def _fingerprint(self, n: int, seed: int) -> str:
-        return hashlib.sha1(f"{n}:{seed}".encode()).hexdigest()[:12]
+        digest = hashlib.sha1(f"{n}:{seed}".encode())
+        gold = ROOT / "eval" / "gold.jsonl"
+        if gold.is_file():
+            digest.update(gold.read_bytes())
+        try:
+            digest.update(subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT).strip())
+        except Exception:
+            digest.update(b"no-git")
+        return digest.hexdigest()[:12]
 
     def _eval(self) -> dict:
         result = subprocess.run([sys.executable, str(ROOT / "tools" / "eval_gold.py")],

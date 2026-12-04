@@ -53,8 +53,10 @@ def main() -> int:
     pred = probs.argmax(axis=1)
     accuracy = float((pred == labels).mean())
     good_mask = labels == 0
-    precision = float((pred[good_mask] == 0).mean()) if good_mask.any() else 0.0
-    recall = float((pred[good_mask] == 0).sum() / good_mask.sum()) if good_mask.any() else 0.0
+    true_positive = int(((pred == 0) & (labels == 0)).sum())
+    false_positive = int(((pred == 0) & (labels == 1)).sum())
+    precision = true_positive / max(1, true_positive + false_positive)
+    recall = true_positive / max(1, int(good_mask.sum()))
     reject = [rule_signal(row["text"])["reject"] for row in rows]
     system_pred = np.asarray([1 if flag else int(p) for flag, p in zip(reject, pred)])
     system_accuracy = float((system_pred == labels).mean())
