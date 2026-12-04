@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "peasy.report.v1",
+  "description": "output/eval/<date>-<model>.json。tokenizer 必填：口径不同不可比较。",
+  "type": "object",
+  "required": [
+    "gold",
+    "accuracy",
+    "precision_good",
+    "recall_good",
+    "ece",
+    "model_version",
+    "tokenizer"
+  ],
+  "properties": {
+    "gold": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "accuracy": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "precision_good": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "recall_good": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "ece": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "rule_reject": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rule_reject_precision": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "system_accuracy": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "model_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "best_mode": {
+      "type": "string"
+    },
+    "tokenizer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dataset_sha256": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string"
+    }
+  }
+}

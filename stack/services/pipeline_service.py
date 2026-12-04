@@ -26,6 +26,11 @@ class PipelineService(Service):
         self.out = Path((config or {}).get("out", "output/pipeline")).resolve()
 
     def _save(self, state: dict) -> None:
+        # 落盘前过契约：state.json 是所有 stage 的交接面，写坏了后面的 resume 就是错的。
+        # 默认只告警（改造期兼容旧结构），PEASY_STRICT=1 时抛错终止。
+        from contracts import guard
+
+        guard("pipeline-state", state)
         self.out.mkdir(parents=True, exist_ok=True)
         target = self.out / "state.json"
         temp = self.out / "state.json.tmp"

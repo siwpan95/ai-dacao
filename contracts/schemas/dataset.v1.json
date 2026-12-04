@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "peasy.dataset.v1",
+  "description": "data/train.jsonl 每行。split 由 build_dataset 按 sha256 分桶，不是随机划分。",
+  "type": "object",
+  "required": [
+    "text",
+    "label",
+    "source"
+  ],
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "label": {
+      "type": "string",
+      "enum": [
+        "good",
+        "bad"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "human",
+        "degraded",
+        "machine",
+        "feedback"
+      ]
+    },
+    "split": {
+      "type": "string",
+      "enum": [
+        "train",
+        "val",
+        "test"
+      ]
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    }
+  }
+}

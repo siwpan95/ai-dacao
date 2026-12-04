@@ -35,6 +35,16 @@ def main() -> int:
         sources.append({"kind": "gold", "path": "eval/gold.jsonl",
                         "count": len(gold.read_text("utf-8").splitlines()), "sha256": digest(gold)})
     ledger = {"generated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "sources": sources}
+
+    # 写前过契约：台账是「数据从哪来、什么许可」的唯一凭据，字段漂移比缺数据更麻烦。
+    import sys as _sys
+
+    if str(ROOT) not in _sys.path:
+        _sys.path.insert(0, str(ROOT))
+    from contracts import guard
+
+    guard("ledger", ledger)
+
     target = ROOT / "data" / "ledger.json"
     target.parent.mkdir(exist_ok=True)
     target.write_text(json.dumps(ledger, ensure_ascii=False, indent=1), encoding="utf-8")

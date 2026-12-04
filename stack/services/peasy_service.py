@@ -156,14 +156,12 @@ class PeasyService(Service):
         chosen = [row for row in rows if row.get("role") in ("top", "audit")][:limit]
         target = ROOT / "output" / "labels" / "quality.jsonl"
         target.parent.mkdir(parents=True, exist_ok=True)
+        from contracts import guard
+
         with target.open("a", encoding="utf-8") as handle:
             for row in chosen:
-                handle.write(
-                    json.dumps(
-                        {"text": row["text"], "label": "good" if role == "good" else "bad",
-                         "source": "human_feedback"},
-                        ensure_ascii=False,
-                    )
-                    + "\n"
-                )
+                record = {"text": row["text"], "label": "good" if role == "good" else "bad",
+                          "source": "human_feedback"}
+                guard("label", record)
+                handle.write(json.dumps(record, ensure_ascii=False) + "\n")
         return {"added": len(chosen), "path": str(target)}

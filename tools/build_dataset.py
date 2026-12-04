@@ -81,8 +81,17 @@ def main() -> int:
                 "sources": {source: sum(row["source"] == source for row in rows)
                             for source in ("human", "degraded", "machine", "feedback")}}
     (ROOT / "data" / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
+    # 写完立刻校验：数据集是所有下游指标的源头，坏一行会让整个评测失真。
+    import sys as _sys
+
+    if str(ROOT) not in _sys.path:
+        _sys.path.insert(0, str(ROOT))
+    from contracts import guard, guard_file
+
+    guard("dataset-manifest", manifest)
+    problems = guard_file("dataset", str(target))
     print(json.dumps(manifest, ensure_ascii=False))
-    return 0
+    return 0 if not problems else 1
 
 
 if __name__ == "__main__":

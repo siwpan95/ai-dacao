@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "peasy.pipeline-state.v1",
+  "description": "output/pipeline/state.json。status/started/ended 为 T14 新增，当前可缺。",
+  "type": "object",
+  "required": [
+    "run_id",
+    "fingerprint",
+    "stages",
+    "ok"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fingerprint": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "stages": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "ok",
+          "ms"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "ok",
+              "failed",
+              "skipped"
+            ]
+          },
+          "started": {
+            "type": "string"
+          },
+          "ended": {
+            "type": "string"
+          },
+          "ms": {
+            "type": "number",
+            "minimum": 0
+          },
+          "result": {},
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

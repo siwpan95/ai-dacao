@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "peasy.selected.v1",
+  "description": "output/pipeline/selected.jsonl。生成器元数据（id/ts/template/slots）一并保留。",
+  "type": "object",
+  "required": [
+    "text",
+    "peasy",
+    "confidence",
+    "role",
+    "p_good"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "ts": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "fingerprint": {
+      "type": "string"
+    },
+    "template": {
+      "type": "string"
+    },
+    "skeleton": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "slots": {
+      "type": "object"
+    },
+    "peasy": {
+      "type": "string",
+      "enum": [
+        "good",
+        "bad"
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "p_good": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "accept",
+        "audit",
+        "negative",
+        "top"
+      ]
+    }
+  }
+}

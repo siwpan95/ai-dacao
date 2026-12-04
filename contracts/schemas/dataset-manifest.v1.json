@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "peasy.dataset-manifest.v1",
+  "description": "data/manifest.json。dataset_sha256 用于 resume 判断与基线对账。",
+  "type": "object",
+  "required": [
+    "generated_at",
+    "counts",
+    "sha256",
+    "sources"
+  ],
+  "properties": {
+    "generated_at": {
+      "type": "string"
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "train",
+        "val",
+        "test"
+      ],
+      "properties": {
+        "train": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "val": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "test": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "sources": {
+      "type": "object"
+    }
+  }
+}
