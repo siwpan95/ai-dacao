@@ -28,7 +28,9 @@ class PaixuService(Service):
             + (["--archive", archive] if archive else []),
             cwd=self.root, capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
-        return result.stdout.strip().splitlines()[-1] if result.stdout.strip() else result.stderr[-200:]
+        if result.returncode != 0:
+            raise RuntimeError(f"generate failed ({result.returncode}): {result.stderr[-200:]}")
+        return result.stdout.strip().splitlines()[-1] if result.stdout.strip() else ""
 
     def auto_review(self, archive: str, model: str, out: str) -> dict:
         result = subprocess.run(
@@ -36,4 +38,6 @@ class PaixuService(Service):
              "--ledger", f"{out}/ledger.jsonl", "--parked", f"{out}/parked.jsonl"],
             cwd=self.root, capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
-        return json.loads(result.stdout) if result.stdout.strip() else {"error": result.stderr[-300:]}
+        if result.returncode != 0:
+            raise RuntimeError(f"auto_review failed ({result.returncode}): {result.stderr[-200:]}")
+        return json.loads(result.stdout) if result.stdout.strip() else {}

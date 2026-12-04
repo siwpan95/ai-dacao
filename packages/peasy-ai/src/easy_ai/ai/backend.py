@@ -30,7 +30,8 @@ class NativeBackend:
     name = "native"
 
     def __init__(self, endpoint: str | None = None):
-        self.endpoint = endpoint
+        import os
+        self.endpoint = endpoint or os.environ.get("AI_DACAO_NATIVE_ENDPOINT")
 
     def available(self) -> bool:
         return bool(self.endpoint)
@@ -40,6 +41,11 @@ class NativeBackend:
 
 
 def route(backend, text: str, accept: float = 0.75, escalate: float = 0.55) -> Decision:
+    from .rules import rule_signal
+
+    signal = rule_signal(text)
+    if signal["reject"] and backend.name == "peasy":
+        return Decision("reject", "bad", 0.0, backend.name)
     if not backend.available():
         return Decision("escalate", "unknown", 0.0, backend.name)
     label, confidence = backend.classify(text)

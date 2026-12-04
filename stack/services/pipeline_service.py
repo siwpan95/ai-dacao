@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import time
@@ -23,7 +24,13 @@ class PipelineService(Service):
 
     def _save(self, state: dict) -> None:
         self.out.mkdir(parents=True, exist_ok=True)
-        (self.out / "state.json").write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+        target = self.out / "state.json"
+        temp = self.out / "state.json.tmp"
+        temp.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+        os.replace(temp, target)
+
+    def _fingerprint(self, n: int, seed: int) -> str:
+        return hashlib.sha1(f"{n}:{seed}".encode()).hexdigest()[:12]
 
     def _gate(self) -> dict:
         result = self.ctx.write.full_check()
@@ -32,10 +39,14 @@ class PipelineService(Service):
         return result
 
     def run(self, n: int = 5, seed: int = 1, resume: bool = False) -> dict:
+        fingerprint = self._fingerprint(n, seed)
         previous = {}
         if resume and (self.out / "state.json").is_file():
             previous = json.loads((self.out / "state.json").read_text("utf-8"))
-        state = previous or {"run_id": time.strftime("%Y%m%d-%H%M%S"), "stages": {}, "ok": False}
+            if previous.get("fingerprint") != fingerprint:
+                previous = {}
+        state = previous or {"run_id": time.strftime("%Y%m%d-%H%M%S"), "stages": {},
+                             "ok": False, "fingerprint": fingerprint}
         stages = [
             ("scan", lambda: self.ctx.paixu.scan().splitlines()[0]),
             ("generate", lambda: self.ctx.paixu.generate(n, seed, str(self.out / "archive"))),

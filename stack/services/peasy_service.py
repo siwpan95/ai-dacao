@@ -31,8 +31,10 @@ class PeasyService(Service):
         try:
             from easy_ai.ai.neural import NeuralIntentClassifier
 
+            from easy_ai.ai.backend import NativeBackend
             return {"available": True, "backend": NeuralIntentClassifier.__name__,
-                    "reviewer": self.reviewer is not None}
+                    "reviewer": self.reviewer is not None,
+                    "native": NativeBackend().available()}
         except Exception as exc:  # noqa: BLE001
             return {"available": False, "error": str(exc)[:160]}
 
@@ -186,7 +188,7 @@ class PeasyService(Service):
         if self.reviewer is None:
             return {"skipped": "reviewer 未训练"}
         rows = self._rows(archive)
-        counts = {"good": 0, "bad": 0, "accept": 0, "audit": 0, "negative": 0}
+        counts = {"good": 0, "bad": 0, "accept": 0, "audit": 0, "negative": 0, "reject": 0}
         for row in rows:
             from easy_ai.ai.decision import decide
             label, confidence = self.reviewer.classify(row.get("text", ""))
@@ -199,6 +201,10 @@ class PeasyService(Service):
             return {"skipped": "reviewer 未训练"}
         scored = []
         for row in self._rows(archive):
+            from easy_ai.ai.rules import rule_signal
+            if rule_signal(row.get("text", "")).get("reject"):
+                selected.append({**row, "peasy": "rule_reject", "confidence": 0.0, "role": "negative"})
+                continue
             label, confidence = self.reviewer.classify(row.get("text", ""))
             from easy_ai.ai.decision import decide
             p_good = confidence if label == "good" else 1 - confidence
