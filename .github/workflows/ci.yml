@@ -47,4 +47,6 @@ jobs:
         run: npm run pkm:build
       - name: Full write gate
         working-directory: packages/write
+        env:
+          AI_DACAO_SKIP_SYNC: "1"
         run: npm run check

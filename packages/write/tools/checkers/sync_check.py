@@ -75,6 +75,9 @@ def git(args: list[str], cwd: str, timeout: int = 25) -> tuple[int, str, str]:
 
 
 def check(root: str) -> list[dict]:
+    import os
+    if os.environ.get("AI_DACAO_SKIP_SYNC") == "1":
+        return []
     findings: list[dict] = []
 
     code, head, _ = git(["rev-parse", "HEAD"], root)

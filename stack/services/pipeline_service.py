@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 from cordis import Service
+from stack.services.lock import PipelineLock
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -39,6 +40,10 @@ class PipelineService(Service):
         return result
 
     def run(self, n: int = 5, seed: int = 1, resume: bool = False) -> dict:
+        with PipelineLock(self.out / "state.lock"):
+            return self._run(n, seed, resume)
+
+    def _run(self, n: int = 5, seed: int = 1, resume: bool = False) -> dict:
         fingerprint = self._fingerprint(n, seed)
         previous = {}
         if resume and (self.out / "state.json").is_file():
