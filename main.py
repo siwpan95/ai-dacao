@@ -60,6 +60,14 @@ async def run(args) -> int:
         print(result)
         return 0 if result.get("added") else 1
 
+    if args.command == "eval":
+        result = subprocess.run([sys.executable, str(ROOT / "tools" / "eval_gold.py"), *args.rest])
+        return result.returncode
+
+    if args.command == "ledger":
+        result = subprocess.run([sys.executable, str(ROOT / "tools" / "ledger.py")])
+        return result.returncode
+
     if args.command == "route":
         print(ctx.peasy.route(args.text))
         return 0
@@ -98,7 +106,10 @@ def cli() -> int:
     bench = sub.add_parser("bench")
     bench.add_argument("--data", required=True)
     bench.add_argument("--pretrain", default="output/pretrain")
-    return asyncio.run(run(parser.parse_args()))
+    namespace, extra = parser.parse_known_args()
+    if namespace.command == "eval":
+        namespace.rest = extra
+    return asyncio.run(run(namespace))
 
 
 if __name__ == "__main__":

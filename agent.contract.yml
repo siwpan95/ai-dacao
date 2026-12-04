@@ -1,0 +1,9 @@
+# agent 总控契约：内容质量路由与流水线
+schema: agent-entry-contract/v1
+repo: ai-dacao
+role: 内容质量路由/流水线（peasy 快筛 + 规则门 + 可选 govrule 裁判）
+entrypoint: python main.py status
+verification: python main.py eval
+controlled_by: agent
+owns: 质量路由逻辑/训练与模型注册/数据台账
+forbids: 会话总控/govrule DSL 解释权/外部仓库状态管理

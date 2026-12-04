@@ -199,6 +199,7 @@ class PeasyService(Service):
     def select(self, archive: str, out: str, min_confidence: float = 0.6) -> dict:
         if self.reviewer is None:
             return {"skipped": "reviewer 未训练"}
+        selected = []
         scored = []
         for row in self._rows(archive):
             from easy_ai.ai.rules import rule_signal
@@ -212,7 +213,6 @@ class PeasyService(Service):
             scored.append(({**row, "peasy": label, "confidence": round(confidence, 3), "p_good": round(p_good, 3)}, role))
         top_n = max(1, len(scored) // 10)
         top_ids = {id(row) for row, _ in sorted(scored, key=lambda item: -item[0]["p_good"])[:top_n]}
-        selected = []
         for row, role in scored:
             if role == "negative" and id(row) in top_ids:
                 role = "top"

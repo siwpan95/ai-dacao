@@ -11,6 +11,22 @@ class PipelineLock:
         self.path = Path(path)
         self.fd = None
 
+    @staticmethod
+    def _alive(pid: int) -> bool:
+        if os.name != "nt":
+            os.kill(pid, 0)
+            return True
+        import ctypes
+        handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+        if not handle:
+            return False
+        try:
+            code = ctypes.c_ulong()
+            ctypes.windll.kernel32.GetExitCodeProcess(handle, ctypes.byref(code))
+            return code.value == 259  # STILL_ACTIVE
+        finally:
+            ctypes.windll.kernel32.CloseHandle(handle)
+
     def acquire(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         for attempt in range(2):
@@ -22,16 +38,23 @@ class PipelineLock:
             except FileExistsError:
                 try:
                     pid = int(self.path.read_text("utf-8").splitlines()[0])
-                    os.kill(pid, 0)
+                    if not self._alive(pid):
+                        raise ProcessLookupError(pid)
                 except (OSError, ValueError, IndexError):
                     self.path.unlink(missing_ok=True)
                     continue
                 raise RuntimeError(f"pipeline 已在运行（pid={pid}）")
 
     def release(self) -> None:
-        if self.fd is not None:
-            os.close(self.fd)
-            self.fd = None
+        if self.fd is None:
+            return
+        os.close(self.fd)
+        self.fd = None
+        try:
+            owner = int(self.path.read_text("utf-8").splitlines()[0])
+        except (OSError, ValueError, IndexError):
+            owner = os.getpid()
+        if owner == os.getpid():
             self.path.unlink(missing_ok=True)
 
     def __enter__(self):

@@ -1,0 +1,73 @@
+先更正我上一轮的一句判断：说「没有金标集」已经过时了。当前 master 已经补上 eval/gold.jsonl、tools/eval_gold.py 的阈值门（准确率 ≥0.75、ECE ≤0.35）、tools/ledger.py 台账和 CI 的 schema 校验，提交信息里那笔「固定金标集+质量门+数据台账」是真的。下面按当前源码逐文件核对，专挑硬的。
+
+（说明：页面渲染会给 [ 加转义反斜杠，正则里的 \[。！？\] 不是源码 bug，别误伤；以下只写与渲染无关、能稳定复现的问题。）
+
+P0：会直接错
+
+1. Windows 上进程锁会杀掉持锁进程 — stack/services/lock.py
+
+os.kill(pid, 0) 想做「探活」，但 Windows 下 signal 0 不是 POSIX 的 null signal，CPython 会走 TerminateProcess(pid, 0) 直接终止目标 。这仓明显在 Windows 开发（G:/、F:/），所以第二次跑 pipeline 时不是报「已在运行」，而是把第一次的进程干掉、删锁、自己继续；并发保护失效且带误杀。CI 全跑 ubuntu-latest，永远测不到。
+
+→ 改法：Windows 分支用 ctypes + OpenProcess/GetExitCodeProcess，或干脆用 msvcrt.locking；顺带给 release() 加「锁文件里 pid 必须是自己」再 unlink，避免 A 释放掉 B 的锁。
+
+2. route() 在 reviewer 已加载时返回 None — peasy_service.py
+
+整个函数体只有 if self.reviewer is None: 分支里有 return。训练过或 status 之后 reviewer 非空，python main.py route --text ... 会打印 None 且 main.py 无条件 return 0。契约里设计的 fast_accept / review / escalate 在这一路径上完全没执行。
+
+3. select() 的规则拒绝分支用了未初始化的 selected — peasy_service.py
+
+if rule_signal(...).get("reject"): selected.append(...) 出现在 selected = [] 之前；任一文本命中硬拒绝就是 UnboundLocalError。更关键的是被拒样本被 continue 掉、没进 scored，最终 selected.jsonl 里恰恰丢了最该留存的负样本，而 review_archive 又单独统计了 negative —— 进化环读到的角色分布和真实样本对不上。
+
+4. 评审器根本没学「机器生成文本」 — peasy_service.py:train_reviewer
+
+machine = lines(Path(machine_file)) 算完就再没用过。pipeline 传进去的是 output/dacao-gen.txt，但 positives = human[:n] + accepted、negatives = degrade(human[:n]) + rejected。也就是说这个「质量评审器」学的是「人写 vs 人写被机械破坏」，从没见过生成文本。STATUS_REPORT 里 601 条（300+300+1）也印证了这点。
+
+P1：数字不可信 / 门禁可被绕过
+
+5. 负样本构造导致准确率虚高：负样本是正样本的一一对应退化（打乱句序、去标点、重复尾巴），随机 80/20 切分后同一原文的正负变体极可能分落训练/测试两侧。模型只要学会「有没有重复尾巴」就能拿高分，测的不是质量。
+
+6. 模型选择、温度、阈值全在同一份 test 上做：4 个 MLP + 2 个 linear 挑最高分，随后 fit_temperature 与 operating_threshold 又用同一批 labels 拟合，最后把这个分数写进 meta 当验收值。等于在测试集上调参再报测试集成绩；且 except Exception: temperature=1.0 会静默吞掉校准失败，阈值退回默认 0.75/0.55 却毫无提示。
+
+7. eval_gold.py 的 precision_good 算错了：precision = (pred[good_mask]==0).mean() 和 recall = (...)sum()/good_mask.sum() 是同一个式子，字段重复，真正的 precision（预测为 good 里真 good 的比例）没算。
+
+8. 门禁口径可被规则层刷分：system_pred 把 rule_signal 拒绝的样本一律记成 bad，用 system_accuracy 而非 accuracy 判门；规则覆盖越多，模型越差也可能过线。
+
+9. 质量门实际上不在 CI：output/ 被 .gitignore，CI 上没有 current.pkl，所以 eval_gold.py 只能跑 --check-only（return 0）。CI 的 smoke 只验 schema，pipeline 全链路（train/review/select/evolve）零覆盖 —— 仓库里写着红线「任何更新必须过 gate」，但 gate 只在本地手动跑时生效。
+
+10. fingerprint 只含 n:seed：改了训练代码、换了基座、扩了 gold 集，--resume 仍跳过已 ok 的 train/eval 阶段，拿旧分数当新验收。评测闸门最怕这个。
+
+P2：工程一致性
+
+• main.py 注册了 eval、ledger 两个子命令，run() 里没有对应分支，一律落到 return 2，无任何输出。
+
+• train_reviewer 里写死 F:/models/deepseek-r1-1.5b-tokenizer.json，完全没读 AI_DACAO_TOKENIZER；README 声称「可覆盖」只对 SpanService 成立。cordis.yml 里也带 F:/。换机后训练会静默退化到非 token 特征。
+
+• pyproject.toml 的 packages 只有 stack/stack.services，packages/paixu 和 packages/peasy-ai 靠 sys.path.insert 硬塞。pip install .（非 -e）后 ai-dacao 命令必崩于 import。
+
+• 三处服务清单各自为政：cordis.yml 6 个、main.py 的 SERVICE_IDS 6 个但顺序不同、stack/main.py --demo 只列 4 个 —— 与注释「配置树是唯一清单」相悖。
+
+• bench 把 cwd 切到 packages/paixu，但 --pretrain 默认 output/pretrain 是相对路径，从根目录按 README 传参会被解析到子目录下。
+
+• pipeline 的 check 阶段只调用 check_world() 并打印，不做任何断言；有判据的是另一个 gate 阶段。而 main.py check 命令又靠 "0 ERROR" in text and "通过" in text 判成功，full_check 靠 "错误 0" + "PASS" —— 中文输出改个措辞，门禁就全绿或全红。
+
+• status 里的 span(sample) 只校验 02-制度型零件.md 一个文件，peasy.available 只代表 import 成功，都不代表系统健康。
+
+• add_feedback 把 top 和 audit 混在一起按同一 role 全量标 good/bad（标 bad 时等于把模型认为最好的样本打成负例），且 append 无去重，多跑几次同一批样本在 quality.jsonl 里反复膨胀。
+
+• model_store.save() 用秒级时间戳做版本号，同秒两次保存会覆盖同名 pkl，rollback() 按 parent 拼文件名可能回到错误版本；current.pkl 是 pickle，sha256 只防篡改不防「本地被替换成可执行的 pkl」。
+
+• JSONL 读取全程裸 json.loads，任一坏行让 review/select/evolve 一起崩；selected.jsonl 用 write_text 直接覆盖，不像 state.json 那样原子替换。
+
+最小修复顺序
+
+1. 先修 1/2/3 三个必然出错的路径，并补一个「rule_reject 分支」的单测 —— 目前 CI 的 pytest 只跑 packages/paixu/tests，peasy 服务层零测试。
+
+2. 把 machine 语料真正接入训练集，负样本改成独立来源的真实低质样本，训练/验证/测试三份切开，gold 集与训练样本做去重校验。
+
+3. 修 precision_good，fingerprint 加入代码版本 + gold 集 sha256 + 数据版本，让 --resume 遇到变更自动失效。
+
+4. 把 eval_gold.py 的真实阈值门搬进 CI（CI 里跑一次轻量训练产出模型，或提交一个固定的 baseline 模型制品），否则红线只是文档。
+
+5. 最后再谈 evolve —— 它现在 step() 只记 evolution.json、明确「不改权重」，取名「进化环」容易让读代码的人高估进度。
+
+骨架其实立得住：原子写 state、白名单挂载、版本回滚、哈希校验都是正经做法，docs/EVOLUTION_ROADMAP.md 里的红线（小样本点估计不 promotion、evaluator 不可被优化器修改）写得比代码清醒。问题几乎全部集中在评审器自己的评测回路——它负责给全流水线判质量，但它自己的分数目前还不能信。这恰好也是上一轮说的「闸门」问题，只是这次落到了具体函数上。
