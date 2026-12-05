@@ -1,5 +1,5 @@
 {
-  "_scope": "仓库相对路径 + 机器无关口径。原版本写死 G:\\repos\\...，G 盘移除后失效；2026-12-05 改为相对路径。哈希与时点数值仍为原训练机实测，换机需复测。",
+  "_scope": "非本机产物记录。该模型（20261205-185630）权重不在本机（output/ 被 gitignore），0.848 无法本机复现，只能按 docs/QUALITY-MODEL.md 重训后复测。本机现役模型见 docs/QUALITY-MODEL-STATUS.md（20261205-181734 / v1 32 条 / 0.9062）。原版本写死 G:\\repos\\...，G 盘移除后已改为仓库相对路径。",
   "dataset": "data/quality/train_gen.jsonl",
   "dataset_sha256": "1259b83b12a69e8b3ddbca6cb1da1be2b647f405eca4cc72df683f3b33ac0d00",
   "gold": "eval/gold.v2.jsonl",
