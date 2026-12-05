@@ -57,7 +57,8 @@ def ece(probs, labels, bins: int = 10) -> float:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--peasy-src", default=None)
-    ap.add_argument("--gold", default=str(ROOT / "eval" / "gold.jsonl"))
+    ap.add_argument("--gold", default=str(ROOT / "eval" / "gold.v3.jsonl"),
+                    help="默认 v3（83 条）；旧基线用 --gold eval/gold.jsonl（32 条）")
     ap.add_argument("--min-accuracy", type=float, default=0.75)
     ap.add_argument("--sweep-thresholds", action="store_true")
     ap.add_argument("--no-report", action="store_true")
@@ -74,6 +75,11 @@ def main() -> int:
 
     gold_path = Path(args.gold).resolve()
     rows = [json.loads(l) for l in gold_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    # 先把实际条数与分布打出来：交接文档曾把 83 行写成「200 条 good」，
+    # 不打印就只能继续靠转述。
+    from collections import Counter as _Counter
+    print(f"[eval] gold={gold_path.name} n={len(rows)} "
+          f"labels={dict(_Counter(r.get('label') for r in rows))}", file=sys.stderr)
     for row in rows:
         if row.get("label") not in ("good", "bad") or not row.get("text"):
             print(f"gold 行缺 label/text: {row.get('id')}", file=sys.stderr)
@@ -102,6 +108,17 @@ def main() -> int:
     precision_good = round(correct_good / max(1, pred_good), 4)
     recall_good = round(correct_good / max(1, true_good), 4)
 
+    # macro-F1：v3 是 good 30 / bad 53，只看 accuracy 会被 bad 主导。
+    def _f1(positive: str) -> float:
+        tp = sum(1 for g, p in zip(golds, preds) if g == positive and p == positive)
+        fp = sum(1 for g, p in zip(golds, preds) if g != positive and p == positive)
+        fn = sum(1 for g, p in zip(golds, preds) if g == positive and p != positive)
+        precision = tp / (tp + fp) if tp + fp else 0.0
+        recall = tp / (tp + fn) if tp + fn else 0.0
+        return 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+
+    macro_f1 = round((_f1("good") + _f1("bad")) / 2, 4)
+
     if args.sweep_thresholds:
         lines = ["threshold  auto  coverage  precision  wrong  escalated",
                  "---------  ----  --------  ---------  -----  ---------"]
@@ -121,6 +138,9 @@ def main() -> int:
         "accuracy": accuracy,
         "precision_good": precision_good,
         "recall_good": recall_good,
+        "macro_f1": macro_f1,
+        "gold_file": gold_path.name,
+        "labels": dict(__import__("collections").Counter(golds)),
         "ece": ece([c if p == "good" else 1 - c for c, p in zip(confs, preds)],
                    [1 if g == "good" else 0 for g in golds]),
         "model_version": service.version,
