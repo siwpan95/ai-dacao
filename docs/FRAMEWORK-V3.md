@@ -921,3 +921,86 @@ HuggingFace 直连与 `nlp.stanford.edu` 都不通（`curl` 返回 000），只�
 | stanza | **否** | 代码就绪、模型已下、`resources.json` 未对上 |
 | ltp | 否 | 许可不允许（商用付费），不作为推荐 |
 
+## 二十、Stanza 打通：三个外部 provider 齐了
+
+### 卡点的真正原因
+
+上一节说「`resources.json` 手写两种结构都不对，止损」。这轮读了 stanza 源码，
+真因不是结构猜错，而是**这个文件本来就不该手写**：
+
+```python
+# stanza/resources/common.py:533
+resources_url = f'{resources_url}/resources_{resources_version}.json'
+request_file(resources_url, resources_filepath, ...)
+```
+
+它从 `https://raw.githubusercontent.com/stanfordnlp/stanza-resources/main/resources_1.15.0.json`
+下载，是整个 286 种语言的处理器的索引（541 KB）。手写一份「只登记 zh-hans」
+的迷你版，缺了它做依赖解析时要的字段（`default_processors`、`packages` 等）。
+
+**正确做法是拿到官方那份文件，不是自己造。**
+
+### 网络实测
+
+| 源 | 状态 |
+|---|---|
+| `huggingface.co` | 000（不通） |
+| `nlp.stanford.edu` | 000（不通） |
+| `raw.githubusercontent.com` | 000（不通） |
+| **`hf-mirror.com`** | **200** |
+| **`ghproxy.net`（GitHub 反代）** | **200** |
+
+模型包从 `hf-mirror` 下（720 MB → 解压 880 MB），
+`resources.json` 从 `ghproxy.net` 下（541 KB）。
+
+### 加载验证
+
+```
+他/PRON 把/ADP 册子/NOUN 放/VERB 在案/VERB 上/ADP ，/PUNCT 翻到/VERB 第三/NUM 页/NOUN 。/PUNCT
+```
+
+`册子`、`翻到`、`第三` 都成词了 —— 分词粒度比 hanlp 明显更接近词。
+
+### 三方对比（26 条样本 / 271 token）
+
+| provider | 可用 | token | UNK% | split | 与 rule 一致 | 许可 |
+|---|---|---|---|---|---|---|
+| rule | 是 | 271 | 8.9% | 0 | 1.000 | 自有 |
+| hanlp | 是 | 271 | 5.5% | 132 | 0.701 | 中文模型仅供研究 |
+| **stanza** | **是** | 271 | **1.5%** | **162** | **0.646** | **Apache-2.0** |
+| ltp | 否 | — | — | — | — | 商用付费 |
+
+标签分布：
+
+```
+rule  : n 60, v 50, w 46, UNK 24, q 19, u 17, r 16, m 11
+hanlp : v 74, n 65, w 46, m 17, r 16, d 15, u 14, UNK 15
+stanza: v 78, n 68, w 56, r 19, m 15, p  9, d  8, a  7
+```
+
+### 三条结论
+
+**1. stanza 的 UNK 最低（1.5%），且许可最宽松。** 这两点合起来说明：
+它是三个外部方案里唯一「既能用又能商用」的。
+
+**2. split 更高（162 vs hanlp 132），但这不是缺点。** split 数衡量的是
+「外部切分与字级 L1 的错位程度」。stanza 分词更接近词，自然与字级边界错位更多。
+投影层按 L1 边界切开，标记 `split=True`，标签照用 —— 这条路径就是为了这种情况设计的。
+
+**3. 三个 provider 的 v/n 比例一致地偏离规则版。**
+rule `n 60 / v 50`、hanlp `v 74 / n 65`、stanza `v 78 / n 68`。
+两家外部模型都判出更多动词 —— 印证了规则版「把动词当名词」的系统性偏差，
+也印证了自动词表那 1,254 个 `n` 的可疑。
+
+### 现在的定位
+
+| provider | 定位 |
+|---|---|
+| rule | 默认（零依赖、确定性、可回归） |
+| stanza | **推荐的外部首选**（Apache-2.0，UNK 最低） |
+| hanlp | 对照（许可限制商用） |
+| ltp | 不推荐（商用付费） |
+
+config 里仍是 `pos: rule`。换 stanza 需要改 `annotate.pos` 并跑一遍
+`compare_providers.py` 看差异 —— 一致率 0.646 意味着换过去会改变约 35% 的标签。
+

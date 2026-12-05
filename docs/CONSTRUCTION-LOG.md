@@ -704,4 +704,19 @@ main.py eval --gold gold.v2     → v2 金标 125 条：accuracy 0.672（v2 未�
   卡在 `resources.json` —— 这是 stanza 登记处理器用的，手写两种结构都不对（KeyError / ValueError）
   - 猜了 30 分钟，**停在这里不继续猜**；正解是拿一份 stanza 自己生成的样例来抄
   - 手写的那份已删掉，避免下次误以为「配置写好了只是没生效」
+- **Stanza 打通**（真因不是「结构猜错」，是 `resources.json` 本来就不该手写）
+  - stanza 从 `raw.githubusercontent.com/stanfordnlp/stanza-resources/main/resources_1.15.0.json`
+    下这份 541 KB 的索引（286 种语言的处理器清单），手写迷你版缺 `default_processors`/`packages`
+  - 网络实测：HF / nlp.stanford.edu / raw.githubusercontent 全 000；
+    **hf-mirror 200、ghproxy.net 200**。模型走前者、索引走后者
+  - 加载验证：`他/PRON 把/ADP 册子/NOUN 放/VERB 在案/VERB 上/ADP` —— 分词比 hanlp 更接近词
+- **三方对比（271 token）**：rule UNK 8.9% / hanlp 5.5% / **stanza 1.5%**；
+  split 0 / 132 / **162**；与 rule 一致率 1.000 / 0.701 / **0.646**
+  - stanza 的 split 更高不是缺点：它分词更接近词，与字级 L1 错位自然更多，投影层按 L1 切开即可
+  - 三家 v/n 一致偏离规则版（n60/v50 → v74/n65 → v78/n68），印证规则版把动词当名词的系统性偏差
+  - 定位：stanza = 推荐的外部首选（Apache-2.0 + UNK 最低）；hanlp = 对照；ltp = 不推荐
+- **参考资料归档**：`docs/reference/2026-12-05/`（猜想.txt / 训练路线研究 48KB / 骨架 zip 已解压）
+  - 附 README 写明来源、性质（参考不入代码路径）、与本仓 train_lm.py 的差异
+  - 没把骨架并进 tools/：本仓 train_lm.py 已在跑且有基线，换骨架等于把已验证的换成未验证的
+  - zip 内文件名是 GBK，`zipfile` 按 cp437 解成乱码，需 `encode('cp437').decode('gbk')` 转回
 
