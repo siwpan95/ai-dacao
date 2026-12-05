@@ -109,6 +109,17 @@
 - [ ] **T4-4 方法论资产物理上提（M3，结构变更）**
   ⏳ 待逐项确认：移到 `packages/methods/`，先复制不删 + 双跑验引用。
 
+- [x] **T4-5 修 index 迁移漏改（status 报 FileNotFoundError）**
+  T2-2 把索引移到 `output/pkm/` 后，只改了 write 包内消费方，漏了
+  `stack/services/write_service.py`（仓根）、`packages/paixu/stack/services/write_service.py`、
+  `tools/kb_ask.py` 三处 —— 补上「优先新位置、回退旧位置」。
+  验收：`main.py status` **退出码 0，四行全打印，peasy.available=True，model_version=20261205-222003**。
+
+- [x] **T4-6 契约冒烟缺依赖时给可操作提示**
+  原状：`E:/Python314` 未装 peasy-ai → `ModuleNotFoundError` 裸 Traceback，看不出装什么。
+  修复：前置检查 + 三种修法提示（pip install -e / .[peasy] / PYTHONPATH），退出码 2。
+  验收：无依赖时给提示并退 2；带 `PYTHONPATH=<PEASY_SRC>` 时「六个方法齐、两种 transport 一致」通过。
+
 ## P3 · 本次会话收尾
 
 - [x] **T3-1 README 口径同步**
@@ -139,4 +150,5 @@
 | 2026-12-05 23:10 | T3-2 假阳性根因修复，闸门首次 ERROR 0 | c6cddf8 |
 | 2026-12-05 23:20 | T4-1 方法论资产梳理（六断点） | aa43561 |
 | 2026-12-05 23:28 | T4-2 注册表 METHODS.md + 路径门禁（PASS） | 331428a |
-| 2026-12-05 23:36 | T4-3 路径 A 扩到 12 步（填充+润色兜底） | 本次提交 |
+| 2026-12-05 23:36 | T4-3 路径 A 扩到 12 步（填充+润色兜底） | b490668 |
+| 2026-12-05 23:48 | T4-5/T4-6 修 index 漏改与冒烟提示，status 恢复 | 本次提交 |

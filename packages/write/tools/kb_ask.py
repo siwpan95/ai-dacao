@@ -16,7 +16,9 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
-INDEX = ROOT / "PKM" / "index.json"
+# 索引缓存 2026-12-05 起落 output/pkm/；回退旧位置兼容未重建的他机状态。
+_CACHE = ROOT / "output" / "pkm" / "index.json"
+INDEX = _CACHE if _CACHE.is_file() else ROOT / "PKM" / "index.json"
 MAX_SNIPPET = 240
 
 

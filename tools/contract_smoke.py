@@ -102,6 +102,24 @@ def main() -> int:
     parser.add_argument("--transport", choices=("in_process", "stdio", "both"), default=None)
     args = parser.parse_args()
 
+    # 依赖前置检查：缺 easy_ai 时给可操作提示，不要抛裸 Traceback。
+    # 2026-12-05〔本机 @SIWPAN〕实测：E:/Python314 未装 peasy-ai 时，
+    # 脚本直接 ModuleNotFoundError（堆栈停在 adapters/quality_inproc.py），
+    # 看不出「装什么、装到哪」。契约冒烟本身没问题 —— 带上
+    # PYTHONPATH=<peasy-ai>/src 即可全通过，所以这里只补提示，不改逻辑。
+    try:
+        import easy_ai  # noqa: F401
+    except ModuleNotFoundError:
+        print(
+            "缺 easy_ai（peasy-ai 未装到当前解释器）。三种修法任选：\n"
+            "  1) pip install -e <PEASY_SRC>            # 推荐，装完直接跑本脚本\n"
+            "  2) pip install -e \".[peasy]\"             # 在仓根装 extra（拉 PyPI 版）\n"
+            "  3) PYTHONPATH=<PEASY_SRC> python tools/contract_smoke.py   # 不装，临时挂路径\n"
+            "其中 <PEASY_SRC> 是 peasy-ai 独立仓的 src 目录。",
+            file=sys.stderr,
+        )
+        return 2
+
     targets = (["in_process", "stdio"] if args.transport == "both"
                else [args.transport] if args.transport else [None])
     results = {}

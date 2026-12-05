@@ -17,7 +17,11 @@ class WriteService(Service):
         self.root = (base / (config or {}).get("root", "../write")).resolve()
 
     def summary(self) -> dict:
-        index = json.loads((self.root / "PKM" / "index.json").read_text("utf-8"))
+        # 索引缓存 2026-12-05 起落 output/pkm/（PKM/ 只放知识资产）；
+        # 保留旧路径回退，兼容他机未重建的状态。
+        cache = self.root / "output" / "pkm" / "index.json"
+        legacy = self.root / "PKM" / "index.json"
+        index = json.loads((cache if cache.is_file() else legacy).read_text("utf-8"))
         return index.get("summary", {})
 
     def kb(self, query: str) -> str:
