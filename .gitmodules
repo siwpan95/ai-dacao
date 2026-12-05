@@ -1,0 +1,3 @@
+[submodule "packages/write"]
+	path = packages/write
+	url = https://gitee.com/siwpan98/ai-dacao-write.git

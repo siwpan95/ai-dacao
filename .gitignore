@@ -27,3 +27,6 @@ packages/write/PKM/graph.json
 packages/write/PKM/02-索引/标签索引.jsonl
 eval/gold.nonshared.jsonl
 eval/gold.nonshared.final.jsonl
+
+# 旧仓 git bundle 回退源（46MB），2026-12-06 移至 ../_archive-ai-dacao/bundles
+bundles/

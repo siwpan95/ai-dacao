@@ -17,12 +17,16 @@ class WriteService(Service):
         self.root = (base / (config or {}).get("root", "../write")).resolve()
 
     def summary(self) -> dict:
-        # 索引缓存 2026-12-05 起落 output/pkm/（PKM/ 只放知识资产）；
-        # 保留旧路径回退，兼容他机未重建的状态。
+        # 索引缓存 2026-12-05 起落 output/pkm/（PKM/ 只放知识资产）；旧路径保留回退。
+        # 2026-12-06：write 拆为 submodule 后，**全新 clone 既无缓存也无旧索引**
+        # （output/ 被 ignore），此处不再抛 FileNotFoundError，而是返回空摘要并给提示。
         cache = self.root / "output" / "pkm" / "index.json"
         legacy = self.root / "PKM" / "index.json"
-        index = json.loads((cache if cache.is_file() else legacy).read_text("utf-8"))
-        return index.get("summary", {})
+        for path in (cache, legacy):
+            if path.is_file():
+                return json.loads(path.read_text("utf-8")).get("summary", {})
+        return {"docs": 0, "total_links": 0,
+                "_hint": "索引未建立：在 packages/write 下跑 npm run pkm:build"}
 
     def kb(self, query: str) -> str:
         result = subprocess.run(
