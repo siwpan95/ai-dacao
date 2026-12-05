@@ -219,8 +219,15 @@ def main() -> int:
         if (step + 1) % steps_per_epoch == 0 or step + 1 == total_steps:
             val = evaluate(model, val_data, args.batch, args.ctx, args.device)
             model.train()
+            # ln(V) 是「完全瞎猜」的交叉熵：均匀分布在 V 个 token 上。
+            # 只看 loss 3.2 不知道好坏，看它相对 ln(V) 降了多少才知道学到没有。
+            # P0 判据：降到 ln(V) 的一半以下。
+            baseline = math.log(vocab)
+            ratio = val / baseline
+            mark = "达标" if ratio <= 0.5 else "未达"
             print(f"epoch {step // steps_per_epoch + 1} 结束  val loss {val:.3f}  "
-                  f"perplexity {math.exp(val):.1f}")
+                  f"perplexity {math.exp(val):.1f}  "
+                  f"ln(V) {baseline:.2f}  降到 {ratio:.1%}（P0 ≤50% {mark}）")
 
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -236,6 +243,11 @@ def main() -> int:
         "params": params,
     }, checkpoint)
     print(f"checkpoint → {checkpoint}")
+    baseline = math.log(vocab)
+    final = evaluate(model, val_data, args.batch, args.ctx, args.device)
+    print(f"最终 val loss {final:.3f}  ln(V) {baseline:.2f}  "
+          f"占比 {final / baseline:.1%}（P0 判据 ≤50% "
+          f"{'通过' if final / baseline <= 0.5 else '未通过'}）")
 
     if args.sample:
         from paixu.textgen.tokenizer import Tokenizer

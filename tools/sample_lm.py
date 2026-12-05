@@ -45,6 +45,25 @@ def main() -> int:
         return 2
     payload = torch.load(path, map_location="cpu", weights_only=False)
     config = payload["config"]
+
+    # 词表版本断言：checkpoint 里存了 vocab_sha256，与当前词表不一致就拒绝加载。
+    # 不做这一步的话，词表一改（哪怕只多一个 token），id 到字符的映射就整体错位，
+    # 而模型照常输出 —— 采样出来的全是乱码，但不会报任何错。
+    saved_sha = payload.get("vocab_sha256") or ""
+    vocab_path = payload.get("vocab_path") or ""
+    if saved_sha and vocab_path:
+        import hashlib
+
+        current = pathlib.Path(vocab_path)
+        if current.is_file():
+            digest = hashlib.sha256(current.read_bytes()).hexdigest()
+            if digest != saved_sha:
+                print(f"词表与 checkpoint 不一致，拒绝加载：\n"
+                      f"  checkpoint 记录 {saved_sha[:16]}…\n"
+                      f"  当前词表     {digest[:16]}…（{current}）\n"
+                      f"词表变了就必须重训，否则 id→字符 映射整体错位。",
+                      file=sys.stderr)
+                return 2
     new_to_old = payload["new_to_old"]
     old_to_new = {int(old): int(new) for new, old in new_to_old.items()}
 
