@@ -155,6 +155,9 @@ def main() -> int:
     parser.add_argument("--sample", type=int, default=3, help="训练后采样几条")
     parser.add_argument("--seed", type=int, default=1337)
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--resume", default="", help="从 checkpoint 续训（恢复权重+优化器+rng）")
+    parser.add_argument("--probe", action="store_true",
+                        help="只算一次固定 batch 的 loss 后退出（用于验证续训是否跳变）")
     args = parser.parse_args()
 
     torch.manual_seed(args.seed)
@@ -178,6 +181,33 @@ def main() -> int:
     split = int(len(data) * 0.95)
     train_data, val_data = data[:split], data[split:]
 
+    # probe 模式的 batch 必须**固定**：用 val_data 的第一段，不取随机索引。
+    # 否则「续训前后 loss 对比」比的是两组不同样本，什么结论都得不出来。
+    if args.probe:
+        if not args.resume:
+            print("--probe 必须配合 --resume 使用", file=sys.stderr)
+            return 2
+        payload = torch.load(args.resume, map_location="cpu", weights_only=False)
+        if payload["config"]["vocab"] != vocab:
+            print(f"词表规模不一致：checkpoint {payload['config']['vocab']} / 当前 {vocab}",
+                  file=sys.stderr)
+            return 2
+        model = GPT(vocab, payload["config"]["n_layer"], payload["config"]["n_head"],
+                    payload["config"]["n_embd"], payload["config"]["ctx"],
+                    payload["config"].get("dropout", 0.1)).to(args.device)
+        model.load_state_dict(payload["state_dict"])
+        model.eval()
+        span = args.batch * args.ctx
+        x = torch.tensor(val_data[:span].reshape(args.batch, args.ctx), dtype=torch.long)
+        y = torch.tensor(val_data[1:span + 1].reshape(args.batch, args.ctx), dtype=torch.long)
+        import torch.nn.functional as F
+
+        with torch.no_grad():
+            logits = model(x)[0].view(-1, vocab)
+            loss = F.cross_entropy(logits, y.view(-1))
+        print(f"probe loss {loss.item():.4f}")
+        return 0
+
     model = GPT(vocab, args.n_layer, args.n_head, args.n_embd, args.ctx, args.dropout).to(args.device)
     params = sum(p.numel() for p in model.parameters())
     print(f"模型 {args.n_layer} 层 / {args.n_embd} 维 / {args.n_head} 头 / ctx {args.ctx}   "
@@ -189,6 +219,37 @@ def main() -> int:
     optimizer = torch.optim.AdamW(
         [{"params": decay, "weight_decay": 0.1}, {"params": no_decay, "weight_decay": 0.0}],
         lr=args.lr, betas=(0.9, 0.95))
+
+    start_step = 0
+    if args.resume:
+        payload = torch.load(args.resume, map_location="cpu", weights_only=False)
+        # 词表规模是硬断言：vocab 不一致时 state_dict 形状就不匹配，
+        # 但形状恰好一致而 id 语义变了的情况更危险 —— 那会静默训出乱码模型。
+        if payload["config"]["vocab"] != vocab:
+            print(f"词表规模不一致：checkpoint {payload['config']['vocab']} / 当前 {vocab}\n"
+                  f"词表变了就必须重训（见 docs/PRIORITY-2026-12-05.md）", file=sys.stderr)
+            return 2
+        model.load_state_dict(payload["state_dict"])
+        if "optimizer" in payload:
+            optimizer.load_state_dict(payload["optimizer"])
+        else:
+            # 旧 checkpoint 没存优化器：能续但会有 loss 跳变（动量为零重新累积）。
+            # 明说而不是假装无缝。
+            print("警告：该 checkpoint 未存 optimizer 状态，续训前若干步 loss 会跳变",
+                  file=sys.stderr)
+        state = payload.get("rng_state") or {}
+        if "torch" in state:
+            torch.set_rng_state(state["torch"])
+        if "numpy" in state:
+            np.random.set_state(state["numpy"])
+        if "python" in state:
+            import random as _random
+
+            _random.setstate(state["python"])
+        start_step = int(payload.get("step", 0))
+        print(f"从 {args.resume} 续训：step {start_step}，"
+              f"optimizer {'已恢复' if 'optimizer' in payload else '缺失'}，"
+              f"rng {'已恢复' if state else '缺失'}")
 
     steps_per_epoch = max(1, len(train_data) // (args.batch * args.ctx))
     total_steps = int(steps_per_epoch * args.epochs)
@@ -241,6 +302,15 @@ def main() -> int:
         "vocab_sha256": meta.get("vocab_sha256", ""),
         "tokens": int(len(data)),
         "params": params,
+        # 续训三件套：没有它们，「续训」就只是「用旧权重重新开始」，
+        # 动量从零累积会让头几步 loss 明显跳变（骨架 P3 的验收点）。
+        "optimizer": optimizer.state_dict(),
+        "rng_state": {
+            "torch": torch.get_rng_state(),
+            "numpy": np.random.get_state(),
+            "python": __import__("random").getstate(),
+        },
+        "step": start_step + total_steps,
     }, checkpoint)
     print(f"checkpoint → {checkpoint}")
     baseline = math.log(vocab)

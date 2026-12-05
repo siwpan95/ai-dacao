@@ -719,4 +719,14 @@ main.py eval --gold gold.v2     → v2 金标 125 条：accuracy 0.672（v2 未�
   - 附 README 写明来源、性质（参考不入代码路径）、与本仓 train_lm.py 的差异
   - 没把骨架并进 tools/：本仓 train_lm.py 已在跑且有基线，换骨架等于把已验证的换成未验证的
   - zip 内文件名是 GBK，`zipfile` 按 cp437 解成乱码，需 `encode('cp437').decode('gbk')` 转回
+- **P1 完成：optimizer + rng 存档**（骨架 P3）
+  - `train_lm.py` 加 `--resume` / `--probe`；checkpoint 存 optimizer / rng(torch+numpy+python) / step
+  - `--probe` 用**固定 batch**（val_data 首段），不受 rng 影响 —— 随机索引会让对比失效
+  - `tools/check_resume.py` 三条断言：三件套齐全 / **动量非零** / 续训后 probe loss 下降
+  - 实测：stage1 step 429 / stage2 step 858，动量 27.98→31.11，probe loss 3.3667→3.1256（降 7.2%）
+  - 与骨架 P3 的差异：用固定 batch probe 而非「第 1 步 vs 最后一步」——
+    后者要求完全相同的随机状态，多线程加载或 GPU 非确定性算子下复现不了
+  - 现役模型 `output/lm/gpt-4L256D.pt` 仍是旧格式（无三件套），未重训：成品不需要续训
+- **内存实测**：MuMu 1565M + Everything 470M + wetype 280M ≈ 2.3G（加 standby 到 3G）；
+  P1 不需要释放（4M 模型峰值 <1G），释放是为 P2 的 30M 准备
 
