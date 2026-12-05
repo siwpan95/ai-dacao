@@ -29,8 +29,11 @@ git sparse-checkout set --skip-checks \
 `pip install -e .` 可以用（editable 指向开发树），但更直接的是 `python main.py`。
 
 ```bash
-# 依赖：Python 3.11+；Cordis 运行时默认取仓内 vendor/cordis/src（CORDIS_SRC 可覆盖）
-python -m pip install -e ".[textgen,ml,cst,gguf]"
+# 依赖：Python 3.11+；Cordis 运行时按 CORDIS_SRC > 仓内 vendor > 同级 allin 探测
+# peasy extra 必带：它声明 peasy-ai>=1.14.1（提供 easy_ai.quality / peasy.quality.v1）。
+# 漏装时 venv 会停在旧版 easy_ai 1.0.1，main.py status 报
+# 「服务未就绪: ['peasy', 'evolve', 'pipeline']」——不是代码坏了，是依赖没齐。
+python -m pip install -e ".[textgen,ml,cst,gguf,peasy]"
 
 # PKM 索引是派生物，不入库；第一次 status 之前必须先建，否则报
 # FileNotFoundError: packages/write/PKM/index.json
@@ -43,19 +46,24 @@ python main.py pipeline -n 5   # scan → generate → check → span
 python main.py pipeline --resume
 python main.py feedback --role good --limit 5  # 把 selected 的 top 标为质量正样本
 python main.py route --text "待判定文本"
-python main.py eval            # 金标回归（质量门）
+python main.py eval            # 老质量门（venv 缺模块时会失败，见「边界与已知缺口」）
 python main.py ledger          # 数据台账
 python main.py bench --data <dataset.jsonl> --pretrain <dir>
 ```
 
-`status` 验收快照（2026-12-04）：
+`status` 的验收标准是**四行都打印且 peasy.available=True**，不是「没报错」。
+旧快照（2026-12-04 的具体条数/耗时）已不可复现，故不再抄数字；当时形如：
 
 ```
 write: {'docs': 1813, 'links': 2851}
-paixu: write 资产: ...\packages\write（来源 索引，41.7 ms）
+paixu: write 资产: ...（来源 索引，耗时）
 peasy: {'available': True, 'contract': 'peasy.quality.manifest/v1', 'model_ready': True, ...}
-span: {'ok': True, 'problems': [], 'cards': 5}
+span: {'ok': True, 'problems': [], 'cards': ...}
 ```
+
+〔本机 @SIWPAN，2026-12-05〕当前 venv 漏装 `peasy` extra，实测 `python main.py status`
+以退出码 2 报 `mount failed: 服务未就绪: ['peasy', 'evolve', 'pipeline']`；
+装上 extra 后重测即可，别拿旧数字当现状。
 
 ## 结构
 
@@ -72,7 +80,7 @@ packages/
                         # 运行时只依赖 easy_ai.quality 契约 peasy.quality.v1
                         # 见 docs/PEASY_CONTRACT.md
 bundles/                # 旧三仓完整历史（write/paixu/peasy-ai）
-eval/gold.jsonl         # 固定金标集（v1 32 条；v2 125 条见 eval/gold.v2.jsonl）
+eval/gold.jsonl         # 固定金标集（v1 32 条；v2 是复核中的派生物，未入库）
 data/ledger.json        # 数据来源台账
 contracts/              # 七个数据契约 + 校验器（draft-07 子集，零三方依赖）
 ports/ adapters/ app/   # 端口 / 适配器 / 装配（quality 支持进程内与 stdio 两种 transport）
@@ -83,6 +91,8 @@ docs/archive/BASELINE-2026-12-04.md  # 摸底基线（已归档；活数据在 o
 docs/ABILITY-TRACK.md        # 能力轨：调研依据、E1 负结果、E2/E3 路线
 docs/PEASY_CONTRACT.md       # 与 peasy-ai 的契约边界（peasy.quality.v1）
 docs/GOLD-REVIEW.md          # 金标复核判据与操作
+docs/QUALITY-MODEL.md        # 本地质量模型：合成增强、金标 0.9062、复现命令
+docs/QUALITY-MODEL-RESULT.json  # 机器可读评测结果
 docs/DATA_LEDGER.md          # 台账字段说明
 docs/archive/           # 历史文档（不维护，保留决策依据）
 docs/references/        # 大模型/自进化资料归档
@@ -100,12 +110,19 @@ HANDOFF.md              # 交接清单
 | `span` | 统一坐标（字节/行列）校验 |
 | `pipeline` | scan → generate → train → review → select → evolve → check → span，带 `state.json` 与 `--resume` |
 
+质量判定模型（判别式，与上面的生成式流水线不同路）单列：合成增强把纯模型金标从
+0.75 提到 0.9062（2026-12-05〔本机 @SIWPAN〕实测），训练/评测入口是
+`tools/train_quality_local.py` 与 `tools/eval_quality_gold.py`，详见 `docs/QUALITY-MODEL.md`。
+模型权重在 `output/models/peasy/`（被 gitignore，他机需重训）。
+
 流水线每阶段写 `output/pipeline/state.json`；失败即停，`--resume` 跳过已完成阶段。
 流水线的 stage 耗时与状态见 `main.py trace`；能力路线的调研与结论见 `docs/ABILITY-TRACK.md`；历史文档（复盘、旧路线、拆分方案）在 `docs/archive/`。
 
 ## 边界与已知缺口
 
-- Cordis 运行时默认取**同级目录**的 `allin/vendor/cordis/src`（`CORDIS_SRC` 可覆盖）；换机时保持 ai-dacao 与 allin 同根目录布局即可，无硬编码盘符。
+- Cordis 运行时按 `CORDIS_SRC` > 仓内 `vendor/cordis/src` > 同级 `allin/vendor/cordis/src` 的优先级探测（源码见 `stack/main.py`）；仓内已有 vendor，单独 clone 也能起，无硬编码盘符。
+- 质量训练/评测走 peasy-ai **独立仓**的 `peasy.quality.v1`，不是本仓 `.venv` 的旧 `easy_ai.ai.*`：脚本用 `--peasy-src` 指向独立仓 `src`，详见 `docs/QUALITY-MODEL.md`。
+- `python main.py eval` 走老 `tools/eval_gold.py`，它依赖本仓 venv 里不存在的 `easy_ai.ai.{calibration,model_store,rules}`；质量金标请用 `tools/eval_quality_gold.py`。
 - `packages/write` 未带 `node_modules`；全量 `npm run check` 需先 `npm install`（新仓已验：0 错误 / 2 警告 / PASS）。
 - pipeline 已接 train/review/select（peasy-ai）；review 三档：accept/audit/negative。
 - `span` 默认只验 AST；token 扫描按需，tokenizer 缓存后首载 0.44s。
@@ -113,5 +130,6 @@ HANDOFF.md              # 交接清单
 
 ## 迁移
 
-旧三仓远端已删并复核 404；本地归档在 `G:/_archive-ai-dacao/`；
-bundle 在 `bundles/`，均 `git bundle verify` 通过。
+旧三仓远端已删并复核 404；bundle 在 `bundles/`（write/paixu/peasy-ai 三个），
+来源与校验见 `bundles/README.md`。本地归档目录随机器环境变化，不再写死盘符；
+换机后以 bundle 为准恢复历史。
