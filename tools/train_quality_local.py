@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import hashlib
 import json
 import random
@@ -32,9 +33,11 @@ def resolve_peasy_src(explicit: str | None) -> Path | None:
     if explicit:
         candidates.append(Path(explicit).expanduser())
     candidates += [
-        ROOT.parent / "peasy-ai" / "src",
-        Path("D:/projects/repos/peasy-ai/src"),  # 本机 @SIWPAN 默认值，他机可 --peasy-src 覆盖
+        ROOT.parent / "peasy-ai" / "src",   # 平级放置即可，不写死盘符
     ]
+    env = os.environ.get("PEASY_SRC")
+    if env:
+        candidates.insert(0, Path(env).expanduser())
     for path in candidates:
         if (path / "easy_ai" / "quality" / "facade.py").is_file():
             return path.resolve()

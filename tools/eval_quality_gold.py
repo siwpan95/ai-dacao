@@ -14,6 +14,7 @@ calibration/model_store/rules 在 venv 里并不存在，实测 import 失败）
 from __future__ import annotations
 
 import argparse
+import os
 import hashlib
 import json
 import sys
@@ -30,7 +31,10 @@ def resolve_peasy_src(explicit: str | None) -> Path | None:
     candidates = []
     if explicit:
         candidates.append(Path(explicit).expanduser())
-    candidates += [ROOT.parent / "peasy-ai" / "src", Path("D:/projects/repos/peasy-ai/src")]
+    candidates += [ROOT.parent / "peasy-ai" / "src"]   # 平级放置即可，不写死盘符
+    env = os.environ.get("PEASY_SRC")
+    if env:
+        candidates.insert(0, Path(env).expanduser())
     for path in candidates:
         if (path / "easy_ai" / "quality" / "facade.py").is_file():
             return path.resolve()
