@@ -69,7 +69,9 @@ def check(root: str) -> list[dict]:
             })
 
     # ---- ERROR：索引与图谱不一致 ----
-    idx_path = os.path.join(root, "PKM", "index.json")
+    # 索引缓存新位置 output/pkm/，回退旧位置 PKM/（兼容他机未重建）
+    idx_new = os.path.join(root, "output", "pkm", "index.json")
+    idx_path = idx_new if os.path.exists(idx_new) else os.path.join(root, "PKM", "index.json")
     gph_path = os.path.join(root, "PKM", "graph.json")
     if not os.path.exists(gph_path):
         findings.append({

@@ -296,7 +296,10 @@ if __name__ == "__main__":
     import sys
     root = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
     idx = build_index(root)
-    out = os.path.join(root, "PKM", "index.json")
+    # 纯缓存落 output/pkm/，不放进内容目录（2026-12-05）
+    cache_dir = os.path.join(root, "output", "pkm")
+    os.makedirs(cache_dir, exist_ok=True)
+    out = os.path.join(cache_dir, "index.json")
     p, n = write_index(idx, out)
     s = idx["summary"]
     print(f"索引已生成：{p}（{n} 字节）")

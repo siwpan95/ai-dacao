@@ -19,7 +19,7 @@ git sparse-checkout set --skip-checks \
 ```
 
 这条路径能跑 `tools/contract_selftest.py`、`contract_smoke.py`、`migrate_data --check`；
-**跑不了** `status` / `pipeline` / 内容 gate —— 它们要读正文与 `PKM/index.json`。
+**跑不了** `status` / `pipeline` / 内容 gate —— 它们要读正文与索引缓存（`output/pkm/index.json`）。
 完整 clone（238 MB）才是全量工作用的。决策依据见 `docs/REPO-SPLIT-DECISION.md`。
 
 ### 完整检出
@@ -36,7 +36,7 @@ git sparse-checkout set --skip-checks \
 python -m pip install -e ".[textgen,ml,cst,gguf,peasy]"
 
 # PKM 索引是派生物，不入库；第一次 status 之前必须先建，否则报
-# FileNotFoundError: packages/write/PKM/index.json
+# FileNotFoundError: packages/write/output/pkm/index.json
 cd packages/write && npm ci --no-audit --no-fund && npm run pkm:build && cd ../..
 
 python main.py status          # 挂载服务并打印健康（退出码 0/1/2）

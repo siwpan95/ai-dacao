@@ -145,7 +145,10 @@ def main() -> int:
     ap.add_argument('--json', action='store_true')
     args = ap.parse_args()
 
-    index = json.load(open(os.path.join(ROOT, 'PKM', 'index.json'), encoding='utf-8-sig'))
+    # 优先新位置 output/pkm/，回退旧位置 PKM/（兼容他机未重建的状态）
+    idx_new = os.path.join(ROOT, 'output', 'pkm', 'index.json')
+    idx_old = os.path.join(ROOT, 'PKM', 'index.json')
+    index = json.load(open(idx_new if os.path.exists(idx_new) else idx_old, encoding='utf-8-sig'))
     cases = json.load(open(os.path.join(HERE, 'eval_set.json'), encoding='utf-8'))['queries']
 
     result = {}

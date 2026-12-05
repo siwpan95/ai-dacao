@@ -49,6 +49,16 @@ def _root(args: list[str]) -> str:
 
 
 def _out(root: str, name: str) -> str:
+    """产物落点：知识资产进 PKM/，**纯缓存 index.json 进 output/pkm/**。
+
+    为什么分开（2026-12-05）：index.json 28MB、10 秒可重建、本就不入库；
+    放在内容目录里会让「PKM 是纯内容知识库」这个口径名不副实。
+    graph.json / MOC / 清单仍是入库知识资产，留在 PKM/。
+    """
+    if name == "index.json":
+        target = os.path.join(root, "output", "pkm")
+        os.makedirs(target, exist_ok=True)
+        return os.path.join(target, name)
     return os.path.join(root, "PKM", name)
 
 
