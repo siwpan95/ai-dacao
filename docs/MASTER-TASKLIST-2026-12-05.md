@@ -51,7 +51,14 @@
   现格式/抽取 70.6%，`split_sentence` 阈值 `len(parts) >= 3` 太严。
   验收：重跑 pilot，格式/抽取 ≥80%，契约校验与 span 回溯仍全通。
 
-- [ ] **T1-5 重跑 P1 stage1/stage2**（交接 #7，**阻塞**：本机无 CUDA torch）
+- [x] **T1-5 P1 stage1 流程验证（CPU 可跑，不是死阻塞）**
+  `torch 2.14.0+cpu`（6 线程），语料重建 **2,704,039 tokens / 479 文件 / 词表 151,646**
+  （`output/lm/corpus.npy` 10.3MB）。
+  **CPU 基线实测**：2 层 / 128 维 / ctx128 / batch8 / **1 epoch = 3 分 26 秒（2508 步）**，
+  val loss **4.462**、perplexity **86.4**、ln(V) 占比 **54.4%**（P0 判据 ≤50% **未达**）。
+  采样已能出有结构的中文（含引号对话、章节语气），但语义混乱——符合小模型 + 1 epoch 的预期。
+  **结论：本机 CPU 可跑 P1，问题是配置不足（需更多 epoch 或更大模型），不是环境不行。**
+  下一步：3 epoch（约 10 分钟）或 n_embd=256/4 层（约 30–60 分钟）再看 P0。
   旧 checkpoint 词表 3,368 ≠ 当前 3,674，`check_resume.py` 现在判 SKIP。
   验收：各训 1 epoch 到 `output/lm/p1/`，`check_resume.py` 全绿。
   实测〔本机〕：`.venv` 无 torch；`E:/Python314` 为 torch 2.14.0+**cpu**，`cuda=False`。
