@@ -1,15 +1,75 @@
 {
- "generated_at": "2026-12-05 02:03:51",
- "counts": {
-  "train": 839,
-  "val": 199,
-  "test": 156
- },
- "sha256": "57df6d12f7d3da13",
- "sources": {
-  "human": 600,
-  "degraded": 299,
-  "machine": 293,
-  "feedback": 2
- }
+  "dataset": "data/quality/train_gen.clean.jsonl",
+  "rows": 1252,
+  "labels": {
+    "bad": 650,
+    "good": 602
+  },
+  "sources": {
+    "human": 600,
+    "degraded": 299,
+    "generated_seed": 189,
+    "constructed.jargon_slop": 20,
+    "constructed.repetition": 20,
+    "constructed.flat_sentences": 20,
+    "constructed.enumeration_slop": 20,
+    "constructed.connector_slop": 20,
+    "constructed.filler_slop": 20,
+    "constructed.template_slop": 20,
+    "constructed.no_punctuation": 20,
+    "feedback": 2,
+    "machine": 2
+  },
+  "kinds": {
+    "synthetic": 650,
+    "real": 602
+  },
+  "real_ratio": 0.4808,
+  "synthetic_ratio": 0.5192,
+  "length_chars": {
+    "min": 16,
+    "p25": 25,
+    "median": 33,
+    "p75": 43,
+    "p90": 54,
+    "max": 121,
+    "mean": 36.4
+  },
+  "length_by_kind": {
+    "real": {
+      "min": 20,
+      "p25": 23,
+      "median": 28,
+      "p75": 38,
+      "p90": 49,
+      "max": 115,
+      "mean": 32.7
+    },
+    "synthetic": {
+      "min": 16,
+      "p25": 31,
+      "median": 36,
+      "p75": 48,
+      "p90": 57,
+      "max": 121,
+      "mean": 39.8
+    }
+  },
+  "exact_dup_rows": 0,
+  "dup_ratio": 0.0,
+  "novelty_vs_real": {
+    "synthetic_samples": 650,
+    "mean_new_gram_ratio": 0.9661,
+    "median_new_gram_ratio": 1.0,
+    "note": "越低说明合成样本越是真实语料的改写；接近 0 等于在重复训练"
+  },
+  "policy": {
+    "real_floor_required": true,
+    "note": "真实数据是分布锚点，不可被合成替代；合成占比需封顶，且每代保留真实底仓",
+    "cap_synthetic_ratio_suggested": 0.6,
+    "frozen_eval": [
+      "eval/gold.v3.jsonl",
+      "eval/gold.nonshared.jsonl"
+    ]
+  }
 }
