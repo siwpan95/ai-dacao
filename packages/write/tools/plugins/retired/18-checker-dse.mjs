@@ -1,5 +1,11 @@
 /**
- * 插件 18 · checker-dse —— 叙事内容包校验（dse-core 三道门）
+ * 【已退役 · 2026-12-05】插件 18 · checker-dse —— 叙事内容包校验（dse-core 三道门）
+ *
+ * dse-core 项目已退役，本插件从 cordis.yml 注销并移入 plugins/retired/：
+ * - 不参与 npm run check，不要求 dse-core 依赖；
+ * - 文件保留作历史资产（写法参考 / 未来若引擎复活可直接恢复）；
+ * - 恢复方式：git mv 回 plugins/ 并在 cordis.yml 重新登记 + 装回 dse-core。
+ *
  *
  * 把 dse-core 的 check / traverse / coverage 接进全仓闸门。
  *

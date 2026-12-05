@@ -1,4 +1,4 @@
-﻿# tools/ · 全仓工具地图（唯一权威登记处）
+# tools/ · 全仓工具地图（唯一权威登记处）
 
 > 建立：2026-11-23（本机 @SIWPAN）｜依据：全仓机械扫描（162 脚本，含门禁自身与并发新增）+ 逐目录抽查代码头部与调用方
 > **痛点**：工具脚本散落 11 个顶层目录，"找不到 / 不知道有没有 / 重复造轮子"。
@@ -35,7 +35,7 @@
 | `tools/capabilities.mjs` | A |  |
 | `tools/checker_protocol.py` | A |  |
 | `tools/checkers/consistency_check.py` | A |  |
-| `tools/checkers/dse_check.py` | A |  |
+| `tools/checkers/dse_check.py` | A | 【已退役 2026-12-05】适配器保留作历史资产，不再注册 |
 | `tools/checkers/package_check.py` | A |  |
 | `tools/checkers/pkm_check.py` | A |  |
 | `tools/checkers/prose_fix.py` | A |  |
@@ -69,10 +69,10 @@
 | `tools/plugins/16-checker-rules.mjs` | A |  |
 | `tools/plugins/19-checker-world-bible.mjs` | A |  |
 | `tools/plugins/17-checker-prose-style.mjs` | A |  |
-| `tools/plugins/18-checker-dse.mjs` | A |  |
+| `tools/plugins/retired/18-checker-dse.mjs` | A | 【已退役 2026-12-05】插件归档，不再注册 |
 | `tools/plugins/20-report.mjs` | A |  |
 | `tools/plugins/30-cli.mjs` | A |  |
-| `tools/procedural/md2dse.py` | A | dse 内容包转换器（仓级权威源） |
+| `tools/procedural/md2dse.py` | A | dse 内容包转换器（仓级权威源）；引擎退役后仅作数据生成器 |
 | `tools/repeat_probe.py` | A |  |
 | `tools/skills/human-writing/scripts/check_prose.py` | A |  |
 | `tools/tests/run_tests.py` | A |  |
@@ -264,13 +264,12 @@
 | `其他项目归档/虚拟网游/这网游里的鬼是真的_20261123/toolkit/scripts/scan_chart.py` | B | 虚拟网游开书包 toolkit 随包脚本（并发提交 a1bfa81 新增，2026-11-23 补登记） |
 | `其他项目归档/ima/ima-skill-creator/scripts/init_skill.py` | B | ima skill 自包含包随包脚本（技能目录初始化，纯标准库；2026-12-02 归档入库补登记） |
 
-### horror-motif-lab/ — 4 个 · B 类
+### horror-motif-lab/ — 3 个 · B 类
 
 > 自包含母题实验室（tools/generator|build|lint）；README/docs 写死相对路径
 
 | 脚本 | 类 | 备注 |
 |---|---|---|
-| `horror-motif-lab/tools/build/build.py` | B | 交付件合成（随包/作品构建同名，注意区分） |
 | `horror-motif-lab/tools/generator/gen.py` | B |  |
 | `horror-motif-lab/tools/lint/blind_rank.py` | B |  |
 | `horror-motif-lab/tools/lint/check_docs.py` | B |  |
@@ -317,7 +316,7 @@
 | 能力 | 多处实现 | 权威源 | 说明 |
 |---|---|---|---|
 | 模板包自检 | `通用模板包/tools/check_package.py`、`蜀山…/校验/check_package.py`、仓级 `tools/checkers/package_check.py` | **各自权威于其所在包/层** | 三份判据不同（包规约 / 作品专属 / Cordis 协议 JSON），不可互相替代 |
-| 程序化创作脚本 | `通用模板包/tools/procedural/*`、`tools/procedural/md2dse.py` | 命名工厂等以**通用模板包**为源；md2dse 以**仓级**为源 | 前者随包分发，后者接 dse-core 三道门 |
+| 程序化创作脚本 | `通用模板包/tools/procedural/*`、`tools/procedural/md2dse.py` | 命名工厂等以**通用模板包**为源；md2dse 以**仓级**为源 | 前者随包分发，后者原接 dse-core 三道门（2026-12-05 已退役） |
 | CLI 入口 | 仓根 `cli.py`、`tools/pkm/pkm_cli.py`、各作品 server/cli.mjs | 各司其职 | 仓根=通用脚手架；pkm_cli=知识库；server/cli=业务项目 |
 | 一致性扫描 | `点子库/04-工具/audit_consistency.py`（原件）＋ `tools/checkers/consistency_check.py`（适配器） | **原件不动、适配器包装**（工作区规范 §8.4） | 三处硬编码指向原件路径，迁移会同时断掉 `npm run check` 链路 |
 

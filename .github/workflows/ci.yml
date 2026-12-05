@@ -75,8 +75,10 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Add github remote for sync checker
         run: git remote add github https://github.com/siwpan95/ai-dacao.git || true; git fetch github master
-      - name: Install dse CLI
-        run: python -m pip install --upgrade pip && python -m pip install dse-core==0.7.0
+      # dse-core 已于 2026-12-05 退役：CI 不再安装；dse 检查器已从 cordis.yml 注销。
+      # 保留 setup-python 供其余纯标准库检查器使用。
+      - name: Upgrade pip
+        run: python -m pip install --upgrade pip
       - name: Build PKM index (gitignored cache)
         working-directory: packages/write
         run: npm run pkm:build

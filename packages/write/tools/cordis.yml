@@ -196,24 +196,11 @@
     # 对网文正文大量假阳性，不进汇总。要看全量用：
     #   python tools/checkers/prose_style_check.py --root .
 
-- id: checker-dse
-  name: ./plugins/18-checker-dse.mjs
-  inject:
-    - config
-    - runner
-    - checkers
-  config:
-    # 适配器（把 dse-core 三道门的结果包成协议 JSON）
-    adapter: ./tools/checkers/dse_check.py
-    # 内容包工程目录（相对仓根）
-    # 内容包 = 规划层文档的机器可读投影（YAML），由 tools/procedural/md2dse.py
-    # 从 SSOT 派生。**不是正文**，也不进正文层。
-    project: ./dse-content
-    # 闸门口径：check 失败（Schema/悬空跳转）＝ ERROR；
-    #           coverage 缺来源结局 ＝ ERROR；
-    #           traverse 截断（撞 max-revisit/max-steps）＝ WARN（如实上报）；
-    #           dse-core 未安装 ＝ ERROR（**不静默跳过** —— 廓者未名夜的教训：
-    #           不在扫描视角内的「通过」等于闸门失效）
+# 2026-12-05：checker-dse 已注销（dse-core 项目退役，不再参与闸门）。
+# 原插件 18-checker-dse.mjs / 适配器 dse_check.py / 内容包 dse-content/ 作为
+# 历史资产保留，不删除；但不再注册、不再要求 dse-core 依赖。
+# 理由：依赖移除后若仍注册，checker 会按设计报 ERROR（缺依赖不静默跳过），
+# 把「退役」误报成「闸门失效」。
 
 - id: report
   name: ./plugins/20-report.mjs
