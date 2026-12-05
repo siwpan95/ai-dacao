@@ -80,7 +80,9 @@ packages/
                         # 运行时只依赖 easy_ai.quality 契约 peasy.quality.v1
                         # 见 docs/PEASY_CONTRACT.md
 bundles/                # 旧三仓完整历史（write/paixu/peasy-ai）
-eval/gold.jsonl         # 固定金标集（v1 32 条；v2 是复核中的派生物，未入库）
+eval/gold.jsonl         # 历史金标（32 条，保留作回归基线）
+eval/gold.v3.jsonl      # 当前评测默认（83 条：30 good / 53 bad）
+                        # v2 未入库；非同源候选见 docs/GOLD-NONSHARED-REPORT.md
 data/ledger.json        # 数据来源台账
 contracts/              # 七个数据契约 + 校验器（draft-07 子集，零三方依赖）
 ports/ adapters/ app/   # 端口 / 适配器 / 装配（quality 支持进程内与 stdio 两种 transport）
@@ -122,7 +124,9 @@ HANDOFF.md              # 交接清单
 
 - Cordis 运行时按 `CORDIS_SRC` > 仓内 `vendor/cordis/src` > 同级 `allin/vendor/cordis/src` 的优先级探测（源码见 `stack/main.py`）；仓内已有 vendor，单独 clone 也能起，无硬编码盘符。
 - 质量训练/评测走 peasy-ai **独立仓**的 `peasy.quality.v1`，不是本仓 `.venv` 的旧 `easy_ai.ai.*`：脚本用 `--peasy-src` 指向独立仓 `src`，详见 `docs/QUALITY-MODEL.md`。
-- `python main.py eval` 走老 `tools/eval_gold.py`，它依赖本仓 venv 里不存在的 `easy_ai.ai.{calibration,model_store,rules}`；质量金标请用 `tools/eval_quality_gold.py`。
+- `python main.py eval` 走老 `tools/eval_gold.py`，它依赖本仓 venv 里不存在的 `easy_ai.ai.{calibration,model_store,rules}`；质量金标请用 `tools/eval_quality_gold.py`（默认金标 `eval/gold.v3.jsonl`）。
+- 质量模型口径（哪个版本、哪个金标、多少分）见 `docs/QUALITY-MODEL-STATUS.md`；跨机 json 不能当本机结论。
+- dse-core 已于 2026-12-05 退役：`checker-dse` 从 `cordis.yml` 注销，插件归档到 `tools/plugins/retired/`，CI 不再安装该依赖。
 - `packages/write` 未带 `node_modules`；全量 `npm run check` 需先 `npm install`（新仓已验：0 错误 / 2 警告 / PASS）。
 - pipeline 已接 train/review/select（peasy-ai）；review 三档：accept/audit/negative。
 - `span` 默认只验 AST；token 扫描按需，tokenizer 缓存后首载 0.44s。
