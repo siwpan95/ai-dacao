@@ -1,0 +1,155 @@
+{
+  "files": {
+    "data/train.jsonl": {
+      "exists": true,
+      "rows": 1194,
+      "labels": {
+        "bad": 592,
+        "good": 602
+      },
+      "sources": {
+        "human": 600,
+        "degraded": 299,
+        "machine": 293,
+        "feedback": 2
+      },
+      "splits": {
+        "train": 839,
+        "val": 199,
+        "test": 156
+      },
+      "length": {
+        "min": 20,
+        "p25": 28,
+        "median": 36,
+        "p75": 52,
+        "p90": 83,
+        "max": 121,
+        "mean": 44.0
+      },
+      "exact_dup_rows": 0,
+      "dirty_json_rows": 291,
+      "dirty_by_source": {
+        "machine": 291
+      },
+      "missing_lineage": [
+        "seed_id",
+        "gen_version",
+        "filter_verdict"
+      ]
+    },
+    "data/quality/train_gen.jsonl": {
+      "exists": true,
+      "rows": 1543,
+      "labels": {
+        "bad": 941,
+        "good": 602
+      },
+      "sources": {
+        "human": 600,
+        "degraded": 299,
+        "machine": 293,
+        "generated_seed": 189,
+        "constructed.jargon_slop": 20,
+        "constructed.repetition": 20,
+        "constructed.flat_sentences": 20,
+        "constructed.enumeration_slop": 20
+      },
+      "splits": {
+        "train": 999,
+        "val": 199,
+        "test": 156,
+        "null": 189
+      },
+      "length": {
+        "min": 16,
+        "p25": 28,
+        "median": 36,
+        "p75": 51,
+        "p90": 71,
+        "max": 121,
+        "mean": 42.6
+      },
+      "exact_dup_rows": 0,
+      "dirty_json_rows": 291,
+      "dirty_by_source": {
+        "machine": 291
+      },
+      "missing_lineage": [
+        "seed_id",
+        "gen_version",
+        "filter_verdict"
+      ]
+    },
+    "data/quality/train_aug.jsonl": {
+      "exists": true,
+      "rows": 1354,
+      "labels": {
+        "bad": 752,
+        "good": 602
+      },
+      "sources": {
+        "human": 600,
+        "degraded": 299,
+        "machine": 293,
+        "constructed.jargon_slop": 20,
+        "constructed.repetition": 20,
+        "constructed.flat_sentences": 20,
+        "constructed.enumeration_slop": 20,
+        "constructed.connector_slop": 20
+      },
+      "splits": {
+        "train": 999,
+        "val": 199,
+        "test": 156
+      },
+      "length": {
+        "min": 16,
+        "p25": 27,
+        "median": 35,
+        "p75": 49,
+        "p90": 80,
+        "max": 121,
+        "mean": 42.1
+      },
+      "exact_dup_rows": 0,
+      "dirty_json_rows": 291,
+      "dirty_by_source": {
+        "machine": 291
+      },
+      "missing_lineage": [
+        "seed_id",
+        "gen_version",
+        "filter_verdict"
+      ]
+    }
+  },
+  "lineage": {
+    "required_fields": [
+      "seed_id",
+      "gen_version",
+      "filter_verdict"
+    ],
+    "present_in_any_file": {
+      "seed_id": false,
+      "gen_version": false,
+      "filter_verdict": false
+    },
+    "note": "缺 lineage 时无法回溯「哪本书哪一章 → 哪版生成器 → 过了哪条过滤」"
+  },
+  "contamination": {
+    "eval_rows": 115,
+    "eval_files": {
+      "eval/gold.jsonl": 32,
+      "eval/gold.v3.jsonl": 83
+    },
+    "train_samples_touching_eval_ngram": 0.2613,
+    "note": "比例 >0 说明训练与 eval 有重叠，分数会偏乐观；冻结 eval 应零重叠"
+  },
+  "diversity": {
+    "total_rows": 4091,
+    "unique_exact": 1543,
+    "cross_file_dup_rows": 2548,
+    "dup_ratio": 0.6228
+  }
+}
