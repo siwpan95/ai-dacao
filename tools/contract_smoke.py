@@ -24,7 +24,9 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-MODEL_DIR = ROOT / "output" / "models" / "peasy"
+from app.paths import quality_model_dir
+
+MODEL_DIR = quality_model_dir(ROOT)
 
 REQUIRED = {
     "manifest": {"schema", "model_version", "labels", "tokenizer"},

@@ -16,6 +16,8 @@ from cordis import Service
 from stack.services.lock import PipelineLock
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 # L2 规则版的 UNK 告警阈值。40% 是实测的目标域水平（正文语料），
 # 阈值定 0.2 是为了「域一换就报警」，而不是等到一半的字认不出才说。
@@ -102,7 +104,9 @@ class PipelineService(Service):
         return digest.hexdigest()[:16]
 
     def _model_version(self) -> str:
-        meta = ROOT / "output" / "models" / "peasy" / "meta.json"
+        from app.paths import quality_model_dir
+
+        meta = quality_model_dir(ROOT) / "meta.json"
         if not meta.is_file():
             return "none"
         try:

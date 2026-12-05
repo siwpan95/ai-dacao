@@ -20,9 +20,12 @@ from pathlib import Path
 from cordis import Service
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "packages" / "paixu"))
 
-MODEL_DIR = ROOT / "output" / "models" / "peasy"
+from app.paths import quality_model_dir
+
+MODEL_DIR = quality_model_dir(ROOT)
 DATASET_DIR = ROOT / "data" / "quality"
 DEFAULT_MODES = ("char", "token", "hybrid")
 

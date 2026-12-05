@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "packages" / "paixu"))
 
 from easy_ai.ai.calibration import ece
@@ -129,7 +130,9 @@ def main() -> int:
                           "bad": sum(r["label"] == "bad" for r in rows)}, ensure_ascii=False))
         return 0
 
-    model_dir = ROOT / "output" / "models" / "peasy"
+    from app.paths import quality_model_dir
+
+    model_dir = quality_model_dir(ROOT)
     if args.model_version:
         from easy_ai.packs.quality.model_store import load_version
 
