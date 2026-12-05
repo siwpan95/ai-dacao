@@ -24,7 +24,7 @@
 
 > 每个脚本都列出，避免"登记了但漏了"。分类理由见各类小节的说明，关键调用方证据见 §三。
 
-### tools/ — 47 个 · A 类
+### tools/ — 47 个 · A 类（待上提至仓根，见 docs/PKM-CONTENT-REBUILD-PLAN.md §4.2）
 
 > 仓根统一入口 · Cordis 编排层（checkers/plugins/pkm/procedural/skills 子系统）；所有工具的唯一权威入口
 
