@@ -1,0 +1,120 @@
+SFT 数据契约方案（来源：元宝，2026-12-05 用户转交）
+=====================================================
+
+缺的不是语料，是可回溯的 (instruction, output) 对。好消息是：你这条 L0–L5 链本身就是造 SFT 数据最合适的产线——上一轮说「第 12 项最薄」，正好和这个缺口一次收口。
+
+最省力的路径：反向用自建链造数据
+
+• L1 的子句级 span 投影 → 把自有语料切成「任务化片段」，抽改写/抽取/续写/格式转换类指令
+
+• L2 三 provider 标注结果直接当 output schema 的弱监督来源，分歧样本反而适合做难例
+
+• L3 新增一份 SFT 契约，字段建议保留 source_span：instruction / input / output / source_span / quality_score / provider / license。span 可回溯是你相对开源指令集最大的优势，别丢
+
+• packs/quality 从「契约」升级成「放行门」，人审只做校准集
+
+冷启动分叉
+
+• 有领域语料：走上面这条，自指令生成 + 自家最大档模型出草稿，只让它做格式类、抽取类，别让它做知识类（能力天花板会自我固化）
+
+• 没有底稿：开源中文指令集冷启动可以，但必须过 L0 规范化，再按 Qwen2 BPE 151643 重新 encode 看长度分布——直接灌最容易破坏你前面锁的词表/长度口径
+
+规模与训练口径
+
+306M 档不需要百万级。建议 2k–5k 做 pilot，看 loss 形态和固定 prompt 的采样快照，再扩到 20k–50k；严去重比堆量有效。两个必配：混 5–10% 预训练回放防灾难性遗忘；L5 加一组 held-out 指令评测，和 47 tok/s 那条基线挂同一口径。
+
+一个容易踩的坑
+
+packs/quality 契约 v1 还没有阈值和人评一致率，直接拿它自动过滤会悄悄把数据分布带偏。先标 200–500 条人审校准集，定出阈值和误杀率，再开自动放行。
+
+
+两份都挂在同一个 sft_contract_v1 上，这样 L5 的 check_pipeline_contract 直接复用，不用写第二套校验。先给共用底座，再分别展开。
+
+共用底座（两条路线都必须有）
+
+契约字段
+
+schema_version: "sft_v1"
+id:            sha256(instruction|input|output|source)
+instruction / input / output
+task_type:     rewrite | extract | format | continue | qa | classify
+source: { kind: owned|external, doc_id, span: [s,e]|null,
+          revision, license }
+quality: { score, gate: pass|review|reject,
+           judge_ver, human_calib_id }
+provenance: { pipeline_commit, tokenizer_hash,
+              l0_parity_hash, draft_model, provider }
+length: { prompt_tokens, output_tokens, total_tokens }   # 按 151643 重 encode
+split:  train | held_out | calib
+
+
+通用断言：字段必填率 100% / id 唯一 / encode-decode roundtrip / total_tokens 不超四档窗口 / instruction 与 output 无 13-gram 重叠 / train 与 held_out 近重复 = 0 / 回放语料占比 5–10% / gate 分布可查。
+
+训练口径：2k–5k 做 pilot（看 loss 形态 + 固定 32 条 prompt 采样快照，与 47 tok/s 同口径），再扩到 20k–50k；packs/quality 先标 200–500 条人审校准集，人评一致率 ≥ 0.8、误杀率 ≤ 5% 才开自动放行，否则默认 review。
+
+
+------
+
+A｜已有领域语料：反向用自建链造
+
+数据从 L1 的 span 投影里长出来，L2 三 provider 当弱监督，306M 档只出「格式类/抽取类/续写类」草稿。知识类 QA 一律不生成——自己教自己会把能力天花板焊死。
+
+生成脚本断言清单：
+
+1. test_span_projection_sft.py：每条 source.span 反投影回 L0 原文，字符完全相等；必须包含被 NFKC/空白折叠改写的字符，否则 off-by-N 会漏
+
+2. test_l0_parity_sft.py：全量复用 test_normalize_parity.py 同一 fixture，hash 一致
+
+3. test_task_whitelist.py：草稿只落 rewrite/extract/format/continue，出现 qa → reject
+
+4. test_provider_arbitration.py：三 provider 分歧样本必须带 gold_provider + disagree_rate，未裁决不入 train
+
+5. test_provenance_complete.py：pipeline_commit / tokenizer_hash / doc_id / span 四件套缺失率 = 0
+
+6. test_no_self_leak.py：instruction 不得含 output 原文子串
+
+7. test_dedup_span.py：同 doc_id 下 span 重叠 > 0.8 只留一条；单 doc 样本 ≤ 8 条，防模板换皮过拟合
+
+8. test_pilot_snapshot.py：固定 prompt 集 + 同口径吞吐记录
+
+配比：pilot 里 80% 格式/抽取 + 20% 续写；人审只覆盖分歧样本和校准集，不做全量。
+
+这条路线最大风险：任务模板同质化——同一批 span 反复换皮，loss 很好看但泛化是假的，靠第 7 条挡。
+
+
+------
+
+B｜连底稿都缺：开源指令集冷启动
+
+外部集只用来教「指令遵循和格式」，不负责灌知识；且必须先过 L0，再按 Qwen2 BPE 151643 重 encode，source.span 退化为 source_ref（外部库 + 原始 id）——别伪造自有 span，溯源链宁可短也别假。
+
+生成脚本断言清单：
+
+1. test_tokenizer_reencode.py：词表 id 越界 = 0，special token / BOS / padding 策略与训练侧一致；输出 total_tokens 的 p50/p95/max，确认落进四档上下文窗口
+
+2. test_l0_normalize_external.py：外部样本过 L0，span 允许 null 但必记 l0_diff_ratio；改写率 > 2% 的单独归档，不与自有样本混批
+
+3. test_license_allowlist.py：白名单外 source 直接 reject，license 必填
+
+4. test_minhash_dedup.py：跨源近重复 ≥ 0.85 只留一条，保留 survived_from 可查
+
+5. test_template_leak.py：命中「作为AI助手」等模板腔/自我指认 → review，不直接进 train
+
+6. test_pii_scrub.py：手机号/邮箱/证件号正则命中归零
+
+7. test_distribution_mix.py：单源占比 ≤ 30%，task_type 分布向 A 契约对齐；知识类 QA 暂不收
+
+8. test_heldout_isolation.py：held-out 按 doc 聚类切，不按行随机切，与 train 近重复 = 0
+
+9. test_quality_gate.py：外部样本 gate 默认 review，人审抽检 ≥ 10% 直到校准完成
+
+10. test_pilot_snapshot.py：同口径
+
+配比：3k–5k 开源冷启动 + 1k–2k 回放/自有补口，pilot 后同样扩到 20k–50k。
+
+这条路线最大风险：外部集长度分布把你前面锁的上下文口径撑坏、模板腔被学走——靠第 1、5、7 条挡，别等训练完才发现。
+
+
+------
+
+两条路线最后汇到同一份契约，差别只在 source.kind 和断言集：A 的护城河是 span 可回溯 + provider 仲裁，B 的护城河是重 encode 口径 + 许可证/去重/隔离。等哪天 B 攒出领域语料，可以直接按 A 的断言集把 external 样本重标成 owned，不用换契约。
