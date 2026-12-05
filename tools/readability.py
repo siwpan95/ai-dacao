@@ -84,8 +84,11 @@ def score(text: str) -> dict:
     # 对话密度：引号成对出现的次数 / 句数。
     # 加这一项是因为 ctx 从 256 扩到 512 后，模型第一次学会了「对话轮次」——
     # 前五个指标全都看不出来（重复率反而变差），但这是质的提升。
+    # 三种引号都要算：模型在中文里会混用直角引号、弯引号和 ASCII 双引号。
+    # 第一版只算前两种，结果一条满是 `"你怎么写？"` 的采样被报成「对话 0.000」。
     quotes = (min(cleaned.count("「"), cleaned.count("」"))
-              + min(cleaned.count("“"), cleaned.count("”")))
+              + min(cleaned.count("“"), cleaned.count("”"))
+              + cleaned.count('"') // 2)
     dialogue = quotes / len(sents) if sents else 0.0
 
     return {

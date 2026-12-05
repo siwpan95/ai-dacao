@@ -37,7 +37,6 @@ from paixu.textgen.tokenizer import get_tokenizer  # noqa: E402
 from paixu.textpipe.provider import get_provider, run_provider  # noqa: E402
 from paixu.textpipe.segment import build_document  # noqa: E402
 from paixu.textpipe.sft import SCHEMA_VERSION, make_id  # noqa: E402
-from build_lm_corpus import strip_wrapping_brackets  # noqa: E402
 from textfilters import is_narrative_line, is_narrative_name  # noqa: E402
 
 BOOK = "蜀山之撼天凡蚁登天路漫漫"
@@ -170,23 +169,6 @@ def main() -> int:
                     records.append(build_record(
                         "接着上文写下一句，保持同样的语气。",
                         sentence.text, nxt.text, "continue", doc_id,
-                        span, "rule", tokenizer))
-                    note_add(doc_id, span)
-
-            # format：去掉整句的括号包裹。这是「格式类」任务，正是元宝允许的三类之一。
-            # 好处是 input 是**原文切片**（span 可验），output 是确定性规则结果，
-            # 不需要模型草稿 —— 相当于把语料的排版问题转成训练信号，而不是当污染洗掉。
-            if len(records) >= args.limit:
-                break
-            body = sentence.text.strip()
-            if (body.startswith("（") and body.endswith("）")
-                    and len(body) >= 8):
-                cleaned = strip_wrapping_brackets(body)
-                span = [sentence.start, sentence.end]
-                if cleaned != body and can_add(doc_id, span):
-                    records.append(build_record(
-                        "去掉这句外面的括号，保持内容不变。",
-                        body, cleaned, "format", doc_id,
                         span, "rule", tokenizer))
                     note_add(doc_id, span)
 
