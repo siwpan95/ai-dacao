@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import pathlib
 import sys
 
@@ -62,6 +63,15 @@ def chapter_files(limit: int, prefer_old_style: bool = True) -> list[pathlib.Pat
         return old_style[:limit]
     return (new_style + old_style)[:limit]
 
+
+# 任务配比（元宝：pilot 里 80% 格式/抽取 + 20% 续写）
+# 之前 continue 占 96%，因为它是零条件生成，把其它类挤掉了。改成按配额分桶。
+TASK_QUOTA = {
+    "extract_verbs": 0.25,     # 抽动词
+    "extract_numbers": 0.20,   # 抽数字（"三个字""十三笔"这类，规则命中率高）
+    "split_sentence": 0.35,    # 长句按逗号拆短句（格式类，确定性）
+    "continue": 0.20,          # 续写
+}
 
 # 元宝第 7 条：单 doc 样本上限，防模板换皮过拟合。
 # 旧版一个文件含 5 章（不是 1 章），所以按**文件**计时上限要相应放大；
@@ -132,6 +142,16 @@ def main() -> int:
         return 2
     tokenizer = get_tokenizer(str(vocab_path))
     provider = get_provider("rule")
+
+    # 配额状态：每类的上限 = 总数 × 占比
+    limits = {name: max(1, int(args.limit * ratio)) for name, ratio in TASK_QUOTA.items()}
+    task_counts: dict[str, int] = {}
+
+    def bucket_has_room(name: str) -> bool:
+        return task_counts.get(name, 0) < limits.get(name, 0)
+
+    def note_task(name: str) -> None:
+        task_counts[name] = task_counts.get(name, 0) + 1
     records: list[dict] = []
 
     for path in files:
@@ -160,32 +180,62 @@ def main() -> int:
             if len(records) >= args.limit:
                 break
 
-            # continue：给上句要下句。两句都必须够长，否则学的是残句
-            if index + 1 < len(sentences):
-                nxt = sentences[index + 1]
-                span = [sentence.start, nxt.end]
-                if (len(sentence.text) >= 8 and len(nxt.text) >= 8
-                        and can_add(doc_id, span)):
-                    records.append(build_record(
-                        "接着上文写下一句，保持同样的语气。",
-                        sentence.text, nxt.text, "continue", doc_id,
-                        span, "rule", tokenizer))
-                    note_add(doc_id, span)
+            text = sentence.text.strip()
+            span = [sentence.start, sentence.end]
+            if len(text) < 8 or not can_add(doc_id, span):
+                continue
 
-            # extract：抽动词。少于两个动词的句子没有抽取价值
-            if len(records) >= args.limit:
-                break
+            # 抽动词
             verbs = [token.text for clause in sentence.clauses
                      for token in clause.tokens
                      if token.pos == "v" and len(token.text) == 1]
-            span = [sentence.start, sentence.end]
-            if (len(verbs) >= 2 and len(sentence.text) >= 12
-                    and can_add(doc_id, span)):
+            if len(verbs) >= 2 and bucket_has_room("extract_verbs"):
                 records.append(build_record(
                     "抽出这句话里的单字动词，按出现顺序用顿号隔开。",
-                    sentence.text, "、".join(verbs), "extract", doc_id,
+                    text, "、".join(verbs), "extract", doc_id,
                     span, "rule", tokenizer))
                 note_add(doc_id, span)
+                note_task("extract_verbs")
+                continue
+
+            # 抽数字：中文数量表达在正文里很密（"三个字""十三笔""一百遍"）
+            numbers = re.findall(r"[零一二三四五六七八九十百千万亿两\d]+(?=[个字笔遍步层天年月日声"
+                                 r"人只件样片页行格条次回分秒寸尺丈里])", text)
+            numbers = [n for n in numbers if len(n) >= 1]
+            if len(numbers) >= 1 and len(text) >= 14 and bucket_has_room("extract_numbers"):
+                records.append(build_record(
+                    "抽出这句话里带量词的数量词，按出现顺序用顿号隔开。",
+                    text, "、".join(numbers), "extract", doc_id,
+                    span, "rule", tokenizer))
+                note_add(doc_id, span)
+                note_task("extract_numbers")
+                continue
+
+            # 长句拆短句：按逗号切，保留句末标点。确定性、可验、格式类
+            parts = [p for p in re.split(r"[，；]", text) if p.strip()]
+            if len(parts) >= 3 and bucket_has_room("split_sentence"):
+                cleaned = [p.strip() + ("。" if not p.strip().endswith(("。", "！", "？")) else "")
+                           for p in parts]
+                records.append(build_record(
+                    "把这句话按逗号拆成几个短句，每句独立成行。",
+                    text, "\n".join(cleaned), "format", doc_id,
+                    span, "rule", tokenizer))
+                note_add(doc_id, span)
+                note_task("split_sentence")
+                continue
+
+            # 续写：给上句要下句
+            if index + 1 < len(sentences):
+                nxt = sentences[index + 1]
+                next_span = [sentence.start, nxt.end]
+                if (len(nxt.text) >= 8 and bucket_has_room("continue")
+                        and can_add(doc_id, next_span)):
+                    records.append(build_record(
+                        "接着上文写下一句，保持同样的语气。",
+                        text, nxt.text, "continue", doc_id,
+                        next_span, "rule", tokenizer))
+                    note_add(doc_id, next_span)
+                    note_task("continue")
 
         if len(records) >= args.limit:
             break
@@ -206,6 +256,7 @@ def main() -> int:
         key = record["source"]["doc_id"]
         per_doc_final[key] = per_doc_final.get(key, 0) + 1
     print(f"单 doc 条数（上限 {MAX_PER_DOC}）：{per_doc_final}")
+    print(f"配额完成度：{dict(sorted(task_counts.items()))} / 上限 {limits}")
     print(f"章节 {len(files)} 个：{[p.stem[:20] for p in files]}")
     return 0
 

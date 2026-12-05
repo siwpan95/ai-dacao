@@ -1,7 +1,7 @@
 {
-  "dataset": "D:\\projects\\repos\\ai-dacao\\data\\quality\\train_aug.jsonl",
+  "dataset": "G:\\repos\\ai-dacao\\data\\quality\\train_aug.jsonl",
   "dataset_sha256": "a85ea62a3e43770422dd6e301a6d342fbd978622fc92da4dd67ae3c0cb3883bf",
-  "gold": "D:\\projects\\repos\\ai-dacao\\eval\\gold.jsonl",
+  "gold": "G:\\repos\\ai-dacao\\eval\\gold.jsonl",
   "gold_sha256": "af991f6ee5b7043ec7a2604fc438f4f8234de34955aa8d4fd989e4b1dd70a7bf",
   "gold_accuracy": 0.9062,
   "gold_n": 32,
@@ -10,10 +10,10 @@
     "mlp:hybrid": 0.894,
     "linear:hybrid": 0.844
   },
-  "version": "20261205-181734",
+  "version": "20261205-184448",
   "promoted": true,
-  "model_dir": "D:\\projects\\repos\\ai-dacao\\output\\models\\peasy",
-  "seconds": 2.65,
-  "peasy_src": "D:\\projects\\repos\\peasy-ai\\src",
+  "model_dir": "G:\\repos\\ai-dacao\\output\\models\\peasy",
+  "seconds": 5.96,
+  "peasy_src": "G:\\repos\\peasy-ai\\src",
   "seed": 0
 }
