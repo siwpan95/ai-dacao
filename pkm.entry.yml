@@ -1,0 +1,20 @@
+# 知识资产声明 —— ai-dacao 仓（S4 批量起草 2026-12-06；role/资产为机器草稿，待核）
+schema: pkm/entry/v0
+repo: ai-dacao
+role: 训练 AI 的综合工程：`write`（内容）/ `paixu`（引擎）/ `methods`（方法论）分层，由 Cor
+owner: SIWPAN
+assets:
+  - path: docs/archive/**
+    kind: record
+    freshness: never
+    expires: never
+  - path: docs/reference/**
+    kind: record
+    freshness: never
+    expires: never
+  - path: docs/references/**
+    kind: record
+    freshness: never
+    expires: never
+knowledge:
+  toolkit: none
