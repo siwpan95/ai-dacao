@@ -131,6 +131,25 @@ HANDOFF.md              # 交接清单
 流水线每阶段写 `output/pipeline/state.json`；失败即停，`--resume` 跳过已完成阶段。
 流水线的 stage 耗时与状态见 `main.py trace`；能力路线的调研与结论见 `docs/ABILITY-TRACK.md`；历史文档（复盘、旧路线、拆分方案）在 `docs/archive/`。
 
+## 训练链路（2026-12-06 实测）
+
+> 本机时点事实（@SIWPAN，2026-12-06）；数字会漂，命令不会——以现场输出为准。
+
+```bash
+# 训一次质量判定模型（走 peasy 的 peasy.quality.v1 QualityService.train）
+python tools/train_quality_local.py --peasy-src ../peasy-ai/src
+
+# 实测输出（节选）
+#   gold_accuracy: 0.9062    gold_n: 32
+#   candidates: {mlp:char 0.739, mlp:hybrid 0.894, linear:hybrid 0.844}
+#   version: 20261206-052648   promoted: true   model_dir: output/models/peasy
+```
+
+* 数据：`data/quality/train_aug.jsonl`（合成负样本 + 本仓训练集合并）；金标 `eval/gold.jsonl`；
+* **金标门决定晋级**（`promoted`）——不达标不发布，模型目录保留可回溯的版本号；
+* **消费方**：peasy 的 `quality.model_dir` 指向 `output/models/peasy` 即可 `quality classify`；
+  agent 的 `agent ai` 走 peasy 的 `local-tiny`（AICore）——训练链路的模型服务判定面，对话面用 AICore。
+
 ## 边界与已知缺口
 
 - Cordis 运行时按 `CORDIS_SRC` > 仓内 `vendor/cordis/src` > 同级 `allin/vendor/cordis/src` 的优先级探测（源码见 `stack/main.py`）；仓内已有 vendor，单独 clone 也能起，无硬编码盘符。

@@ -1,19 +1,19 @@
 {
-  "dataset": "data/quality/train_gen.clean.jsonl",
-  "dataset_sha256": "a766a2c61d462e126a16dd11bdc6f0c11d0839f194ac4f452a25d1f10eca2a4d",
-  "gold": "eval/gold.v3.jsonl",
-  "gold_sha256": "1d97685d2dd2562712099c24ea195470cd9478334642ee061a64a790482d8c20",
-  "gold_accuracy": 0.9398,
-  "gold_n": 83,
+  "dataset": "data/quality/train_aug.jsonl",
+  "dataset_sha256": "a85ea62a3e43770422dd6e301a6d342fbd978622fc92da4dd67ae3c0cb3883bf",
+  "gold": "eval/gold.jsonl",
+  "gold_sha256": "af991f6ee5b7043ec7a2604fc438f4f8234de34955aa8d4fd989e4b1dd70a7bf",
+  "gold_accuracy": 0.9062,
+  "gold_n": 32,
   "candidates": {
-    "mlp:char": 0.781,
-    "mlp:hybrid": 0.888,
-    "linear:hybrid": 0.818
+    "mlp:char": 0.739,
+    "mlp:hybrid": 0.894,
+    "linear:hybrid": 0.844
   },
-  "version": "20261205-234651",
+  "version": "20261206-052527",
   "promoted": true,
   "model_dir": "output/models/peasy",
-  "seconds": 2.48,
+  "seconds": 2.87,
   "peasy_src": "<peasy-ai>/src",
   "seed": 0
 }
