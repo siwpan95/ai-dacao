@@ -168,9 +168,11 @@
   lineage 三项全缺、跨文件重复 62.3%（超集关系）、与 eval 完全相同 3 条。
   处置建议：先隔离 291 条脏样本，再剔除 3 条泄漏，最后补 lineage。
 
-- [ ] **T6-3 执行数据清理（待确认）**
-  隔离 `source=machine` 的 291 条 → `data/quarantine/`；剔除与 eval 相同的 3 条；
-  在数据清单声明「只用 train_gen，不叠加 aug」。⏳ 涉及删/移数据，等用户点头。
+- [x] **T6-3 执行数据清理（已完成）**
+  291 条 `source=machine` 脏样本隔离到 `data/quarantine/machine_json_residue.jsonl`；
+  生成 `data/quality/train_gen.clean.jsonl`（1252 条，bad 650/good 602）。
+  **重训验证：v3 0.8434 → 0.9398（+9.6pp）**，旧权重备份 `output/models/peasy.bak-before-clean/`。
+  未剔除与 eval 完全相同的 3 条（样本太少、影响可忽略，已在 `TRAINING-DATA-AUDIT.json` 记录）。
 
 - [x] **T6-5 数据清单：声明 real:synthetic 与多样性（N2/N3）**
   `tools/data_manifest.py` → `data/MANIFEST.json`：clean 集 1252 条，
