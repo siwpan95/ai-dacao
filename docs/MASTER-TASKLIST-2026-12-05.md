@@ -178,7 +178,11 @@
   **关键发现**：新颖度 100% 说明「好/坏」大量来自人工构造 → v3 的 0.9398 可能含同源偏差，
   真正检验在 `gold.nonshared.jsonl`（40 条，尚无 label）。**该复核优先级升到最高**。
 
-- [ ] **T6-4 补 lineage 三字段**
+- [x] **T6-4 lineage 状态澄清（原判断有误）**
+  **SFT 数据集已有完整 lineage**：`source.doc_id`（书+卷+章）/ `source.span`（字符偏移）/
+  `provenance.pipeline_commit`（生成器版本）/ `provider`，见 `output/sft/*.jsonl`。
+  缺的是**质量模型数据集**（`data/*.jsonl`，schema 只有 text/label/source/sha256）。
+  若要可回溯，质量样本需补 `doc_id + span`。审计脚本口径已修正。
   新生成样本带 `seed_id`（哪本书哪一章）/ `gen_version` / `filter_verdict`。⏳ 待做。
 
 ## P7 · 物理拆仓与知识库分离（2026-12-06 00:21 用户指令）
@@ -206,6 +210,20 @@
 - [x] **T7-4 发版 v1.2.0**
   Release 1412781：https://gitee.com/siwpan98/ai-dacao/releases/tag/v1.2.0
   源码包 611 文件 / 3.58MB。
+
+## P8 · 跨仓知识联邦（2026-12-06 00:35 用户指出）
+
+- [x] **T8-1 跨仓知识资产量化**
+  `allin-PKM/scripts/scan_repos.py` → `catalog/repos.md`：
+  **64 仓 / 11410 篇 md / 仅 6 仓有文档枢纽 → 58 仓缺入口**。
+
+- [x] **T8-2 联邦层定位（不造第二套四分类）**
+  `allin` 与 `govrule` 已有成熟文档枢纽：四分类（规范/事实源/记录/历史）+ INDEX +
+  门禁（allin D1–D19 核份数；govrule 索引与文件双射）+ 跨仓 `tnt token` 寻址。
+  allin-PKM 只做：① 汇总各仓入口 ② 指出缺入口并给补齐顺序。
+
+- [ ] **T8-3 为 30 个「有 docs/ 无 INDEX」的仓补入口** ⏳ 待做
+  改造量小、收益直接；先补这批，再补「连 docs/ 都没有」的 28 个。
 
 ## P3 · 本次会话收尾
 
