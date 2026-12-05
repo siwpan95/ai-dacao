@@ -11,7 +11,7 @@
 | 文档总数 | 9 |
 | 知识节点（设定/模板/总览） | 9 |
 | 叙事节点（正文） | 0 |
-| 净字数 | 42,320 |
+| 净字数 | 42,398 |
 
 ## 入口
 
@@ -20,7 +20,7 @@
 
 ## 设定（SSOT · 单一事实源）
 
-- [[tools/TOOLS_MAP.md]] —— tools/ · 全仓工具地图（唯一权威登记处）（12,544 字）
+- [[tools/TOOLS_MAP.md]] —— tools/ · 全仓工具地图（唯一权威登记处）（12,622 字）
 - [[tools/skills/human-writing/SKILL.md]] —— 活人感写作 1.0.0（5,168 字）
 - [[tools/skills/human-writing/references/fiction.md]] —— 虚构写作让人物自己把事做出来（1,598 字）
 - [[tools/skills/human-writing/references/formats.md]] —— 不同形式怎样换衣服（1,505 字）

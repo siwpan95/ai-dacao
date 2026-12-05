@@ -106,8 +106,12 @@
   D5 已裁决：模板包 `tools/polish/` = 随包最小子集，润色包 = 增强版，同一项目只选一套、判据同源。
   验证：模板包自检 PASS（0 error/0 warn，回填 C9 报告 4 个统计数）、注册表 PASS、全仓 ERROR 0。
 
-- [ ] **T4-4 方法论资产物理上提（M3，结构变更）**
-  ⏳ 待逐项确认：移到 `packages/methods/`，先复制不删 + 双跑验引用。
+- [x] **T4-4 方法论资产物理上提（M3，结构变更）· 实测不可行，已回滚**
+  用户一次授权后实测：四包 `git mv` 到 `packages/methods/` → PKM docs 1904→1763、
+  断链 **0→174**、write 闸门 ERROR 203（含 CHECKER-MISSING）、台账需整段移除 49 个 B 类。
+  根因：wikilink 按 vault 根解析 + checker 越出 root + 台账归属变更（三类链全中，atom-0027 预判正确）。
+  已 `git reset --hard` 回滚 + 重建索引（docs 1905 / broken 0），8 项门禁恢复全 PASS。
+  替代方案见 `docs/METHODOLOGY-PIPELINE-PLAN.md` §5.2（A 逻辑上提 / B 新书脚手架 / C submodule 原路径挂载）。
 
 - [x] **T4-5 修 index 迁移漏改（status 报 FileNotFoundError）**
   T2-2 把索引移到 `output/pkm/` 后，只改了 write 包内消费方，漏了
@@ -151,4 +155,5 @@
 | 2026-12-05 23:20 | T4-1 方法论资产梳理（六断点） | aa43561 |
 | 2026-12-05 23:28 | T4-2 注册表 METHODS.md + 路径门禁（PASS） | 331428a |
 | 2026-12-05 23:36 | T4-3 路径 A 扩到 12 步（填充+润色兜底） | b490668 |
-| 2026-12-05 23:48 | T4-5/T4-6 修 index 漏改与冒烟提示，status 恢复 | 本次提交 |
+| 2026-12-05 23:48 | T4-5/T4-6 修 index 漏改与冒烟提示，status 恢复 | d80fc69 |
+| 2026-12-06 00:00 | T4-4 M3 实测 174 断链 → 回滚，替代方案入档 | 本次提交 |
