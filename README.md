@@ -11,17 +11,17 @@
 | **`packages/write/`** | **内容仓（正文/设定/审校）** | **submodule → [ai-dacao-write](https://gitee.com/siwpan98/ai-dacao-write)** |
 | `app/` `ports/` `adapters/` `contracts/` `stack/` | 核心代码与契约 | 本仓 |
 
-> 正文 141MB 已拆到独立仓，本仓归档约 **10MB**。旧仓 bundle 回退源移至
+> 〔2026-12-06 @SIWPAN 时点〕正文 141MB 已拆到独立仓，本仓归档约 **10MB**（体积数字会漂，以 `du` 现场为准）。旧仓 bundle 回退源移至
 > `../_archive-ai-dacao/bundles/`（仓外）。
 
 ## 快速开始
 
 ### 先决定要哪一种检出
 
-仓里 35% 是内容（170 MB 正文与设定），代码只有几 MB。**只改代码时不要完整 clone**：
+仓里大部分是内容（〔2026-12-06 时点〕170 MB 正文与设定），代码只有几 MB。**只改代码时不要完整 clone**：
 
 ```bash
-# 代码侧工作（8 MB，实测）：改 stack / contracts / ports，跑契约与冒烟
+# 代码侧工作（〔2026-12-06 时点〕8 MB）：改 stack / contracts / ports，跑契约与冒烟
 git clone --filter=blob:none --sparse --depth=1 \n  --recurse-submodules https://gitee.com/siwpan98/ai-dacao
 cd ai-dacao
 git sparse-checkout set --skip-checks \
@@ -72,7 +72,7 @@ peasy: {'available': True, 'contract': 'peasy.quality.manifest/v1', 'model_ready
 span: {'ok': True, 'problems': [], 'cards': ...}
 ```
 
-〔本机 @SIWPAN，2026-12-05〕当前 venv 漏装 `peasy` extra，实测 `python main.py status`
+〔本机 @SIWPAN，2026-12-05 当时态〕当时 venv 漏装 `peasy` extra，实测 `python main.py status`
 以退出码 2 报 `mount failed: 服务未就绪: ['peasy', 'evolve', 'pipeline']`；
 装上 extra 后重测即可，别拿旧数字当现状。
 
