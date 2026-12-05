@@ -1,253 +1,83 @@
-{"id": "g102", "text": "远程连线的外包为什么还在茶水间？结果被拉进了第五个群。这版先上，回头再改。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "他低头看了一眼，忽然站起来，冲着林枫的方向双腿一软，差点跪下去，被保镖死死架住。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
-{"id": "g125", "text": "我们需要在认知层面拉齐，在战略层面协同，在执行层面闭环，在组织层面沉淀，在生态层面赋能。", "label": "bad", "source": "constructed", "split": "gold"}
-{"text": "柯无衍跟着简伯走北翼。手电光柱扫过门厅墙壁时，他停住了。", "label": "good", "source": "handwritten", "book": "05-实体书"}
-{"id": "g088", "text": "有人准点下班，有人夜里看海，深夜改稿的编辑在领导的私聊窗口默默关掉了文档。话糙理不糙，凑合能发。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "所列各项，本人此前从未测过，此刻却已呈于眼前。", "label": "good", "source": "handwritten", "book": "格物录"}
-{"text": "跑到内门那道石桥的时候，他看见了两个人。", "label": "good", "source": "handwritten", "book": "逆鳞"}
-{"text": "\"就这么一回。\"崔六说，\"我记了八年。\"", "label": "good", "source": "handwritten", "book": "逆鳞"}
-{"text": "那人穿黑袍，负手站着，正在看墙上的一块碑。", "label": "good", "source": "handwritten", "book": "逆鳞"}
-{"id": "g083", "text": "【公司的天台】不养闲人，只养群里那个机器人。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "厨房里传来刘芹打电话的声音，压得很低，但别墅隔音向来不好。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
-{"text": "这感觉无法向任何人描述——正如无法向瞳孔描述光。", "label": "good", "source": "handwritten", "book": "05-实体书"}
-{"text": "\"他说，\"你手里那张没了，你说写过什么都不算。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
-{"text": "林枫侧身，抬手，拧腕，压肘，三个动作连成一气，快得像排练过一千遍。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
-{"text": "我说庭上要把原物摆出来，你那只旧表在计量室。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
-{"text": "​ 幕终 ​：特写覆水捡起一个腐朽核心，手骨微微握紧。", "label": "good", "source": "handwritten", "book": "未名骨"}
-{"text": "我每个月去确认一次。确认的时候不用走近，远远看一眼碑面就行。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
-{"text": "尝试闭目、数息、转移注意，均不能使其隐去。", "label": "good", "source": "handwritten", "book": "格物录"}
-{"text": "不是炉火烤出来的那种热。是从里面烧起来的。", "label": "good", "source": "handwritten", "book": "霜语"}
-{"id": "g115", "text": "她走了。他坐下。天黑了。灯亮了。饭凉了。", "label": "bad", "source": "constructed", "split": "gold"}
-{"id": "g104", "text": "报销单被退回三次的人为什么还在楼下的吸烟区？结果老板说很有真人味。反正明天还要再排一遍。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "\"稀奇。\"老头走了，驴脖子上的铃铛响了一路。", "label": "good", "source": "handwritten", "book": "逆鳞"}
-{"text": "短信八点零七分到，还是那个看不出归属地的号码。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
-{"text": "复核那行已格式化还在正卷里，底下那道红线也在。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
-{"text": "她这辈子都是自己走路——从海尔根出来是自己，过风隘是自己，进白漫是自己。", "label": "good", "source": "handwritten", "book": "霜语"}
-{"text": "不是疼。是烫。像有人把一根烧红的铁钎，从他后颈一路捅到尾椎，然后猛地抽出来。", "label": "good", "source": "handwritten", "book": "逆鳞"}
-{"text": "她咬了一口苹果，咬下去有一点很小的声音。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
-{"id": "g079", "text": "不拼学历，不拼PPT，提需求的产品经理只拼命。这活儿，脚本比人稳。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "这个动作他做了三十年，擦的是规矩，也是心事。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
-{"id": "g124", "text": "产品经理又加了一个需求，开发又改了一版，测试又提了一个 bug，老板又开了一个会。", "label": "bad", "source": "constructed", "split": "gold"}
-{"text": "因为四方还站着：封，挂起；录，待议；接，未判；焚，未遂——空格满得干干净净，四个方案一案未落，像四份判决书在印好之后被同时按住了手。", "label": "good", "source": "handwritten", "book": "05-实体书"}
-{"text": "雨是午后三点起的——**他正好收摊**。", "label": "good", "source": "handwritten", "book": "05-实体书"}
-{"text": "现在，全场的目光里有敬畏，有忌惮，也有真诚的服气。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
-{"text": "这个数字我记得比那天说过的任何一句话都清楚。", "label": "good", "source": "handwritten", "book": "Tserena"}
-{"text": "纸被夜里的汗泡过又晾干，硬得像一片薄木，边角翘着。", "label": "good", "source": "handwritten", "book": "Tserena"}
-{"id": "g087", "text": "不拼学历，不拼PPT，报销单被退回三次的人只拼手速。需求冻结了，人心没冻。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "她见过他掀翻保镖，但那是本能，这个是找死。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
-{"text": "他知道，可他没有马上答，不答，是因为他要答得准，准，才是这地方的话。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
-{"text": "然后门合上，盐风灌进来，把那股铁锈味吹得更深。", "label": "good", "source": "handwritten", "book": "Tserena"}
-{"id": "g084", "text": "「结果周报里多了一页「沉淀」」——实习生在凌晨三点的工位面无表情地把上一版另存为「终版」。版本号就这么数到了 v12。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "不是合作社的便条，也不是长老会的口信，而是一张印着公共信托署（F-04）火漆的传唤——召我父亲去 New Haddar 的总署问话，事由一栏只写了三个字：**配额核稽**。", "label": "good", "source": "handwritten", "book": "Tserena"}
-{"id": "g106", "text": "有人相爱，有人睡到中午，刚转正的新人在电梯口那四十秒照例对着三页需求改了八版。这活儿，脚本比人稳。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "放的时候他照着案面上那个碗底印放。一寸不差。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
-{"text": "“**册可共，笔不共。**——教门准。”", "label": "good", "source": "handwritten", "book": "05-实体书"}
-{"text": "石阶是珊瑚石磨的，被几十年的脚底磨出一层温润的凹，每一级的凹法都不一样，像有人把许多人的一生分别称过、又分别削去了一点。", "label": "good", "source": "handwritten", "book": "Tserena"}
-{"text": "他在第三排多站了一会儿，站得自然，才没有人看他。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
-{"text": "\"三年前陆家那档子事，\"崔六捏着手里的蒜皮，捏得很用力，\"不是圣子做的。", "label": "good", "source": "handwritten", "book": "逆鳞"}
-{"text": "配图里人头攒着手电乱晃，像一锅煮沸的萤火。", "label": "good", "source": "handwritten", "book": "05-实体书"}
-{"id": "g103", "text": "远程连线的外包为什么还在公司的天台？结果说好的「简单改一下」变成了重做。不用 token，真香。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "他放下手机。桌上那碗没吃完的冷饭，还是那碗冷饭。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
-{"text": "石屋内共七槽，三槽有人，一人昏迷，两人似已死，一人尚有气。", "label": "good", "source": "handwritten", "book": "格物录"}
-{"text": "动作连成一线，中间没有一处停顿，看得出这一天他做过许多次。", "label": "good", "source": "handwritten", "book": "Tserena"}
-{"text": "现实中的苏然深吸一口气，把白天的郁闷顺着这次点击组队按钮宣泄出去。", "label": "good", "source": "handwritten", "book": "未名骨"}
-{"text": "他把两张纸叠起来，叠的时候把有字的那张放在下面。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
-{"id": "g086", "text": "别人在电梯口那四十秒准点下班，鸽鸽在电梯口那四十秒回了句「收到」就关了窗口。流程走完了，问题还在。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "这是第十七层，前十六层的落点我记在本子上，这一层落在同一个数的三种来路上：数在表上，来路不在。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
-{"text": "中午他去问门房，问那个女客是从哪来的，门房说不知道，说这种人来了就走，走了就没人记得。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
-{"text": "我拿纸对了一遍，纸上按门牌先后写，我胸口里出来的是按他跑的先后写。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
-{"text": "按了按胸口，还是六样，还是第三档，今天没接东西。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
-{"text": "一次简单的采集任务中，覆水误入一个隐藏的洞穴入口。", "label": "good", "source": "handwritten", "book": "未名骨"}
-{"id": "g090", "text": "刚转正的新人麻吗？在没有窗户的会议室就对了。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "不是有人喊他。不是烫着了。是他的右手**自己抬起来**，抬到肩高，五指捏着锅铲的木柄，捏法不是炒菜的捏法，是**捏粉笔**的捏法——手腕还微微往里扣了一下，像在黑板上拐一个弯。", "label": "good", "source": "handwritten", "book": "05-实体书"}
-{"text": "这一回轮到强制执行，五行方式一行比一行干净，没有一行长得像楼下那只阀门。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
-{"text": "他呼吸沉了半拍，把这个痛咽回去。三年没动过手，身体的记性还在，就是锈了。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
-{"text": "小满看了我一眼。那一眼里有东西在动，但我说不上来是什么。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
-{"text": "不是变凉——它还是温的，贴着她的肋骨，那些叠在一起的声音还在，很稳，像一条河在流。", "label": "good", "source": "handwritten", "book": "霜语"}
-{"text": "柯无衍感到自己的肩在下沉。那不是力量，是**合规**——彼岸级的“程序”从不强迫你，它只是让“不合规”这件事本身变得举步维艰，如逆着整条河游泳。", "label": "good", "source": "handwritten", "book": "05-实体书"}
-{"text": "我写这些字时，窗外的海正以一种不属于任何活物的节律呼吸。", "label": "good", "source": "handwritten", "book": "Tserena"}
-{"text": "\"一格空在我这儿没有名字。\"我说，\"你们在这张纸上写了一个差事上去，它就有名字了。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
-{"text": "他说的是街上人都知道的事，不是他看见了我盒子里有什么。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
-{"text": "我问所里批了没有，物业的说批了，下个月三号抄完表就换，旧表当场收走，收走之前抄一个数，抄在单子上，户主签字，抄上去是多少，往后按这个算。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
-{"text": "发生过的不用办,办成的才算有过。我站在缝这边,兜里一张废单——这张单在乙区的账上不存在,在甲区的簿上会有。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
-{"id": "g100", "text": "公司的天台，打工人复制粘贴了八百行，结果库里没这个词。复盘写得很漂亮，下次还这样。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "昨夜九号那批有个小的，醒来说话不像前几日，问我'这药能不能少放一碗'。", "label": "good", "source": "handwritten", "book": "格物录"}
-{"text": "你拿乙区那张来顶丙区这张，丙区这张就作废；作废了，你今天查的一切都没测过。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
-{"text": "那一夜海风里的铁锈味更重了。我独自在桶坊守到天亮，刨刀在手里转了一圈又一圈。", "label": "good", "source": "handwritten", "book": "Tserena"}
-{"id": "g111", "text": "领导的私聊窗口，报销单被退回三次的人又一次对着三页需求改了八版，结果需求文档改到了第九版。反正明天还要再排一遍。", "label": "bad", "source": "constructed", "split": "gold"}
-{"text": "非是两竖六横，横短，横和横之间挤得紧。写这个字的人把左边那一竖写短了半分。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
-{"text": "父亲被带走时没挣扎。他只在经过我面前时停了半步，手在我肩头按了一下——那是匠人量桶径的力道，不轻不重，像在说「一箍一箍来」。", "label": "good", "source": "handwritten", "book": "Tserena"}
-{"text": "她低头看，上面刻着两个字——不是\"我在\"。", "label": "good", "source": "handwritten", "book": "霜语"}
-{"text": "他不再是那个被动接受任务的菜鸟骷髅，而是开始主动点击公告，查看活动详情。", "label": "good", "source": "handwritten", "book": "未名骨"}
-{"text": "摸到钱，摸到中介，摸到那个变过声的嗓子。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
-{"text": "出窗口的时候短信又来一条，说异议期自送达之日起算，三个工作日，逾期视为无异议。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
-{"text": "游戏内的夕阳余晖洒在白骨上，形成一种奇异的美感。", "label": "good", "source": "handwritten", "book": "未名骨"}
-{"id": "g117", "text": "第一步第二步第三步第四步第五步第六步第七步第八步第九步第十步。", "label": "bad", "source": "constructed", "split": "gold"}
-{"id": "g080", "text": "鸽鸽为什么还在凌晨三点的工位？结果老板说这叫赋能。版本号就这么数到了 v12。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "​ 幕终 ​：精英怪倒下的地方，除了大量“腐朽核心”，还额外掉落了一件绿色品质的 骨质护腕 ，正好是骷髅种族可用的低级装备。", "label": "good", "source": "handwritten", "book": "未名骨"}
-{"text": "口中有苦腥余味，喉部黏滞。腹部五处各异：脐上灼，脐下胀，左肋有搏动感，右肋发冷，腰侧如压石。", "label": "good", "source": "handwritten", "book": "格物录"}
-{"text": "他回到廊下坐下，坐下之后他把手摊开看，手心里有一个红印，是刚才攥得太紧，紧出来的。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
-{"text": "这个声音他听了八年，比闹钟准，比房贷长——但今天清晨五点四十七分，嗡嗡声里少了一样东西：**柜台后侧那道缝里的风**。", "label": "good", "source": "handwritten", "book": "05-实体书"}
-{"text": "这种 独自探索和成长的自由感 ，让他（苏然）感到前所未有的舒畅。", "label": "good", "source": "handwritten", "book": "未名骨"}
-{"id": "g075", "text": "深夜改稿的编辑麻吗？照例在周报里写了三千字废话就对了。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "但她知道有一件事是真的：她走在自己选的路上，每一步都是自己选的。", "label": "good", "source": "handwritten", "book": "霜语"}
-{"id": "g116", "text": "这个方案我们需要拉齐一下颗粒度，打通底层逻辑，形成闭环，赋能业务，沉淀方法论。", "label": "bad", "source": "constructed", "split": "gold"}
-{"text": "我们桶坊的地与那排干桶，从来不是「我们的」，只是「租给我们的」；而租约一旦被冻结，你就既不是主人，也不是过客，而是一种被抹掉了名字的存在。", "label": "good", "source": "handwritten", "book": "Tserena"}
-{"text": "白天，现实世界。苏然工作时显得有些心不在焉，偶尔会走神回想游戏里戏剧性的遭遇。", "label": "good", "source": "handwritten", "book": "未名骨"}
-{"text": "泵房墙根那只表的年份还停在1999年12月31号。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
-{"text": "\"不知道。\"老周把勘误页推过去，\"但有人记下来了。", "label": "good", "source": "handwritten", "book": "05-实体书"}
-{"text": "他的手在抖。这一回是真的抖，抖得他自己都听见了。", "label": "good", "source": "handwritten", "book": "逆鳞"}
-{"id": "g097", "text": "「结果库里没这个词」——刚转正的新人在周五下班前十分钟对着关键词发呆。话糙理不糙，凑合能发。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "他看起来……不，他从前也笨。他只是忽然问了个别人不会问的话。", "label": "good", "source": "handwritten", "book": "格物录"}
-{"text": "\"你要是现在求我，\"柳照说，\"我可以饶你。", "label": "good", "source": "handwritten", "book": "逆鳞"}
-{"text": "“十四秒。”卫蒹是唯一从头到尾没定格的——她的公函签章处有个墨渍瑕疵，**文书有瑕，名未录全**（她后来把这条当笑话讲，讲的时候手很稳）。", "label": "good", "source": "handwritten", "book": "05-实体书"}
-{"text": "看完了她把眼睛放下来，落到门里的暗上，落到门里那半扇撑着的门扇上，落到门扇下头垫着的那块石头上。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
-{"text": "\"……九人入屋，夜间一次料，七人尚能起。", "label": "good", "source": "handwritten", "book": "格物录"}
-{"text": "可当它在巡查员手里翻开时，每一页都成了父亲「拒不服从配给调度」的证据。", "label": "good", "source": "handwritten", "book": "Tserena"}
-{"text": "本人体内五行残留量级不等（火 1.6 为最高），而体内同时存在药性冲突。", "label": "good", "source": "handwritten", "book": "格物录"}
-{"id": "g085", "text": "没有窗户的会议室 打工人面无表情地把别人的方案拆成了自己的，结果库里没这个词。这活儿，脚本比人稳。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "刮的人得先说自己是干什么来的——刮碑是毁证，毁证要担责。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
-{"id": "g101", "text": "公司的天台，实习生把模板套了三层——结果甲方说还是要第一版。不用 token，真香。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "后来他也废了。送外峰时我看了他一眼，瘦，个子没长开，手上有灰。", "label": "good", "source": "handwritten", "book": "格物录"}
-{"id": "g089", "text": "不是我说，群里那个机器人为什么还坐在楼下的吸烟区——复制粘贴了八百行，结果需求在周五下班前又变了。这版先上，回头再改。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "或者说，帮助这些黑暗中的生物重新做人，做一个被社会毒打的正常社畜。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
-{"text": "我们的镇子叫 Buryo，在 Kereb 海岸的臂弯里，正对着 Guardafui 海峡，水色午后泛出不近人情的蓝。", "label": "good", "source": "handwritten", "book": "Tserena"}
-{"text": "上到第二十几级时我回头看了一眼，海还在原处，白得没有道理；再往上，海就被墙挡住了。", "label": "good", "source": "handwritten", "book": "Tserena"}
-{"text": "现在一个人身上叠了三本账——**每一本都是真的，每一本都不管另外两本。", "label": "good", "source": "handwritten", "book": "05-实体书"}
-{"id": "g095", "text": "刚转正的新人在凌晨三点的工位照例为了「对齐一下」开了四十分钟会，结果需求文档改到了第九版。这活儿，脚本比人稳。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "他已经很久没有见过“进来的人”了。五年前最后一批被抬出去之后，围栏内外就断了往来——牌子上写着地质沉降，队伍上写着禁止通行，凡人走到围栏前十步必然回头，像被一只无形的手轻轻推回去。", "label": "good", "source": "handwritten", "book": "05-实体书"}
-{"text": "醒于第三槽。槽为石凿，宽不过两尺，长六尺，容二人。", "label": "good", "source": "handwritten", "book": "格物录"}
-{"text": "钱师兄把灯笼放在地上，自己在草席边坐下。", "label": "good", "source": "handwritten", "book": "逆鳞"}
-{"text": "倒霉惯了，偶尔走运一次的感觉……还不赖。", "label": "good", "source": "handwritten", "book": "未名骨"}
-{"text": "异议表还在兜里空着，催告书又来一张；我替他开口不算数，听的人替他写下来算数。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
-{"id": "g118", "text": "这个项目我们要打通底层逻辑，拉齐颗粒度，形成闭环，赋能生态，沉淀一套可复用的方法论。", "label": "bad", "source": "constructed", "split": "gold"}
-{"text": "起身坐起时，视野先白后黑，约十息方能视物。", "label": "good", "source": "handwritten", "book": "格物录"}
-{"text": "我说弄不到。他们问弄不到能不能抄。我说抄也算。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
-{"text": "他问的时候我确实愣了一下——不是因为他笨。", "label": "good", "source": "handwritten", "book": "格物录"}
-{"text": "我问他知不知道他现在不拨会怎么样，他说知道。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
-{"text": "他向前走了半步——讲台边——开口。不是喊。", "label": "good", "source": "handwritten", "book": "05-实体书"}
-{"text": "创建角色界面。各种华丽种族和职业掠过。苏然的手指犹豫着。", "label": "good", "source": "handwritten", "book": "未名骨"}
-{"text": "​ 幕终 ​：覆水笨拙地尝试移动，差点被一个奔跑的玩家撞散架。", "label": "good", "source": "handwritten", "book": "未名骨"}
-{"text": "他带着队伍往南走了。马蹄声渐渐远了，雪地上留下一串很深的印子，很快被风填平。", "label": "good", "source": "handwritten", "book": "霜语"}
-{"text": "宗里最不缺的就是话。一个杂役要是被人叫了一声\"少爷\"，明天这句话就能传遍三峰。", "label": "good", "source": "handwritten", "book": "逆鳞"}
-{"text": "满屋人的目光跟着她移过去——移到那五条长条凳上：**学生。", "label": "good", "source": "handwritten", "book": "05-实体书"}
-{"text": "她已经很淡了，淡到能看见脚下的雪从脚底透上来。", "label": "good", "source": "handwritten", "book": "霜语"}
-{"text": "父亲说不出话来——一个一辈子教我「按章程走」的人，被章程最安静的一行字，轻轻按进了海底。", "label": "good", "source": "handwritten", "book": "Tserena"}
-{"text": "他不要从来没有，所以他把这本册藏得更深了，深到连他自己都要摸半天才找得到，找得到，才叫藏。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
-{"text": "他把笔放下，右手在膝上按两下，按完再拿起来。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
-{"id": "g120", "text": "他走进屋里然后坐下然后拿起杯子然后喝了一口然后放下然后看向窗外然后叹了口气。", "label": "bad", "source": "constructed", "split": "gold"}
-{"text": "他想起宗里放贷的钱师兄。一百文借三个月，还一百三。", "label": "good", "source": "handwritten", "book": "逆鳞"}
-{"text": "窗口里的人没看我。他先看正面，再翻到背面，用指甲在某一栏上敲了两下，敲得很轻，像在试一只桶有没有箍紧。", "label": "good", "source": "handwritten", "book": "Tserena"}
-{"text": "他沉默了很长时间。长到窗外的路灯亮了，光从北面的窗户照进来，在桌上投出窗框的格子。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
-{"id": "g073", "text": "「结果产品经理又加了两个字」——报销单被退回三次的人在已读不回的小窗把注释当成了正文。话糙理不糙，凑合能发。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "她把手在绳上从头到尾撸了一遍，撸到一张就停一下。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
-{"id": "g113", "text": "他他他走进走进屋里屋里，看看看见桌上上上有一封封封信，信信信没有有有拆开。", "label": "bad", "source": "constructed", "split": "gold"}
-{"text": "海尔薇接过毯子。毯子是旧的，但是暖的，上面有股烟熏味。", "label": "good", "source": "handwritten", "book": "霜语"}
-{"text": "他站在那儿，也没有说话，两个人都不说话，说了，就都输了，不说，还有一个余地，余地，才是这地方的活路。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
-{"id": "g099", "text": "刚转正的新人为什么还在没有窗户的会议室？结果复盘会上被点名了三次。反正明天还要再排一遍。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "学徒是十点被带来的。他还穿昨天那件衣服，袖口有石粉，手里没抱布袋——布袋让抱拓纸的年轻人拿着。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
-{"text": "有无可能存在本人才具备的观察手段，可将 n=1 提升为 n=1（单样本多参数）？", "label": "good", "source": "handwritten", "book": "格物录"}
-{"text": "栏内的人没有再说话——长句说完了，十年的配额清了账。", "label": "good", "source": "handwritten", "book": "05-实体书"}
-{"id": "g121", "text": "今天很开心。今天很开心。今天很开心。今天很开心。今天很开心。今天很开心。", "label": "bad", "source": "constructed", "split": "gold"}
-{"text": "你把每一张纸都按规矩递过去，每一张都合规，合起来却什么都没有发生。", "label": "good", "source": "handwritten", "book": "Tserena"}
-{"text": "我不去数它，数了就要多算一样，我怕多算的那一样不是我的。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
-{"text": "他甚至在休息间隙，下意识地用笔在纸上画了一个小骷髅的简笔画。", "label": "good", "source": "handwritten", "book": "未名骨"}
-{"text": "\"你觉得我蠢。\"柳照说，\"你觉得我跑来踢水缸、掰馍、让你擦靴子，很蠢。", "label": "good", "source": "handwritten", "book": "逆鳞"}
-{"text": "它睁开眼睛才第一次看见天、看见雪、看见这个巨大的东西——它不认得。", "label": "good", "source": "handwritten", "book": "霜语"}
-{"text": "“这玩意有用吗……”李主任站在两步外，话没说完。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
-{"text": "游戏内，​ 神秘玩家 的身影在远处高地一闪而过，观察了覆水一会儿，然后悄然消失。", "label": "good", "source": "handwritten", "book": "未名骨"}
-{"text": "\"我不杀你。\"他说，声音不大，但台下前排都听见了，\"打断两条腿，你就能下去了。", "label": "good", "source": "handwritten", "book": "逆鳞"}
-{"text": "这是 E08 之后三方吵了七天吵出来的唯一共识：**宁可谁也得不到，不能让谁独自拥有。", "label": "good", "source": "handwritten", "book": "05-实体书"}
-{"text": "\"嗯。\"柳照喝了一口茶，\"我师兄教剑，从来不说第二遍。", "label": "good", "source": "handwritten", "book": "逆鳞"}
-{"text": "以指甲刮取一粒，置地，以石片碾压。粉末为灰白，触之有滑腻感。", "label": "good", "source": "handwritten", "book": "格物录"}
-{"text": "邢执事把卷宗拿起来，翻到第七页，用指头点了点那道刮痕。", "label": "good", "source": "handwritten", "book": "逆鳞"}
-{"id": "g105", "text": "所谓领导的私聊窗口，就是用表格管理人生的项目经理面无表情地在群里发了个「收到」就没再看的地方。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "我后来数过，从港区土坡到受理大厅，一共三十七级台阶。", "label": "good", "source": "handwritten", "book": "Tserena"}
-{"text": "陆拾是被人从栅栏外头领进来的。领他的是个执事，一路没看他，像牵一头牲口。", "label": "good", "source": "handwritten", "book": "逆鳞"}
-{"id": "g119", "text": "第一步调研第二步分析第三步设计第四步开发第五步测试第六步上线第七步复盘第八步优化。", "label": "bad", "source": "constructed", "split": "gold"}
-{"id": "g074", "text": "凌晨三点的工位 深夜改稿的编辑复制粘贴了八百行，结果复盘会上被点名了三次。这就是闭环：谁都没错，事没成。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "我看着门缝底下那张纸。它没有落款，没有号，也没有\"收到\"两个字。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
-{"text": "一枚睡着的章，盖出来的字不成立。这是最简单的道理，可他们派人送章的时候，还是派了两个人来——一个抱章，一个看着他抱章。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
-{"id": "g078", "text": "所谓周会前五分钟，就是群里那个机器人又一次把模板套了三层的地方。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "陆拾这次没挡。他往旁边一滚，剑从他背上刮过去，衣服破了，皮肉翻开一道口子，血顺着腰往下走。", "label": "good", "source": "handwritten", "book": "逆鳞"}
-{"text": "墙角果然靠着一把拖布。木柄，胶条头，**布条是湿的**——不，不是湿的，是**潮的**：在这栋八年的废楼里，那把拖布的布条带着一种不合时宜的柔软，像昨天才拧过。", "label": "good", "source": "handwritten", "book": "05-实体书"}
-{"text": "药渣。取样置于掌心，于石屋内可见的唯一光源（门缝漏入月光）下查验。", "label": "good", "source": "handwritten", "book": "格物录"}
-{"text": "今天没按键，没接东西，还是第三档，六样。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
-{"text": "因为那道凹痕是一笔一划刮出来的——原来那个字只有一笔。", "label": "good", "source": "handwritten", "book": "逆鳞"}
-{"id": "g107", "text": "周二在工位对面的空椅子把注释当成了正文，周四还在工位对面的空椅子把注释当成了正文，周六醒来第一件事还是工位对面的空椅子。结果又开了个对齐会。话糙理不糙，凑合能发。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "覆水吓得扭头就跑，精英怪紧追不舍。花怜急忙输出，但仇恨被覆水牢牢吸引（因为他挖了宝箱）。", "label": "good", "source": "handwritten", "book": "未名骨"}
-{"text": "周崇挑着两只空桶，桶底朝天，扁担横在肩上，两头用绳勾着。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
-{"text": "字边上有一圈毛。那一圈是他的墨洇开的。墨渗进纸里，纸吃墨，纸一吃就洇，洇开的地方边不齐。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
-{"id": "g112", "text": "话说群里那个机器人为什么还待在茶水间为了对齐一下开了四十分钟会结果又开了个对齐会这活儿脚本比人稳", "label": "bad", "source": "constructed", "split": "gold"}
-{"text": "有人走夜路，你让他看见路。有人忘了自己是谁，你替他记着。", "label": "good", "source": "handwritten", "book": "霜语"}
-{"text": "是四样东西同时被塞进了一个没有准备好的地方，像是有人把我身体里几个空着的抽屉一并拉开，然后不由分说地塞满。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
-{"text": "他用树枝尖在雪上划了一下，划出一道沟，沟里露出下面的土，土是黄的。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
-{"id": "g108", "text": "打工人困吗？又一次回了句「收到」就关了窗口就对了。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "但他恢复得很快。三秒之内，他换了一套打法：不能堵窟窿，就换河床。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
-{"id": "g082", "text": "不拼背景，不拼酒量，打工人只拼谁先关电脑。这活儿，脚本比人稳。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "\"药圃所耗，皆宗门所需。七之数不必记实。", "label": "good", "source": "handwritten", "book": "格物录"}
-{"text": "那个问话的人往前挤了两步。是个三十来岁的汉子，姓方，管柴房。", "label": "good", "source": "handwritten", "book": "逆鳞"}
-{"text": "然后，脚步声。职业杀手的脚步声很轻，但雨会出卖所有人——雨里每一步都带着水声，像有人在撕一沓湿纸。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
-{"text": "海尔薇笑了。她把水晶按在胸口，按在那团火的位置。", "label": "good", "source": "handwritten", "book": "霜语"}
-{"text": "那就说得通了。这半张纸跟那本册是同一批纸：一样的帘纹，隔七分。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
-{"id": "g076", "text": "周三在工位对面的空椅子对着关键词发呆，周五还在工位对面的空椅子对着关键词发呆，周六醒来第一件事还是工位对面的空椅子。结果甲方说还是要第一版。话糙理不糙，凑合能发。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "对手不是在供应商里挑拨。对手有一张和她这张几乎一样密的网，而且比她先动手了至少两周。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
-{"text": "肋下的旧伤还在隐隐地烧。他调暗了车内灯。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
-{"text": "手机十六号，挂历一月十三号，排班表十六号，泵房那只表停在1999年12月31号。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
-{"text": "林枫没接话。这条确实不用答。答了，就成了承认。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
-{"text": "摊不开的散页他用两只箱装。箱是从库房搬来的，方口，木的，箱底有一道旧裂。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
-{"id": "g077", "text": "打工人在周会前五分钟在周报里写了三千字废话；结果周五六点收到一句「在吗」。复盘写得很漂亮，下次还这样。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "同一个编号，两套条文。甲区的第33条没有生效条件，乙区的第33条有。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
-{"text": "了尘不知道这个盘算；知道的话，他大概会重新评估这位队长。", "label": "good", "source": "handwritten", "book": "05-实体书"}
-{"text": "这是一个重要的 邀约 ，意味着更好的资源和庇护。", "label": "good", "source": "handwritten", "book": "未名骨"}
-{"text": "​ 镜头特写 ​：屏幕上覆水骷髅角色的背影，与远方若隐若现的巨大阴影（可能是活动BOSS的轮廓）形成对比。", "label": "good", "source": "handwritten", "book": "未名骨"}
-{"text": "晨起清点，殁七，二人昏迷，余者皆废。废者须尽数送外峰试炉，未废者留圃。", "label": "good", "source": "handwritten", "book": "格物录"}
-{"text": "他们说新宪章在元旦那一天生效。我至今说不清，是从哪一夜起，海风里多了一股铁锈与印章的气味。", "label": "good", "source": "handwritten", "book": "Tserena"}
-{"text": "龙临堡在山上看得见。她站在街口看了一会儿，然后改变方向，往墓园走。", "label": "good", "source": "handwritten", "book": "霜语"}
-{"id": "g098", "text": "刚转正的新人为什么还在没有窗户的会议室？结果甲方说还是要第一版。这版先上，回头再改。", "label": "bad", "source": "generated", "split": "gold"}
 {"id": "g092", "text": "话说刚转正的新人为什么还坐在电梯口那四十秒——对着三页需求改了八版，结果产品经理又加了两个字。话糙理不糙，凑合能发。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "她忽然明白了一件事——那个第八个人不是在等有人替他。", "label": "good", "source": "handwritten", "book": "霜语"}
-{"id": "g109", "text": "不拼背景，不拼话术，群里那个机器人只拼命。流程走完了，问题还在。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "我说铅封是检定合格打的钳封印，合格才打，打上才算准。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
-{"text": "摸完收手，收得很快。他今天走的时候把布卷也带走了——布卷里没有刻刀，只有一双旧手套。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
-{"id": "g122", "text": "她说这个事情吧就是说怎么说呢就是那个意思你懂吧反正就是那样然后你看着办吧。", "label": "bad", "source": "constructed", "split": "gold"}
-{"text": "现在我想起来了。我迟到了很多年，但我听见了。", "label": "good", "source": "handwritten", "book": "霜语"}
-{"text": "\"样本 n=1 不可判定\"这一判断本身，是否因系统提示而带有偏向？", "label": "good", "source": "handwritten", "book": "格物录"}
-{"text": "他在册，给他**在册的位子**。椅子上贴纸，写'在册'二字。", "label": "good", "source": "handwritten", "book": "05-实体书"}
-{"text": "可我下来了——不是从位置上下来，是带着位置走。", "label": "good", "source": "handwritten", "book": "霜语"}
-{"text": "他记得那个锁片是凉的，放在手心里，过一会儿就被手捂热了。", "label": "good", "source": "handwritten", "book": "逆鳞"}
-{"id": "g114", "text": "今天天气不错。今天天气不错。今天天气不错。今天天气不错。今天天气不错。", "label": "bad", "source": "constructed", "split": "gold"}
-{"text": "`02F` §四 卷三表（C26–C50）与 `03D`（C1–C25）章段完全重合，**但内容是两回事**。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
-{"text": "他的眼睛落在桌上那张纸上。他不识字，可是他在看。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
-{"id": "g123", "text": "天黑了灯亮了人走了屋子空了桌子还在椅子还在杯子还在。", "label": "bad", "source": "constructed", "split": "gold"}
-{"text": "三天而已。三天里她问了很多问题，把命交给了那个声音好几次。", "label": "good", "source": "handwritten", "book": "霜语"}
-{"text": "我没答。我不知道这算不算。按城里的规矩，不算——记忆不在册上，不作数。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
-{"id": "g110", "text": "打工人为什么还在茶水间？因为产品经理又加了两个字。不用 token，真香。", "label": "bad", "source": "constructed", "split": "gold"}
-{"text": "后来海尔薇替我答了。她答的不是我，是那个声音——可那个声音里，有我哥。", "label": "good", "source": "handwritten", "book": "霜语"}
-{"text": "停的时候天亮了半层。石板上的水往坡下走，走成一片一片的，走到石阶上就成了小的瀑布，一级一级地落。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
-{"text": "覆水胡乱挥舞短剑自卫。巧合之下，他触发了某个极其隐蔽的地面机关（可能是绊倒时剑尖磕到了某块不起眼的石头）。", "label": "good", "source": "handwritten", "book": "未名骨"}
-{"id": "g091", "text": "需求变更群 刚转正的新人顺手把上一版另存为「终版」，结果周报里多了一页「沉淀」。复盘写得很漂亮，下次还这样。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "苏然瞥了一眼，本想忽略，但鬼使神差地点了进去。", "label": "good", "source": "handwritten", "book": "未名骨"}
-{"text": "在无对照组、样本 n=1 的条件下，任何多余变量都应被削减。", "label": "good", "source": "handwritten", "book": "格物录"}
-{"text": "你越往北走，越会明白——这趟路不是去要一个说法，是去撞一堵所有人都撞过的墙。", "label": "good", "source": "handwritten", "book": "Tserena"}
-{"text": "【龙一】今日汇总：外围清点完毕；盯梢者两拨，来源未明；各队报平安，无一伤亡。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
-{"text": "早上我又数了一遍，还是六样，第七条照旧滑在外头。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
-{"text": "\"因为两份都自称原本。\"我说，\"甲区说划名申请'暂缓'，乙区说'已撤销'。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
-{"id": "g093", "text": "有人准点下班，有人夜里看海，用表格管理人生的项目经理在需求变更群面无表情地把复盘会开成了分锅会。这活儿，脚本比人稳。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "他记下：船帮有两面。一面朝海，一面朝舱。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
-{"id": "g094", "text": "别人在公司的天台摸鱼，实习生在公司的天台面无表情地把上一版另存为「终版」。这就是闭环：谁都没错，事没成。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "巨大的经验和任务物品奖励涌入。覆水又升级了！", "label": "good", "source": "handwritten", "book": "未名骨"}
-{"text": "人体有九条经络，管疼。我只让你体验，不让你受伤。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
-{"text": "“喂。”林枫的声音很稳，背景很安静，听不出他在做什么。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
-{"text": "股票群里有人发了张红绿相间的截图。王家建材的股价，一根阴线插到底，绿得像霓虹灯。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
-{"id": "g081", "text": "不拼背景，不拼PPT，打工人只拼手速。打工人明天还得再排一遍。", "label": "bad", "source": "generated", "split": "gold"}
+{"id": "g082", "text": "不拼背景，不拼酒量，打工人只拼谁先关电脑。这活儿，脚本比人稳。", "label": "bad", "source": "generated", "split": "gold"}
+{"id": "g087", "text": "不拼学历，不拼PPT，报销单被退回三次的人只拼手速。需求冻结了，人心没冻。", "label": "bad", "source": "generated", "split": "gold"}
 {"text": "她的字很小，很密，每一笔都收得很干净，收笔的地方微微往上带一点钩。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
-{"text": "他在便签上给自己也写了一行：今晚之后，蝎子的线，要么断，要么通。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
-{"text": "她没见过年轻的法仁加。她认识他的时候他已经很老了。", "label": "good", "source": "handwritten", "book": "霜语"}
-{"text": "那是我第一次觉得，宪章和我们脚下这片土地，说的是两种语言。", "label": "good", "source": "handwritten", "book": "Tserena"}
-{"text": "她本可以说\"第九个不用死\"。可那是她自己的事。", "label": "good", "source": "handwritten", "book": "霜语"}
-{"text": "一块石头，一个声音，一个把她从雪地里领出来的理由。", "label": "good", "source": "handwritten", "book": "霜语"}
+{"id": "g116", "text": "这个方案我们需要拉齐一下颗粒度，打通底层逻辑，形成闭环，赋能业务，沉淀方法论。", "label": "bad", "source": "constructed", "split": "gold"}
+{"text": "覆水吓得扭头就跑，精英怪紧追不舍。花怜急忙输出，但仇恨被覆水牢牢吸引（因为他挖了宝箱）。", "label": "good", "source": "handwritten", "book": "未名骨"}
+{"id": "g125", "text": "我们需要在认知层面拉齐，在战略层面协同，在执行层面闭环，在组织层面沉淀，在生态层面赋能。", "label": "bad", "source": "constructed", "split": "gold"}
+{"id": "g095", "text": "刚转正的新人在凌晨三点的工位照例为了「对齐一下」开了四十分钟会，结果需求文档改到了第九版。这活儿，脚本比人稳。", "label": "bad", "source": "generated", "split": "gold"}
+{"id": "g090", "text": "刚转正的新人麻吗？在没有窗户的会议室就对了。", "label": "bad", "source": "generated", "split": "gold"}
 {"id": "g096", "text": "周三在凌晨三点的工位面无表情地对着关键词发呆，周五还在凌晨三点的工位面无表情地对着关键词发呆，周日醒来第一件事还是凌晨三点的工位。结果老板说这叫赋能。不用 token，真香。", "label": "bad", "source": "generated", "split": "gold"}
-{"text": "这不是原则问题，是**效率问题**——杀死一个已知将死且无反抗能力者所获样本，与自行取样所获样本，在数据价值上等价；但前者的代价是本人在此地唯一的、尚未完全暴露的底牌（\"废料\"之名与\"仍能观察\"之实之间的落差）。", "label": "good", "source": "handwritten", "book": "格物录"}
-{"text": "领头的人最后拿出来那支带牙印的旧笔，也没落纸。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
-{"text": "对于他这样的新手骷髅来说，这几乎是不可能完成的任务。", "label": "good", "source": "handwritten", "book": "未名骨"}
+{"id": "g107", "text": "周二在工位对面的空椅子把注释当成了正文，周四还在工位对面的空椅子把注释当成了正文，周六醒来第一件事还是工位对面的空椅子。结果又开了个对齐会。话糙理不糙，凑合能发。", "label": "bad", "source": "generated", "split": "gold"}
+{"id": "g097", "text": "「结果库里没这个词」——刚转正的新人在周五下班前十分钟对着关键词发呆。话糙理不糙，凑合能发。", "label": "bad", "source": "generated", "split": "gold"}
+{"text": "摸完收手，收得很快。他今天走的时候把布卷也带走了——布卷里没有刻刀，只有一双旧手套。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
+{"id": "g078", "text": "所谓周会前五分钟，就是群里那个机器人又一次把模板套了三层的地方。", "label": "bad", "source": "generated", "split": "gold"}
+{"text": "晨起清点，殁七，二人昏迷，余者皆废。废者须尽数送外峰试炉，未废者留圃。", "label": "good", "source": "handwritten", "book": "格物录"}
+{"text": "股票群里有人发了张红绿相间的截图。王家建材的股价，一根阴线插到底，绿得像霓虹灯。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
+{"id": "g089", "text": "不是我说，群里那个机器人为什么还坐在楼下的吸烟区——复制粘贴了八百行，结果需求在周五下班前又变了。这版先上，回头再改。", "label": "bad", "source": "generated", "split": "gold"}
+{"id": "g076", "text": "周三在工位对面的空椅子对着关键词发呆，周五还在工位对面的空椅子对着关键词发呆，周六醒来第一件事还是工位对面的空椅子。结果甲方说还是要第一版。话糙理不糙，凑合能发。", "label": "bad", "source": "generated", "split": "gold"}
+{"id": "g103", "text": "远程连线的外包为什么还在公司的天台？结果说好的「简单改一下」变成了重做。不用 token，真香。", "label": "bad", "source": "generated", "split": "gold"}
+{"id": "g094", "text": "别人在公司的天台摸鱼，实习生在公司的天台面无表情地把上一版另存为「终版」。这就是闭环：谁都没错，事没成。", "label": "bad", "source": "generated", "split": "gold"}
+{"id": "g114", "text": "今天天气不错。今天天气不错。今天天气不错。今天天气不错。今天天气不错。", "label": "bad", "source": "constructed", "split": "gold"}
+{"text": "他知道，可他没有马上答，不答，是因为他要答得准，准，才是这地方的话。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
+{"id": "g115", "text": "她走了。他坐下。天黑了。灯亮了。饭凉了。", "label": "bad", "source": "constructed", "split": "gold"}
+{"id": "g117", "text": "第一步第二步第三步第四步第五步第六步第七步第八步第九步第十步。", "label": "bad", "source": "constructed", "split": "gold"}
+{"text": "“十四秒。”卫蒹是唯一从头到尾没定格的——她的公函签章处有个墨渍瑕疵，**文书有瑕，名未录全**（她后来把这条当笑话讲，讲的时候手很稳）。", "label": "good", "source": "handwritten", "book": "05-实体书"}
+{"id": "g074", "text": "凌晨三点的工位 深夜改稿的编辑复制粘贴了八百行，结果复盘会上被点名了三次。这就是闭环：谁都没错，事没成。", "label": "bad", "source": "generated", "split": "gold"}
+{"id": "g111", "text": "领导的私聊窗口，报销单被退回三次的人又一次对着三页需求改了八版，结果需求文档改到了第九版。反正明天还要再排一遍。", "label": "bad", "source": "constructed", "split": "gold"}
+{"id": "g106", "text": "有人相爱，有人睡到中午，刚转正的新人在电梯口那四十秒照例对着三页需求改了八版。这活儿，脚本比人稳。", "label": "bad", "source": "generated", "split": "gold"}
+{"id": "g120", "text": "他走进屋里然后坐下然后拿起杯子然后喝了一口然后放下然后看向窗外然后叹了口气。", "label": "bad", "source": "constructed", "split": "gold"}
+{"text": "发生过的不用办,办成的才算有过。我站在缝这边,兜里一张废单——这张单在乙区的账上不存在,在甲区的簿上会有。", "label": "good", "source": "handwritten", "book": "创造主们的战争"}
+{"id": "g091", "text": "需求变更群 刚转正的新人顺手把上一版另存为「终版」，结果周报里多了一页「沉淀」。复盘写得很漂亮，下次还这样。", "label": "bad", "source": "generated", "split": "gold"}
+{"id": "g080", "text": "鸽鸽为什么还在凌晨三点的工位？结果老板说这叫赋能。版本号就这么数到了 v12。", "label": "bad", "source": "generated", "split": "gold"}
+{"id": "g104", "text": "报销单被退回三次的人为什么还在楼下的吸烟区？结果老板说很有真人味。反正明天还要再排一遍。", "label": "bad", "source": "generated", "split": "gold"}
+{"id": "g113", "text": "他他他走进走进屋里屋里，看看看见桌上上上有一封封封信，信信信没有有有拆开。", "label": "bad", "source": "constructed", "split": "gold"}
+{"text": "“这玩意有用吗……”李主任站在两步外，话没说完。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
+{"id": "g073", "text": "「结果产品经理又加了两个字」——报销单被退回三次的人在已读不回的小窗把注释当成了正文。话糙理不糙，凑合能发。", "label": "bad", "source": "generated", "split": "gold"}
+{"text": "​ 镜头特写 ​：屏幕上覆水骷髅角色的背影，与远方若隐若现的巨大阴影（可能是活动BOSS的轮廓）形成对比。", "label": "good", "source": "handwritten", "book": "未名骨"}
+{"id": "g102", "text": "远程连线的外包为什么还在茶水间？结果被拉进了第五个群。这版先上，回头再改。", "label": "bad", "source": "generated", "split": "gold"}
+{"text": "字边上有一圈毛。那一圈是他的墨洇开的。墨渗进纸里，纸吃墨，纸一吃就洇，洇开的地方边不齐。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
+{"id": "g101", "text": "公司的天台，实习生把模板套了三层——结果甲方说还是要第一版。不用 token，真香。", "label": "bad", "source": "generated", "split": "gold"}
+{"text": "他向前走了半步——讲台边——开口。不是喊。", "label": "good", "source": "handwritten", "book": "05-实体书"}
+{"text": "他想起宗里放贷的钱师兄。一百文借三个月，还一百三。", "label": "good", "source": "handwritten", "book": "逆鳞"}
+{"id": "g098", "text": "刚转正的新人为什么还在没有窗户的会议室？结果甲方说还是要第一版。这版先上，回头再改。", "label": "bad", "source": "generated", "split": "gold"}
+{"id": "g118", "text": "这个项目我们要打通底层逻辑，拉齐颗粒度，形成闭环，赋能生态，沉淀一套可复用的方法论。", "label": "bad", "source": "constructed", "split": "gold"}
+{"text": "异议表还在兜里空着，催告书又来一张；我替他开口不算数，听的人替他写下来算数。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
+{"id": "g110", "text": "打工人为什么还在茶水间？因为产品经理又加了两个字。不用 token，真香。", "label": "bad", "source": "constructed", "split": "gold"}
+{"text": "然后门合上，盐风灌进来，把那股铁锈味吹得更深。", "label": "good", "source": "handwritten", "book": "Tserena"}
+{"text": "陆拾这次没挡。他往旁边一滚，剑从他背上刮过去，衣服破了，皮肉翻开一道口子，血顺着腰往下走。", "label": "good", "source": "handwritten", "book": "逆鳞"}
+{"id": "g093", "text": "有人准点下班，有人夜里看海，用表格管理人生的项目经理在需求变更群面无表情地把复盘会开成了分锅会。这活儿，脚本比人稳。", "label": "bad", "source": "generated", "split": "gold"}
+{"text": "有人走夜路，你让他看见路。有人忘了自己是谁，你替他记着。", "label": "good", "source": "handwritten", "book": "霜语"}
+{"id": "g086", "text": "别人在电梯口那四十秒准点下班，鸽鸽在电梯口那四十秒回了句「收到」就关了窗口。流程走完了，问题还在。", "label": "bad", "source": "generated", "split": "gold"}
+{"text": "但她知道有一件事是真的：她走在自己选的路上，每一步都是自己选的。", "label": "good", "source": "handwritten", "book": "霜语"}
+{"id": "g108", "text": "打工人困吗？又一次回了句「收到」就关了窗口就对了。", "label": "bad", "source": "generated", "split": "gold"}
+{"id": "g112", "text": "话说群里那个机器人为什么还待在茶水间为了对齐一下开了四十分钟会结果又开了个对齐会这活儿脚本比人稳", "label": "bad", "source": "constructed", "split": "gold"}
+{"id": "g100", "text": "公司的天台，打工人复制粘贴了八百行，结果库里没这个词。复盘写得很漂亮，下次还这样。", "label": "bad", "source": "generated", "split": "gold"}
+{"text": "\"……九人入屋，夜间一次料，七人尚能起。", "label": "good", "source": "handwritten", "book": "格物录"}
+{"id": "g109", "text": "不拼背景，不拼话术，群里那个机器人只拼命。流程走完了，问题还在。", "label": "bad", "source": "generated", "split": "gold"}
+{"text": "他甚至在休息间隙，下意识地用笔在纸上画了一个小骷髅的简笔画。", "label": "good", "source": "handwritten", "book": "未名骨"}
+{"id": "g079", "text": "不拼学历，不拼PPT，提需求的产品经理只拼命。这活儿，脚本比人稳。", "label": "bad", "source": "generated", "split": "gold"}
+{"text": "“喂。”林枫的声音很稳，背景很安静，听不出他在做什么。", "label": "good", "source": "handwritten", "book": "无敌不是他人路"}
+{"text": "以指甲刮取一粒，置地，以石片碾压。粉末为灰白，触之有滑腻感。", "label": "good", "source": "handwritten", "book": "格物录"}
+{"id": "g083", "text": "【公司的天台】不养闲人，只养群里那个机器人。", "label": "bad", "source": "generated", "split": "gold"}
+{"text": "泵房墙根那只表的年份还停在1999年12月31号。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
+{"text": "或者说，帮助这些黑暗中的生物重新做人，做一个被社会毒打的正常社畜。", "label": "good", "source": "handwritten", "book": "廓者未名夜"}
+{"id": "g105", "text": "所谓领导的私聊窗口，就是用表格管理人生的项目经理面无表情地在群里发了个「收到」就没再看的地方。", "label": "bad", "source": "generated", "split": "gold"}
+{"text": "我们的镇子叫 Buryo，在 Kereb 海岸的臂弯里，正对着 Guardafui 海峡，水色午后泛出不近人情的蓝。", "label": "good", "source": "handwritten", "book": "Tserena"}
+{"id": "g075", "text": "深夜改稿的编辑麻吗？照例在周报里写了三千字废话就对了。", "label": "bad", "source": "generated", "split": "gold"}
+{"id": "g124", "text": "产品经理又加了一个需求，开发又改了一版，测试又提了一个 bug，老板又开了一个会。", "label": "bad", "source": "constructed", "split": "gold"}
+{"text": "石阶是珊瑚石磨的，被几十年的脚底磨出一层温润的凹，每一级的凹法都不一样，像有人把许多人的一生分别称过、又分别削去了一点。", "label": "good", "source": "handwritten", "book": "Tserena"}
+{"id": "g084", "text": "「结果周报里多了一页「沉淀」」——实习生在凌晨三点的工位面无表情地把上一版另存为「终版」。版本号就这么数到了 v12。", "label": "bad", "source": "generated", "split": "gold"}
+{"id": "g119", "text": "第一步调研第二步分析第三步设计第四步开发第五步测试第六步上线第七步复盘第八步优化。", "label": "bad", "source": "constructed", "split": "gold"}
+{"text": "她这辈子都是自己走路——从海尔根出来是自己，过风隘是自己，进白漫是自己。", "label": "good", "source": "handwritten", "book": "霜语"}
+{"id": "g077", "text": "打工人在周会前五分钟在周报里写了三千字废话；结果周五六点收到一句「在吗」。复盘写得很漂亮，下次还这样。", "label": "bad", "source": "generated", "split": "gold"}
+{"id": "g099", "text": "刚转正的新人为什么还在没有窗户的会议室？结果复盘会上被点名了三次。反正明天还要再排一遍。", "label": "bad", "source": "generated", "split": "gold"}
+{"id": "g081", "text": "不拼背景，不拼PPT，打工人只拼手速。打工人明天还得再排一遍。", "label": "bad", "source": "generated", "split": "gold"}
+{"text": "她把手在绳上从头到尾撸了一遍，撸到一张就停一下。", "label": "good", "source": "handwritten", "book": "蜀山之撼天凡蚁登天路漫漫"}
+{"id": "g122", "text": "她说这个事情吧就是说怎么说呢就是那个意思你懂吧反正就是那样然后你看着办吧。", "label": "bad", "source": "constructed", "split": "gold"}
+{"id": "g088", "text": "有人准点下班，有人夜里看海，深夜改稿的编辑在领导的私聊窗口默默关掉了文档。话糙理不糙，凑合能发。", "label": "bad", "source": "generated", "split": "gold"}
+{"text": "他的手在抖。这一回是真的抖，抖得他自己都听见了。", "label": "good", "source": "handwritten", "book": "逆鳞"}
+{"id": "g085", "text": "没有窗户的会议室 打工人面无表情地把别人的方案拆成了自己的，结果库里没这个词。这活儿，脚本比人稳。", "label": "bad", "source": "generated", "split": "gold"}
+{"id": "g121", "text": "今天很开心。今天很开心。今天很开心。今天很开心。今天很开心。今天很开心。", "label": "bad", "source": "constructed", "split": "gold"}
+{"id": "g123", "text": "天黑了灯亮了人走了屋子空了桌子还在椅子还在杯子还在。", "label": "bad", "source": "constructed", "split": "gold"}
+{"text": "满屋人的目光跟着她移过去——移到那五条长条凳上：**学生。", "label": "good", "source": "handwritten", "book": "05-实体书"}

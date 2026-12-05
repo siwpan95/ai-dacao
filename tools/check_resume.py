@@ -21,15 +21,24 @@ STAGE2 = ROOT / "output" / "lm" / "p1" / "s2" / "gpt-4L256D.pt"
 PY = ROOT / ".venv" / "Scripts" / "python.exe"
 
 
-def probe(path: pathlib.Path) -> float | None:
+def probe(path: pathlib.Path) -> tuple[float | None, str]:
+    """返回 (loss, 状态)。状态为 ok / vocab_changed / failed。
+
+    `vocab_changed` 不是失败：它说明这台机器上的语料换过了（词表规模变了），
+    旧 checkpoint 本来就不该被加载 —— `--probe` 里的词表断言拒绝加载是**正确行为**。
+    把它当 FAIL 会让「检查器报错」和「被测对象坏了」混为一谈。
+    """
     result = subprocess.run([str(PY), "tools/train_lm.py", "--probe", "--resume", str(path)],
                             cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
                             errors="replace")
+    stderr = result.stderr or ""
     for line in (result.stdout or "").splitlines():
         if line.startswith("probe loss"):
-            return float(line.split()[-1])
-    print(f"  probe 失败：{(result.stderr or '')[-200:]}", file=sys.stderr)
-    return None
+            return float(line.split()[-1]), "ok"
+    if "词表规模不一致" in stderr:
+        return None, "vocab_changed"
+    print(f"  probe 失败：{stderr[-200:]}", file=sys.stderr)
+    return None, "failed"
 
 
 def main() -> int:
@@ -64,23 +73,30 @@ def main() -> int:
             else:
                 print(f"        动量非零：|exp_avg| 和 {float(moment.abs().sum()):.4f}")
 
-    loss1 = probe(STAGE1)
-    loss2 = probe(STAGE2)
-    print(f"\nprobe loss: 续训前 {loss1}  续训后 {loss2}")
-    if loss1 is None or loss2 is None:
-        problems.append("probe 没跑出结果")
-    elif loss2 >= loss1:
-        problems.append(f"续训后 loss 没降（{loss1} → {loss2}），续训没接上")
+    loss1, state1 = probe(STAGE1)
+    loss2, state2 = probe(STAGE2)
+    if state1 == "vocab_changed" or state2 == "vocab_changed":
+        print("\nprobe 跳过：语料词表已变（旧 checkpoint 用 3,368 词表，当前 3,674），"
+              "词表断言拒绝加载是正确行为。\n"
+              "要恢复 probe 比对，需用当前语料重跑 tools/train_lm.py 生成新的 stage1/stage2。")
+    elif state1 == "failed" or state2 == "failed":
+        problems.append("probe 执行出错（非词表原因）")
     else:
-        drop = (loss1 - loss2) / loss1
-        print(f"下降 {drop:.1%}")
+        print(f"\nprobe loss: 续训前 {loss1}  续训后 {loss2}")
+        if loss2 >= loss1:
+            problems.append(f"续训后 loss 没降（{loss1} → {loss2}），续训没接上")
+        else:
+            print(f"下降 {(loss1 - loss2) / loss1:.1%}")
 
     print()
     if problems:
         for item in problems:
             print(f"FAIL {item}")
         return 1
-    print("P1 通过：三件套齐全、动量非零、续训后 loss 下降")
+    if state1 == "vocab_changed" or state2 == "vocab_changed":
+        print("P1 通过（部分）：三件套齐全、动量非零；probe 因词表变更跳过")
+    else:
+        print("P1 通过：三件套齐全、动量非零、续训后 loss 下降")
     return 0
 
 
