@@ -126,7 +126,9 @@ def build_record(instruction: str, input_text: str, output: str, task_type: str,
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--chapters", type=int, default=3)
+    # 12 个章节文件 ≈ 200 条（每文件上限 24）；默认 3 只能到 72 条，
+    # 会让格式/抽取占比看起来偏低（分母被 continue 撑大）。
+    parser.add_argument("--chapters", type=int, default=12)
     parser.add_argument("--limit", type=int, default=200)
     parser.add_argument("--out", default=str(ROOT / "output" / "sft" / "pilot.jsonl"))
     args = parser.parse_args()
@@ -213,7 +215,7 @@ def main() -> int:
 
             # 长句拆短句：按逗号切，保留句末标点。确定性、可验、格式类
             parts = [p for p in re.split(r"[，；]", text) if p.strip()]
-            if len(parts) >= 3 and bucket_has_room("split_sentence"):
+            if len(parts) >= 2 and bucket_has_room("split_sentence"):
                 cleaned = [p.strip() + ("。" if not p.strip().endswith(("。", "！", "？")) else "")
                            for p in parts]
                 records.append(build_record(
