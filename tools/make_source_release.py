@@ -38,16 +38,8 @@ INCLUDE = [
     "app", "adapters", "ports", "contracts", "stack",
     # 引擎与方法论
     "packages/paixu", "packages/methods",
-    # write 的源码部分（**不含任何作品正文**）
-    "packages/write/tools",
-    # PKM 只带方法论级内容：原子笔记/登记表；不含 MOC/全库地图（那是作品目录结构）
-    "packages/write/PKM/00-原子笔记", "packages/write/PKM/02-索引",
-    "packages/write/PKM/README.md",
-    "packages/write/package.json", "packages/write/package-lock.json",
-    "packages/write/requirements.txt", "packages/write/cli.py",
-    "packages/write/README.md", "packages/write/LICENSE",
-    "packages/write/CHANGELOG.md", "packages/write/ABSORPTION.md",
-    "packages/write/.gitignore", "packages/write/.gitattributes",
+    # write 于 2026-12-06 拆为 submodule：其工具与内容**随 ai-dacao-write 仓发布**，
+    # 不再进主仓源码包（父仓 git 树里本来也没有它们）。
     # 数据与评测
     "data", "eval",
     # 依赖与文档
@@ -55,8 +47,8 @@ INCLUDE = [
 ]
 
 EXCLUDED_NOTE = [
-    "packages/write/<作品目录>  —— 正文/设定，重资产主体（约 100MB）",
-    "packages/write/PKM/01-MOC  —— 作品内容地图（只含目录结构，但仍属内容元数据）",
+    "packages/write（整体）    —— submodule，见 gitee.com/siwpan98/ai-dacao-write",
+
     "packages/write/审校报告    —— 检查产物",
     "packages/write/output      —— 构建产物",
     "bundles/                   —— 旧仓 git bundle 回退源（46MB）",

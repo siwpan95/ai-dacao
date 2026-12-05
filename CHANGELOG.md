@@ -5,6 +5,33 @@
 改造期的逐项流水（改前 → 改后、实测数字）在 `docs/CONSTRUCTION-LOG.md`，
 这里只记「对外可见的版本变化」。
 
+## [1.2.0] - 2026-12-06
+
+**物理拆仓**：内容与代码分离。方法论留在主仓，正文拆到独立仓。
+
+### Changed
+
+- **`packages/write` 拆为 submodule** → [ai-dacao-write](https://gitee.com/siwpan98/ai-dacao-write)。
+  用 `git subtree split` 拆出独立历史（**25 个 commit**，只有触及 write 的提交）；
+  主仓保留同一路径，训练管线、PKM 双根、门禁**零改动**。
+- **tag 自动归档 149 MB → 9.7 MB**（submodule 在归档里只有 gitlink，不含内容）。
+- `bundles/`（46 MB 旧仓回退源）移至仓外 `../_archive-ai-dacao/bundles/`。
+- 源码发布包白名单调整：write 的工具随 write 仓走，主仓包 611 文件 / 3.58 MB。
+
+### Fixed
+
+- 全新 clone（无 `output/pkm/index.json`）时 `main.py status` 抛 `FileNotFoundError`：
+  改为返回空摘要 + 提示「先跑 pkm:build」，不再崩。
+- write 仓 `.gitignore` 漏 `output/` 规则（父仓有、子仓没有）：
+  索引缓存 25 MB 误入库，已移除并补规则（force push 清理历史）。
+
+### Added
+
+- `docs/REPO-SPLIT-EXECUTION.md`：拆仓执行方案与实测数据（取代旧决策文档的「暂不拆」结论）。
+  `docs/REPO-SPLIT-DECISION.md` 已加「已被取代」横幅（其体积/克隆实测仍有效）。
+- `tools/data_manifest.py` + `data/MANIFEST.json`：声明 real:synthetic 比例（**48.1%**）、
+  长度分布、去重率、合成样本对真实语料的 8-gram 新颖度（中位 **100%**）。
+
 ## [1.1.0] - 2026-12-06
 
 方法论与内容解耦；数据质量整改。本版起可只发布源码（约 4 MB），不含作品正文。
