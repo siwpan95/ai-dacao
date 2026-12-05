@@ -16,12 +16,13 @@
 
 ## 二、资产位置（2026-12-06 现状）
 
-> **路径口径**：文档与脚本**一律不写死盘符**。
-> - `<REPO_ROOT>` = 工作副本的父目录（本机是 `D:/projects/repos`，**他机任意**）。
->   脚本靠 `ROOT.parent` 自动推导；`peasy-ai` 也可用 `PEASY_SRC` 指定。
-> - `<ARCHIVE_ROOT>` = **归档区，建议与工作副本不同盘**（本机当前暂放在
->   `<REPO_ROOT>/_archive-*`，同盘 198MB——**该移走**：同盘既占空间，也失去「盘坏还有一份」的意义）。
->   若某盘未挂载（如本机 G），不要硬写该盘路径，等挂载后再移。
+> **路径口径**（遵循 allin 事实源，**不自建第二套**）：
+> - **本机盘位、工作区 / 归档区落点、运行时版本，一律查
+>   [`allin/docs/事实源/机器/SIWPAN/SIWPAN.md`](../allin/docs/事实源/机器/SIWPAN/SIWPAN.md)（`@SIWPAN`）。**
+>   本文**不复述这些值**——机器事实的单一真相源在 `allin/docs/事实源/机器/`，
+>   按 `机器分区索引.md` §0「同一条事实只写一份」执行。
+> - 文档与脚本一律不写死盘符：`<REPO_ROOT>`（工作副本父目录）、`<ARCHIVE_ROOT>`（归档区，
+>   **与工作副本不同目录**）。脚本靠 `ROOT.parent` 推导；`peasy-ai` 用 `PEASY_SRC` 覆盖。
 > - 历史记录（`docs/SMOKE-*.md`、审校报告）里的绝对路径**保留原样**——那是当时的证据，改了失真。
 
 | 项 | 位置 |
@@ -29,8 +30,8 @@
 | 主仓 | `<REPO_ROOT>/ai-dacao` · Gitee `siwpan98/ai-dacao` · tag `v1.2.0` |
 | 内容仓 | `<REPO_ROOT>/ai-dacao-write`（主仓 submodule）· Gitee `siwpan98/ai-dacao-write` |
 | 知识库仓 | `<REPO_ROOT>/allin-PKM` · Gitee `siwpan98/allin-PKM`（公开） |
-| 旧仓历史 | `<ARCHIVE_ROOT>/ai-dacao/bundles/`（46MB，**不进 git**） |
-| 剥离的古籍语料 | `<ARCHIVE_ROOT>/guji_puller/{library,output}`（27MB + 56MB，**不公开**） |
+| 旧仓历史 | `<ARCHIVE_ROOT>/ai-dacao/bundles/`（46MB，**不进 git**；本机已按机器分区规范从工作区迁出） |
+| 剥离的古籍语料 | `<ARCHIVE_ROOT>/guji_puller/{library,output}`（27MB + 56MB，**不公开**）；同目录下五册语料与 `allin-PKM` 重复，可清 |
 | Cordis 运行时 | `<REPO_ROOT>/allin/vendor/cordis/src`（`CORDIS_SRC` 可覆盖） |
 
 ## 三、验收命令（当前全部可用）
