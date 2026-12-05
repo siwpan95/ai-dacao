@@ -1,0 +1,10 @@
+# 行尾策略：本库全部文本强制 LF（2026-12-06 补）
+# 背景：这四包原在 packages/write/ 下，由 write/.gitattributes 强制 LF；
+# 2026-12-05 上提到 packages/methods/ 后，原规则不再匹配，本机 autocrlf=true
+# 会让 checkout/archive 产出 CRLF，导致模板包自检 C1 报「含 CRLF」、C9 字符数漂移。
+# 范围：只约束本库；仓内其他历史归档沿用既有字节形态，不做批量规范化。
+* text eol=lf
+*.png binary
+*.jpg binary
+*.zip binary
+*.bundle binary

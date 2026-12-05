@@ -5,6 +5,47 @@
 改造期的逐项流水（改前 → 改后、实测数字）在 `docs/CONSTRUCTION-LOG.md`，
 这里只记「对外可见的版本变化」。
 
+## [1.1.0] - 2026-12-06
+
+方法论与内容解耦；数据质量整改。本版起可只发布源码（约 4 MB），不含作品正文。
+
+### Added
+
+- **方法论库独立**：`packages/methods/`（模板包 / 零件库 / 母题库 / 润色包），
+  与内容库 `packages/write/` 物理分离。PKM 扫描器支持**双根**（`packages/methods` 存在即挂载），
+  内容侧 174 处 `[[通用模板包/…]]` 链接**无需改写**即可跨根解析。
+- `packages/methods/METHODS.md`：四类方法论资产的统一注册表（入口 / 路径 / 校验命令）。
+- `tools/check_methods_registry.py`：注册表引用路径门禁，挂 `npm run check:methods`。
+- **品类化润色技能**：`SKILL.md` 改名「品类润色」，三条通用铁律 + 参数全部从 profile 读；
+  `profile.py use` 强制校验 `min_han`，缺则拒绝生成配置。
+- `profiles/_template/`：新品类接入三步（复制 → 填参 → use），含字段说明。
+- `23-剧本评估模板`（Coverage）：一页评估 logline / 结构 / 人物 / 品类契约 / comps。
+- `docs/GENRE-MATRIX.md`（9 品类矩阵）、`docs/HOLLYWOOD-ALIGNMENT.md`（15 工位对照）、
+  `docs/AI-DACAO-NORTH-STAR.md`（大方向：训练 AI 顺手写书）。
+- `tools/audit_training_data.py`：训练数据只读审计（lineage / 多样性 / 长度 / 污染）。
+
+### Changed
+
+- **质量模型重训**：隔离 291 条 JSON 残渣脏样本后，v3 金标 **0.8434 → 0.9398**（+9.6pp），
+  v1 0.8438 → 0.9375。旧权重备份 `output/models/peasy.bak-before-clean/`。
+- SFT 任务分布 **47.2% → 80.0%**（逗号阈值 3→2、章节默认 3→12）。
+- 索引缓存移出内容目录：`PKM/index.json` → `output/pkm/`，PKM 体积 30MB → 1.9MB。
+- 润色包 `config.base.json` 与 `profiles/shushan/` 分层：8 个蜀山实测参数下移，base 只剩结构项。
+
+### Fixed
+
+- 「不禁」假阳性：豁免条件依赖已被括号清洗掉的格式，改为语义判据（后接心理动词才报）。
+- 索引迁移漏改 3 处消费方（`stack/`、`paixu/stack/`、`kb_ask.py`），`main.py status` 恢复。
+- 语料误收 `.bak` 备份目录：570 → 479 个文件。
+- 契约冒烟缺 `easy_ai` 时抛裸 Traceback，改为可操作提示（退出码 2）。
+- `git archive` 在 `core.autocrlf=true` 下的行尾漂移：发布包强制 `core.autocrlf=false`。
+- 搬迁丢失的 LF 规则：补 `packages/methods/.gitattributes`。
+
+### Removed
+
+- 291 条 `source=machine` 的脏样本（JSON 对象被序列化进 text 字段），隔离至 `data/quarantine/`。
+- `dse-core` 依赖退役。
+
 ## [1.0.0] - 2026-12-05
 
 首个正式版本。此前是 0.1.0 的「可运行骨架」。
