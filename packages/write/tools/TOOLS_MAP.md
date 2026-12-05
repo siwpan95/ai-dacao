@@ -24,7 +24,7 @@
 
 > 每个脚本都列出，避免"登记了但漏了"。分类理由见各类小节的说明，关键调用方证据见 §三。
 
-### tools/ — 47 个 · A 类（待上提至仓根，见 docs/PKM-CONTENT-REBUILD-PLAN.md §4.2）
+### tools/ — 48 个 · A 类（待上提至仓根，见 docs/PKM-CONTENT-REBUILD-PLAN.md §4.2）
 
 > 仓根统一入口 · Cordis 编排层（checkers/plugins/pkm/procedural/skills 子系统）；所有工具的唯一权威入口
 
@@ -77,6 +77,7 @@
 | `tools/skills/human-writing/scripts/check_prose.py` | A |  |
 | `tools/tests/run_tests.py` | A |  |
 | `tools/tool_registry_check.py` | A | 工具资产登记门禁（本文的机器校验器） |
+| `tools/check_methods_registry.py` | A | METHODS.md 引用路径门禁（挂 `npm run check:methods`） |
 
 ### 小说/ — 33 个 · C/D 类
 
