@@ -729,4 +729,16 @@ main.py eval --gold gold.v2     → v2 金标 125 条：accuracy 0.672（v2 未�
   - 现役模型 `output/lm/gpt-4L256D.pt` 仍是旧格式（无三件套），未重训：成品不需要续训
 - **内存实测**：MuMu 1565M + Everything 470M + wetype 280M ≈ 2.3G（加 standby 到 3G）；
   P1 不需要释放（4M 模型峰值 <1G），释放是为 P2 的 30M 准备
+- **P2 完成：CUDA 版 torch + 3060 实测**
+  - torch 2.15.0+cpu → **2.14.1+cu126**（cu126 索引最高只到 2.14.1；用 `pip index versions`
+    查的，此前我用 `curl | grep` 解析 HTML 得出 2.9.1 是错的）
+  - 对齐验证 `tools/check_gpu_parity.py`：cpu-fp32 / gpu-fp32 / gpu-bf16 三方对比，
+    **gpu-fp32 vs cpu-fp32 相对差 1.17e-07**，bf16 差 5.25e-04（各自容差内）
+    —— 容差按精度分开定，一刀切 1e-2 会掩盖 fp32 偏差
+  - **GPU 加速比约 10 倍**：4L/256d 从 180 秒降到 17.6 秒
+  - **A①（12L/768d，87.84M）在 12GB 上跑通，显存峰值仅 3.85 GB** ——
+    骨架估「16-24G」高了 4-6 倍，原因是本仓词表收缩到 3,368（骨架按完整词表估）
+  - A② 实测 **12.04M** 参数而非骨架说的 30M，同理
+  - 回滚：`pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0+cpu`；
+    变更前快照在 `output/torch-freeze-before-cuda.txt`
 

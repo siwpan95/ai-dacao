@@ -313,6 +313,11 @@ def main() -> int:
         "step": start_step + total_steps,
     }, checkpoint)
     print(f"checkpoint → {checkpoint}")
+    if str(args.device).startswith("cuda"):
+        # 显存峰值是「这一档能不能跑」的唯一硬数据；参数量的估算经常差一倍
+        peak = torch.cuda.max_memory_allocated() / 1024**3
+        total = torch.cuda.get_device_properties(0).total_memory / 1024**3
+        print(f"显存峰值 {peak:.2f} GB / 总 {total:.1f} GB（{peak / total:.0%}）")
     baseline = math.log(vocab)
     final = evaluate(model, val_data, args.batch, args.ctx, args.device)
     print(f"最终 val loss {final:.3f}  ln(V) {baseline:.2f}  "
