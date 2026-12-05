@@ -55,6 +55,14 @@ def deep_merge(base, over):
     return out
 
 
+# 品类必需参数：缺失就拒绝生成 config.json。
+# 为什么必填：这些是**品类决策**，不是通用默认。曾经它们住在 config.base.json 里，
+# 结果是新品类静默继承蜀山的「每章 3000 字 / 零全角括号 / 六条文风红线」——
+# 名义上是通用配置，实际是全品类照抄一本书的规矩。
+REQUIRED = ('min_han',)
+RECOMMENDED = ('target_han', 'style', 'quality', 'deslop')
+
+
 def build(name):
     """返回 (config_dict, stylebook_path or None)"""
     pp = os.path.join(PROFILES, name, 'profile.json')
@@ -63,6 +71,21 @@ def build(name):
     base = _load(BASE)
     prof = _load(pp)
     cfg = deep_merge(base, prof)
+
+    # 品类参数校验（2026-12-05）：缺必需项直接拒绝，别让工具的 3000 兜底
+    # 悄悄生效 —— 那等于把蜀山的字数标准安到别的品类头上。
+    missing = [k for k in REQUIRED if cfg.get(k) in (None, '', [])]
+    if missing:
+        raise SystemExit(
+            '分类 %s 缺必填品类参数：%s\n'
+            '  请在 profiles/%s/profile.json 填上再 use。\n'
+            '  参考 profiles/_template/profile.json（含各项说明）。'
+            % (name, ', '.join(missing), name)
+        )
+    weak = [k for k in RECOMMENDED if cfg.get(k) in (None, '', [], {})]
+    if weak:
+        print('提示：%s 未配置建议项 %s —— 相关检查会用保守默认值，建议补齐。'
+              % (name, ', '.join(weak)))
     # v8.4：配置里可以写 ${WORKSPACE}/uploads 这类占位，生成时展开成绝对路径
     for k in ('src_dir', 'draft_dir', 'out_dir', 'report_dir', 'upload_script'):
         if isinstance(cfg.get(k), str):

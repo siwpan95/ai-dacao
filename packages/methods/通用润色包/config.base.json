@@ -1,11 +1,5 @@
 {
   "_说明": "通用配置：所有项目共用。项目差异一律放 profiles/<分类>/profile.json，由 tools/profile.py use <分类> 合并生成根 config.json。不要直接改根 config.json，它会被覆盖。",
-  "min_han": 3000,
-  "target_han": [
-    3000,
-    3300
-  ],
-  "forbid_fullwidth_paren": true,
   "chapter_prefix": "ch",
   "out_suffix": "-润色稿",
   "docx": {
@@ -14,92 +8,6 @@
     "line_spacing": 1.6,
     "title_size": 14,
     "indent_first_line": true
-  },
-  "style": {
-    "_说明": "六条红线：不达标则 FAIL。avg_sentence≥16字；long_ratio≥15%（≥25字的长句占比）；avg_para≥45字；max_short_run≤2（8字以内短段不得连续3段）；tpl_per_k≤3（独立成段的自问自答模板词，每千字）；long_sent_per_500≥1（每500字至少1处≥40字长句）。",
-    "min_han": 3000,
-    "avg_sentence": 16,
-    "long_ratio": 15,
-    "avg_para": 45,
-    "max_short_run": 2,
-    "tpl_per_k": 3,
-    "long_sent_per_500": 1
-  },
-  "hard": {
-    "_说明": "版式硬门槛：段末不许是分号/逗号；单段不得超过160汉字（超了要拆）；全角括号一律禁止（见 style.forbid_fullwidth_paren）。",
-    "max_para_han": 160,
-    "forbid_fullwidth_paren": true
-  },
-  "quality": {
-    "_说明": "v4 健康度（SOFT）：阈值取自 285—330 共46章实测分布，取“不低于当前四分位”为防漂移线，低于基线即告警。CV=句长标准差/均值（burstiness）；short8=<8字句占比；mono=相邻句长差≤2的占比；sttr=1000字滑动窗口字级TTR；top_share=最高频单字占比%；bigram_entropy=字级二元熵；semicolon=分号/千字；pattern_max_per_k=句式模板/千字；xchapter_ngram_max=与其它章8-gram重合率%；fidelity_min=原稿数字保留率。；drift_max=批次漂移告警线（本批句长中位 vs 前10章，跌幅超此百分比告警，v5.3-A1 显式化）。",
-    "cv_min": 0.4,
-    "short8_min": 8.0,
-    "mono_max": 20.0,
-    "sttr_min": 0.2,
-    "top_share_max": 7.0,
-    "bigram_entropy_min": 10.0,
-    "semicolon_max": 65.0,
-    "pattern_max_per_k": 8.0,
-    "xchapter_sent_max": 3,
-    "xchapter_ngram_max": 15.0,
-    "fidelity_min": 0.85,
-    "drift_max": 20
-  },
-  "deslop": {
-    "_说明": "v5-P0 AI 指纹检测（tools/deslop.py）。A 级硬指纹词出现即告警；B 级按组密度；C 级句式模板加权；本书栏记这本稿子自己的账本腔（他数X：、这一样、一遍两遍）。阈值取自 285—340 共 56 章实测：指纹分中位 22.5、p75 29.7、p90 37.4，取 35 作告警线，只抓最脏的一批。 book_patterns=本书栏（v7.0 起移到 profiles/<分类>/profile.json，换书只改分类）；b_scale_overrides=分组缩放（A3 校准后回填，键=组名，值=倍率）。",
-    "a_max": 0,
-    "score_per_k_max": 35,
-    "b_scale": 1.0,
-    "b_scale_overrides": {}
-  },
-  "voice": {
-    "_说明": "v5-P1 声纹（tools/voice.py，INFO 层）：dlg_len_sd_min=台词长度标准差下限，低于此值说明所有角色说话一个样；--strict 时可升告警。",
-    "dlg_len_sd_min": 6
-  },
-  "endhook": {
-    "_说明": "v7.2 章末体检（gate 输出 INFO）：末3句句长、收法、钩子类型与强度（0—3）、留口词。hook_rules 可改：每项 name/strength/words，按顺序取第一个命中；不写就用 metrics 内置表。参考值见 docs/22，不作硬门槛。",
-    "tail_han": 200,
-    "last_short_max": 12,
-    "hook_rules": [
-      {
-        "name": "悬念",
-        "strength": 3,
-        "words": [
-          "？",
-          "?",
-          "哪里",
-          "什么",
-          "谁",
-          "为什么",
-          "怎么"
-        ]
-      },
-      {
-        "name": "时限",
-        "strength": 3,
-        "words": [
-          "明天",
-          "明日",
-          "天亮",
-          "今夜",
-          "三日",
-          "一日",
-          "来得及",
-          "赶不上"
-        ]
-      },
-      {
-        "name": "缺口",
-        "strength": 2,
-        "words": [
-          "少",
-          "缺",
-          "空着",
-          "剩下",
-          "不见"
-        ]
-      }
-    ]
   },
   "drafting": {
     "_说明": "v6.3 骨架先行：先按 brief 第七节『场景骨架单』写单元骨架，再逐单元一次写足，写完不回头补段。firstpass.py 按本段做中途体检。mode=skeleton_first；unit_min/max=每章场景单元数范围；unit_min_chars=单元字数下限（不足则并入邻单元）；firstpass_alert_ratio=写到目标字数这个比例就该句长达标；parallel_cover_min=段落与原稿二元组覆盖率下限，低于此且段长>=parallel_para_min 判为『平行垫段嫌疑』；0.30 取自 368 实测（真扩写中位 0.59，垫段 0.12—0.26）。 thin_src=原稿低于此字数视为“薄原稿”，brief 第九节出扩写量清单；addon_chars=清单每处建议字数。",

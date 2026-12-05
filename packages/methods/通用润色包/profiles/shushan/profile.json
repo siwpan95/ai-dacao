@@ -43,7 +43,12 @@
         "pattern": "一遍[^。]{0,6}两遍",
         "weight": 2
       }
-    ]
+    ],
+    "_说明": "v5-P0 AI 指纹检测（tools/deslop.py）。A 级硬指纹词出现即告警；B 级按组密度；C 级句式模板加权；本书栏记这本稿子自己的账本腔（他数X：、这一样、一遍两遍）。阈值取自 285—340 共 56 章实测：指纹分中位 22.5、p75 29.7、p90 37.4，取 35 作告警线，只抓最脏的一批。 book_patterns=本书栏（v7.0 起移到 profiles/<分类>/profile.json，换书只改分类）；b_scale_overrides=分组缩放（A3 校准后回填，键=组名，值=倍率）。",
+    "a_max": 0,
+    "score_per_k_max": 35,
+    "b_scale": 1.0,
+    "b_scale_overrides": {}
   },
   "target": {
     "_说明": "目标带（对应 SPC 的控制限）：由本书近 36 章实测与拐点前基线共同确定，描述'过程现在应该在哪'。与 spec（硬门槛=规格限）分开：spec 不达即 FAIL，target 不达只报差距、不判死。依据见 docs/18。",
@@ -65,5 +70,90 @@
     ],
     "_note": "331/332 断崖后实测：句长 17—24（中位 20.5）、长句 24—47%、段长 45—70；拐点前句长 30、长句 60—74%。目标带取'当前上沿到拐点前下沿'，是回升目标，不是及格线。"
   },
-  "_说明": "本分类的项目差异项；通用项不要抄过来，只写不同的。路径可用 ${WORKSPACE} 占位，由 tools/profile.py use 展开。"
+  "_说明": "本分类的项目差异项；通用项不要抄过来，只写不同的。路径可用 ${WORKSPACE} 占位，由 tools/profile.py use 展开。",
+  "min_han": 3000,
+  "target_han": [
+    3000,
+    3300
+  ],
+  "forbid_fullwidth_paren": true,
+  "style": {
+    "_说明": "六条红线：不达标则 FAIL。avg_sentence≥16字；long_ratio≥15%（≥25字的长句占比）；avg_para≥45字；max_short_run≤2（8字以内短段不得连续3段）；tpl_per_k≤3（独立成段的自问自答模板词，每千字）；long_sent_per_500≥1（每500字至少1处≥40字长句）。",
+    "min_han": 3000,
+    "avg_sentence": 16,
+    "long_ratio": 15,
+    "avg_para": 45,
+    "max_short_run": 2,
+    "tpl_per_k": 3,
+    "long_sent_per_500": 1
+  },
+  "hard": {
+    "_说明": "版式硬门槛：段末不许是分号/逗号；单段不得超过160汉字（超了要拆）；全角括号一律禁止（见 style.forbid_fullwidth_paren）。",
+    "max_para_han": 160,
+    "forbid_fullwidth_paren": true
+  },
+  "quality": {
+    "_说明": "v4 健康度（SOFT）：阈值取自 285—330 共46章实测分布，取“不低于当前四分位”为防漂移线，低于基线即告警。CV=句长标准差/均值（burstiness）；short8=<8字句占比；mono=相邻句长差≤2的占比；sttr=1000字滑动窗口字级TTR；top_share=最高频单字占比%；bigram_entropy=字级二元熵；semicolon=分号/千字；pattern_max_per_k=句式模板/千字；xchapter_ngram_max=与其它章8-gram重合率%；fidelity_min=原稿数字保留率。；drift_max=批次漂移告警线（本批句长中位 vs 前10章，跌幅超此百分比告警，v5.3-A1 显式化）。",
+    "cv_min": 0.4,
+    "short8_min": 8.0,
+    "mono_max": 20.0,
+    "sttr_min": 0.2,
+    "top_share_max": 7.0,
+    "bigram_entropy_min": 10.0,
+    "semicolon_max": 65.0,
+    "pattern_max_per_k": 8.0,
+    "xchapter_sent_max": 3,
+    "xchapter_ngram_max": 15.0,
+    "fidelity_min": 0.85,
+    "drift_max": 20
+  },
+  "voice": {
+    "_说明": "v5-P1 声纹（tools/voice.py，INFO 层）：dlg_len_sd_min=台词长度标准差下限，低于此值说明所有角色说话一个样；--strict 时可升告警。",
+    "dlg_len_sd_min": 6
+  },
+  "endhook": {
+    "_说明": "v7.2 章末体检（gate 输出 INFO）：末3句句长、收法、钩子类型与强度（0—3）、留口词。hook_rules 可改：每项 name/strength/words，按顺序取第一个命中；不写就用 metrics 内置表。参考值见 docs/22，不作硬门槛。",
+    "tail_han": 200,
+    "last_short_max": 12,
+    "hook_rules": [
+      {
+        "name": "悬念",
+        "strength": 3,
+        "words": [
+          "？",
+          "?",
+          "哪里",
+          "什么",
+          "谁",
+          "为什么",
+          "怎么"
+        ]
+      },
+      {
+        "name": "时限",
+        "strength": 3,
+        "words": [
+          "明天",
+          "明日",
+          "天亮",
+          "今夜",
+          "三日",
+          "一日",
+          "来得及",
+          "赶不上"
+        ]
+      },
+      {
+        "name": "缺口",
+        "strength": 2,
+        "words": [
+          "少",
+          "缺",
+          "空着",
+          "剩下",
+          "不见"
+        ]
+      }
+    ]
+  }
 }

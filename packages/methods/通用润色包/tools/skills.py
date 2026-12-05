@@ -19,7 +19,10 @@ import glob
 import argparse
 from paths import D as _D
 
-DIRS = ['/root/.skills', _D('skills')]
+# 本包自己的 SKILL.md 也要能体检（2026-12-05）。
+# 原 DIRS 只有沙箱路径，本机全是空的 —— 结果连自己的技能都看不见。
+PACKAGE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DIRS = ['/root/.skills', _D('skills'), PACKAGE]
 HAN = re.compile(r'[\u4e00-\u9fff]')
 
 
@@ -105,7 +108,10 @@ def main():
     dirs = a.dir or DIRS
     rows, seen = [], set()
     for dr in dirs:
-        for p in sorted(glob.glob(os.path.join(dr, '*', 'SKILL.md'))):
+        # 一级（包根 SKILL.md）与二级（skills/<name>/SKILL.md）都要扫
+        found = sorted(glob.glob(os.path.join(dr, 'SKILL.md')))
+        found += sorted(glob.glob(os.path.join(dr, '*', 'SKILL.md')))
+        for p in found:
             d = parse(p)
             if not d:
                 continue
