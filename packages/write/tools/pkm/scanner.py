@@ -328,6 +328,42 @@ def git_tracked(root: str) -> list[str] | None:
     return None
 
 
+EXTRA_PREFIX = "methods/"
+EXTRA_DIRNAME = "methods"
+
+
+def extra_root(root: str) -> str | None:
+    """同级目录 `packages/methods`（若存在）。
+
+    为什么用「自动发现」而不是硬编码路径：
+    方法论包上提后目录存在 → 自动成为第二扫描根；若搬回或换机没这目录 → 自动失效。
+    不需要改配置，也不会因为路径写死而在别的机器上炸。
+    """
+    cand = os.path.join(os.path.dirname(os.path.abspath(root)), EXTRA_DIRNAME)
+    return cand if os.path.isdir(cand) else None
+
+
+def physical_path(root: str, rel: str) -> str:
+    """虚拟路径 → 物理路径。`methods/` 前缀走第二根，其余优先主根、回退第二根。
+
+    回退是为了非 Markdown 资源（`.py`/`.html` 等）：它们不进 docs 索引，
+    只能靠文件系统存在性判断；搬库后主根下已无此文件，不回落就会误判断链。
+    """
+    if rel.startswith(EXTRA_PREFIX):
+        extra = extra_root(root)
+        if extra:
+            return os.path.join(extra, rel[len(EXTRA_PREFIX):])
+    primary = os.path.join(root, rel)
+    if os.path.exists(primary):
+        return primary
+    extra = extra_root(root)
+    if extra:
+        fallback = os.path.join(extra, rel)
+        if os.path.exists(fallback):
+            return fallback
+    return primary
+
+
 def all_markdown(root: str) -> list[str]:
     """
     仓内全部 Markdown ＝ **git 跟踪的** ∪ **工作区新增未跟踪的**。
@@ -405,6 +441,12 @@ def scan(root: str, include_archived: bool = True) -> list[Doc]:
     include_archived: 是否把归档/历史目录也纳入（默认纳入 —— 归档也是知识资产）
     """
     files = all_markdown(root)
+    # 第二根：方法论库与内容库物理分离，但共用一张索引/一套 wikilink。
+    # 文档路径带 `methods/` 前缀，`[[通用模板包/x.md]]` 这类写法则靠
+    # resolve_links 的「按文件名回退」自动命中 —— 内容侧链接无需改写。
+    extra = extra_root(root)
+    if extra:
+        files = files + [EXTRA_PREFIX + f for f in all_markdown(extra)]
     docs: list[Doc] = []
 
     for rel in files:
@@ -418,7 +460,7 @@ def scan(root: str, include_archived: bool = True) -> list[Doc]:
         if any(".bak" in p for p in parts[:-1]):
             continue
 
-        full = os.path.join(root, rel)
+        full = physical_path(root, rel)
         try:
             raw = open(full, "rb").read()
         except OSError:
@@ -543,6 +585,16 @@ def resolve_links(docs: list[Doc], root: str = "") -> None:
     keys, ambiguous = _index_keys(docs)
     by_path = {d.path: d for d in docs}
 
+    def _hit(candidate: str) -> str | None:
+        """在 by_path 中命中候选路径，支持跨根（主根 ↔ methods 根）。"""
+        if candidate in by_path:
+            return candidate
+        if (EXTRA_PREFIX + candidate) in by_path:
+            return EXTRA_PREFIX + candidate
+        if candidate.startswith(EXTRA_PREFIX) and candidate[len(EXTRA_PREFIX):] in by_path:
+            return candidate[len(EXTRA_PREFIX):]
+        return None
+
     # 相对链接 → 相对当前文件的仓相对路径
     for d in docs:
         base = d.path.rsplit("/", 1)[0] if "/" in d.path else ""
@@ -582,8 +634,10 @@ def resolve_links(docs: list[Doc], root: str = "") -> None:
                     continue                     # 有歧义 → 不解析（宁可断链，不可错链）
                 if cand in keys:
                     hit = keys[cand]
-                elif cand in by_path:
-                    hit = cand
+                elif _hit(cand) is not None:
+                    # 含跨根解析：`[[通用模板包/00-总档与SOP.md]]`
+                    # → `methods/通用模板包/00-总档与SOP.md`。内容侧链接无需改写。
+                    hit = _hit(cand)
                 else:
                     # 相对路径解析（基于当前文件所在目录）
                     if cand.startswith("/"):
@@ -593,8 +647,8 @@ def resolve_links(docs: list[Doc], root: str = "") -> None:
                     rel_cand = os.path.normpath(rel_cand).replace(os.sep, "/")
                     if rel_cand.startswith("./"):
                         rel_cand = rel_cand[2:]
-                    if rel_cand in by_path:
-                        hit = rel_cand
+                    if _hit(rel_cand) is not None:
+                        hit = _hit(rel_cand)
                     elif rel_cand not in ambiguous:
                         # 按文件名（不含目录）匹配
                         tail = rel_cand.rsplit("/", 1)[-1]
@@ -630,7 +684,8 @@ def resolve_links(docs: list[Doc], root: str = "") -> None:
                     based = based[2:]
 
                 candidates = [based, path_norm]
-                if not any(os.path.exists(os.path.join(root, c)) for c in candidates):
+                if not any(os.path.exists(physical_path(root, c)) or _hit(c) is not None
+                           for c in candidates):
                     if target not in broken:
                         broken.append(target)
         d.resolved = resolved

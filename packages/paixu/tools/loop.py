@@ -5,7 +5,7 @@
 不重扫 Markdown：直接吃 write 的标签索引（115 条，约 40 ms）。
 跑到「等人审」就停，后面的 --apply / --export / --train / --select 由人接。
 
-    python tools/loop.py --write ../write --out output/loop
+    python tools/loop.py --write ../methods --out output/loop
 """
 from __future__ import annotations
 

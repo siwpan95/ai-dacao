@@ -19,7 +19,7 @@ class PaixuService(Service):
         self.root = (base / (config or {}).get("root", "..")).resolve()
 
     def scan(self) -> str:
-        report = scan_write(self.root.parent / "write")
+        report = scan_write(self.root.parent / "methods")
         return "\n".join(summarize(report))
 
     def generate(self, n: int = 10, seed: int = 1, archive: str | None = None) -> str:

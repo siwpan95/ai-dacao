@@ -1,17 +1,17 @@
 {
   "schema": 1,
   "data_as_of": "以 PKM/graph.json 为准",
-  "docs": 1905,
+  "docs": 1906,
   "by_type": {
-    "设定": 720,
+    "设定": 721,
     "正文": 695,
-    "模板": 453,
-    "总览": 37
+    "模板": 454,
+    "总览": 36
   },
-  "total_links": 2973,
+  "total_links": 3118,
   "total_broken": 0,
-  "knowledge_docs": 1210,
-  "knowledge_orphan_rate": 0.3,
+  "knowledge_docs": 1211,
+  "knowledge_orphan_rate": 0.2,
   "frontmatter_docs": 44,
   "plugins": 15,
   "projects_registered": 3,

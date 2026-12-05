@@ -42,12 +42,13 @@ async def run(args) -> int:
         services = [name for name in SERVICE_IDS if getattr(ctx, name, None)]
         summary = ctx.write.summary()
         peasy = ctx.peasy.status()
-        span = ctx.span.check_file(str(ROOT / "packages" / "write" / "零件库" / "02-制度型零件.md"))
+        span = ctx.span.check_file(str(ROOT / "packages" / "methods" / "零件库" / "02-制度型零件.md"))
         print("services:", services)
         print("write:", {"docs": summary.get("docs"), "links": summary.get("total_links")})
         print("paixu:", ctx.paixu.scan().splitlines()[0])
         print("peasy:", peasy)
-        print("cards_total:", ctx.span.count_cards(str(ROOT / "packages" / "write")))
+        # 零件库已上提到 methods 库（2026-12-05）；卡片计数跟着走，否则永远 0。
+        print("cards_total:", ctx.span.count_cards(str(ROOT / "packages" / "methods")))
         print("span(sample):", span)
         # textpipe 的装配状态：关着也要报出来。配置写了没人读、或读了不生效，
         # 是本项目已中过两次的缺陷类型（input_hash 指向不存在文件、tokens 写死旧词表）

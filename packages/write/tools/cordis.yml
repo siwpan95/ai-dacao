@@ -85,7 +85,7 @@
     - checkers
   config:
     # 通用模板包自检（引用完整性 / 表格 / 编码 / 防回归断言）
-    package: ./通用模板包
+    package: ../methods/通用模板包
     # 适配器：把 check_package.py 的人读报告包成协议 JSON（原脚本不改）
     adapter: ./tools/checkers/package_check.py
 

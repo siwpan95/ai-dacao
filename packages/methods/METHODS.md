@@ -4,7 +4,8 @@
 > 按路径找到该做哪一步 → 只打开那一个文件/跑那一条命令。
 > 全文约 200 行；各包内部文档按需深入，不必通读（渐进披露）。
 >
-> 建立：2026-12-05〔本机 @SIWPAN〕｜依据：`docs/METHODOLOGY-PIPELINE-PLAN.md`
+> 位置：`packages/methods/`（2026-12-05 从 `packages/write/` 上提，与内容库物理分离）
+> 建立：2026-12-05〔本机 @SIWPAN〕｜依据：`../../docs/METHODOLOGY-PIPELINE-PLAN.md`
 > 维护：新增/改名方法论资产必须同步本表；路径失效即视为注册表漂移。
 
 ## 一、四类资产（各自管什么）

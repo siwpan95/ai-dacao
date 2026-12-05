@@ -106,12 +106,16 @@
   D5 已裁决：模板包 `tools/polish/` = 随包最小子集，润色包 = 增强版，同一项目只选一套、判据同源。
   验证：模板包自检 PASS（0 error/0 warn，回填 C9 报告 4 个统计数）、注册表 PASS、全仓 ERROR 0。
 
-- [x] **T4-4 方法论资产物理上提（M3，结构变更）· 实测不可行，已回滚**
+- [x] **T4-4 方法论资产物理上提（M3）· 第二版成功**
   用户一次授权后实测：四包 `git mv` 到 `packages/methods/` → PKM docs 1904→1763、
   断链 **0→174**、write 闸门 ERROR 203（含 CHECKER-MISSING）、台账需整段移除 49 个 B 类。
   根因：wikilink 按 vault 根解析 + checker 越出 root + 台账归属变更（三类链全中，atom-0027 预判正确）。
   已 `git reset --hard` 回滚 + 重建索引（docs 1905 / broken 0），8 项门禁恢复全 PASS。
-  替代方案见 `docs/METHODOLOGY-PIPELINE-PLAN.md` §5.2（A 逻辑上提 / B 新书脚手架 / C submodule 原路径挂载）。
+  **第二版（用户授权「哪怕拆了整个 write」后）**：连 PKM 引用体系一起改 ——
+  scanner 加第二根自动发现（`packages/methods` 存在即挂载）+ `_hit()` 跨根命中，
+  内容侧 174 处 `[[通用模板包/...]]` **一行未改**自动解析。
+  结果：PKM docs 1906 / **断链 0** / write 闸门 ERROR 0 / **11 项门禁全 PASS**；
+  `methods/` 成为独立库（含自己的 README 与工具治理说明），write 降级为消费者。
 
 - [x] **T4-5 修 index 迁移漏改（status 报 FileNotFoundError）**
   T2-2 把索引移到 `output/pkm/` 后，只改了 write 包内消费方，漏了

@@ -10,3 +10,6 @@ __pycache__/
 *.pyc
 # 打包产物
 *.zip
+# config.json 是 profile.py use 的生成物（含本机绝对路径），不入库；
+# 通用项在 config.base.json，项目差异在 profiles/<分类>/profile.json。
+config.json

@@ -147,40 +147,6 @@
 | `蜀山之撼天凡蚁登天路漫漫/校验/验收_V2-C21至C25.py` | C | 表面通用、判据作品专属（硬编码人名/禁词） |
 | `蜀山之撼天凡蚁登天路漫漫/校验/验收_任意批次.py` | C | 表面通用、判据作品专属（硬编码人名/禁词） |
 
-### 通用润色包/tools/ — 27 个 · B 类
-
-> 润色流水线自包含工具（2026-12-01 随卷三开工入库）；包内 `docs/05-工具手册.md` 写死相对路径 `tools/build.py` 等，搬走 = 包缺件。全部由包根 `config.json` 驱动（kb_id / style 红线），无硬编码密钥。
-
-| 脚本 | 类 | 备注 |
-|---|---|---|
-| `通用润色包/tools/build.py` | B | 草稿合成交付件（md/txt/docx）＋校验＋可选上传知识库；style 红线不达标拒件（`--force` 为最后手段） |
-| `通用润色包/tools/count.py` | B | 字数与格式硬校验（唯一计数口径：汉字数/全角括号/引号配对/半角标点） |
-| `通用润色包/tools/extract.py` | B | 从原稿抽指定章节（去括号并段落，三种章题写法识别） |
-| `通用润色包/tools/kit.py` | B | 章节体检单（稀密/重复/注水探测，不判对错） |
-| `通用润色包/tools/style.py` | B | 风格红线检测六项硬指标（防"电报体/账本体"漂移；阈值可由 config.json style 段覆盖） |
-| `通用润色包/tools/selftest.sh` | B | 开工前四项自检（Python 依赖/配置/口径/输出目录） |
-| `通用润色包/tools/upload.sh` | B | 单文件上传知识库（kb_id 从 config.json 读取，无硬编码密钥） |
-| `通用润色包/tools/gate.py` | B | 质量门 v4 三层判定（HARD 一票否决 / SOFT 健康度告警可 --strict 升级 / 版式硬门槛）；build.py 调用 |
-| `通用润色包/tools/metrics.py` | B | 文本度量库（句长变异系数/TTR/二元组熵/跨章重合等，gate 各项检查共用） |
-| `通用润色包/tools/pipeline.sh` | B | 一条命令全流程（预检→质量门→出件→上传→汇总；退出码 0/1/2/3 分段） |
-| `通用润色包/tools/brief.py` | B | 情报卡先行（v5.4）：动笔前出本章情报卡，防被原稿短句结构带跑 |
-| `通用润色包/tools/deliver.py` | B | 交付说明生成器（v5.5）：读最新 gate 报告出结构化交付 md |
-| `通用润色包/tools/earcheck.py` | B | 耳校（v5.5）：念一遍查"像不像人话"（借 ima-podcast 路子） |
-| `通用润色包/tools/semidup.py` | B | 语义重复检测（v5.6，提炼自知识库炼金炉）：查字面 n-gram 查不出的换说法重复 |
-| `通用润色包/tools/skills.py` | B | skill 触发体检（v5.7）：按三层渐进披露检查 SKILL.md description 可触发性 |
-| `通用润色包/tools/skillintake.py` | B | 外来 skill 接入评估（v5.8）：只问"把哪件事的纪律写死了" |
-| `通用润色包/tools/skillmount.sh` | B | 外来 skill 一键挂载（v5.8）：解包→拷 skills→逐个注册→体检 |
-| `通用润色包/tools/deslop.py` | B | AI 指纹检测（v5-P0）：六级判定全 SOFT，把"AI 腔"变成可数指标 |
-| `通用润色包/tools/stylebook.py` | B | 文风卡（v5.3-P0）：从最近成稿提取可观察特征冻结为 stylebook.json，可 diff |
-| `通用润色包/tools/voice.py` | B | 对话声纹体（v5-P1）：看对话能否分辨人，而非只数对话量 |
-| `通用润色包/tools/firstpass.py` | B | 首稿中途体检（v6.3）：写作到 70% 查句长/段长 vs 章型基线 + 二元组覆盖率探平行垫段；退出码 0/1/2 |
-| `通用润色包/tools/profile.py` | B | 多项目配置（v7.0）：config.base + profiles/<分类> 深合并生成根 config/stylebook（list/use/check/new） |
-| `通用润色包/tools/pack.py` | B | 打包固化（v7.5）：自动读版本号、排除缓存/工作目录、--txt 出知识库副本、--date 固定包名 |
-| `通用润色包/tools/stats.py` | B | 批量统计（v7.8/v8.0）：一批原稿缺口/单元/钩子 + 成稿句长/CV；--prev 跨批对比取 SPC 三条判异 |
-| `通用润色包/tools/materials.py` | B | 素材库（v8.3）：拿本章高频物件去语料库检索前文写法 + docs 技法/教训命中，出素材卡；语料取 config.corpus_dirs |
-| `通用润色包/tools/paths.py` | B | 路径唯一来源（v8.4）：定义 PACKAGE/WORKSPACE，展开 ${WORKSPACE}/${PACKAGE}/~ 占位；tools 统一 from paths import D |
-| `通用润色包/tools/golden.py` | B | 金标自检（四层链路第1层）：固定 fixture 跑 metrics，10 项读数逐位比对；退出码 0=尺子没变/1=漂移；npm run verify:golden |
-
 ### 点子库/ — 18 个 · C 类
 
 > 作品生产脚本（04-工具）；audit_consistency 被 3 处硬编码引用为扫描器，其余硬编码书名/章号
@@ -205,29 +171,6 @@
 | `点子库/04-工具/revise_pass1c.py` | C |  |
 | `点子库/04-工具/revise_pass2.py` | C |  |
 | `点子库/04-工具/程序化实践/term_scan.py` | C |  |
-
-### 通用模板包/ — 16 个 · B 类
-
-> 自包含模板包随包工具（tools/procedural + tools/polish）；README/SOP/MANIFEST 写死相对路径，搬走即缺件
-
-| 脚本 | 类 | 备注 |
-|---|---|---|
-| `通用模板包/tools/build_sample_pages.py` | B |  |
-| `通用模板包/tools/check_package.py` | B | 项目专属自检器（非仓级 package_check.py） |
-| `通用模板包/tools/polish/build.py` | B | 交付件合成（随包/作品构建同名，注意区分） |
-| `通用模板包/tools/polish/count.py` | B | 逐章润色字数硬校验（随包） |
-| `通用模板包/tools/polish/extract.py` | B | 原稿抽章（随包） |
-| `通用模板包/tools/polish/kit.py` | B | 逐章润色体检（随包） |
-| `通用模板包/tools/polish/firstpass.py` | B | 首稿中途体检（v3.20 二次反哺随包，通用润色包 firstpass.py 通用化版） |
-| `通用模板包/tools/polish/selftest.sh` | B |  |
-| `通用模板包/tools/polish/upload.sh` | B |  |
-| `通用模板包/tools/procedural/dice_roll.py` | B | 程序化创作脚本 |
-| `通用模板包/tools/procedural/goal_sim.py` | B | 程序化创作脚本（包内/仓级各一份） |
-| `通用模板包/tools/procedural/grammar_expand.py` | B | 程序化创作脚本（包内/仓级各一份） |
-| `通用模板包/tools/procedural/name_generator.py` | B | 程序化创作脚本（包内/仓级各一份，见重复实现表） |
-| `通用模板包/tools/procedural/npc_card.py` | B | 程序化创作脚本 |
-| `通用模板包/tools/tab_lint.py` | B |  |
-| `通用模板包/writing-style-transfer/scripts/style_metrics.py` | B |  |
 
 ### 证伪实验-钢铁之梦/ — 14 个 · C 类
 
@@ -265,26 +208,6 @@
 | `其他项目归档/虚拟网游/这网游里的鬼是真的_20261123/toolkit/scripts/scan_chart.py` | B | 虚拟网游开书包 toolkit 随包脚本（并发提交 a1bfa81 新增，2026-11-23 补登记） |
 | `其他项目归档/ima/ima-skill-creator/scripts/init_skill.py` | B | ima skill 自包含包随包脚本（技能目录初始化，纯标准库；2026-12-02 归档入库补登记） |
 
-### horror-motif-lab/ — 3 个 · B 类
-
-> 自包含母题实验室（tools/generator|build|lint）；README/docs 写死相对路径
-
-| 脚本 | 类 | 备注 |
-|---|---|---|
-| `horror-motif-lab/tools/generator/gen.py` | B |  |
-| `horror-motif-lab/tools/lint/blind_rank.py` | B |  |
-| `horror-motif-lab/tools/lint/check_docs.py` | B |  |
-
-### 零件库/ — 3 个 · B 类
-
-> 零件库方法论资产包随包工具；被 00/01/13/14/16 号文件按名引用，依赖 HERE + 固定卡片文件名
-
-| 脚本 | 类 | 备注 |
-|---|---|---|
-| `零件库/build_edges.py` | B |  |
-| `零件库/check_assembly.py` | B |  |
-| `零件库/check_parts.py` | B |  |
-
 ### 创造主们的战争/ — 2 个 · C 类
 
 > 分析/ 硬编码书名与章文件，跨目录调用零件库，作品生产脚本
@@ -311,6 +234,13 @@
 | `综网废柴逆命/素材/场景图/_gen_scenes.py` | C |  |
 
 ---
+
+> **已移出（2026-12-05）**：`通用模板包` / `通用润色包` / `零件库` / `horror-motif-lab`
+> 四个方法论包已上提到 `packages/methods/`（与内容库物理分离），其 49 个随包工具
+> **不再由本表登记** —— 本表只覆盖 `packages/write/` 内的脚本。
+> 方法论库的入口是 `packages/methods/METHODS.md`；工具治理见 `packages/methods/README.md`。
+> 判定口径不变：这 49 个仍是 B 类（随包工具，不搬出包），只是上级目录变了。
+
 
 ## 三、重复实现与权威源（避免改错副本）
 

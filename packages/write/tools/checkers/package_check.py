@@ -30,7 +30,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
 
 def find_script() -> Path | None:
-    for cand in (REPO_ROOT / "通用模板包" / "tools" / "check_package.py",
+    # 2026-12-05：方法论包上提到 packages/methods/，模板包不再在 write 根下。
+    # 三个候选按「上提后 → 上提前 → 兜底」排，搬走/搬回都能找到。
+    for cand in (REPO_ROOT.parent / "methods" / "通用模板包" / "tools" / "check_package.py",
+                 REPO_ROOT / "通用模板包" / "tools" / "check_package.py",
                  REPO_ROOT / "tools" / "check_package.py"):
         if cand.exists():
             return cand

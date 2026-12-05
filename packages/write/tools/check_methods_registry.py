@@ -26,6 +26,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 WRITE = os.path.dirname(HERE)          # packages/write
 REPO = os.path.dirname(os.path.dirname(WRITE))  # 仓根
+METHODS_DIR = os.path.join(REPO, "packages", "methods")  # 方法论库（2026-12-05 上提）
 
 PATH_RE = re.compile(r"(?:[\w\u4e00-\u9fff.\-]+/)+[\w\u4e00-\u9fff.\-]+\.(?:md|py|sh|json)")
 CMD_PREFIX = re.compile(r"^(?:python3?|bash|sh|node|npm run)\s+")
@@ -37,7 +38,7 @@ def normalize(fragment: str) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--registry", default=os.path.join(WRITE, "METHODS.md"))
+    ap.add_argument("--registry", default=os.path.join(METHODS_DIR, "METHODS.md"))
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
@@ -56,7 +57,7 @@ def main() -> int:
             if not raw or raw.endswith("//"):
                 continue
             found[raw] = found.get(raw, False) or any(
-                os.path.exists(os.path.join(base, raw)) for base in (WRITE, REPO)
+                os.path.exists(os.path.join(base, raw)) for base in (METHODS_DIR, WRITE, REPO)
             )
 
     missing = sorted(p for p, ok in found.items() if not ok)

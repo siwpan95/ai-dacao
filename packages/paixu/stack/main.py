@@ -49,7 +49,7 @@ async def main() -> int:
         print("write.summary:", ctx.write.summary())
         print("paixu.scan:", ctx.paixu.scan().splitlines()[0])
         print("peasy.status:", ctx.peasy.status())
-        print("span.check:", ctx.span.check_file(str(ROOT.parent / "write" / "零件库" / "02-制度型零件.md")))
+        print("span.check:", ctx.span.check_file(str(ROOT.parent / "methods" / "零件库" / "02-制度型零件.md")))
     return 0
 
 

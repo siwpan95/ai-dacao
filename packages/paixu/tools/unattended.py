@@ -3,7 +3,7 @@
 """无人值守一轮：write 索引 → 生成 → 自动评审 → 汇总。
 
 没有「等人审」这一步：accept/reject 自动进 ledger，不确定的进 parked，不阻塞。
-    python tools/unattended.py --write ../write --model model.json --out output/unattended
+    python tools/unattended.py --write ../methods --model model.json --out output/unattended
 """
 from __future__ import annotations
 
