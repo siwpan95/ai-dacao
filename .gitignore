@@ -25,3 +25,5 @@ eval/gold-candidates.jsonl
 packages/write/PKM/index.json
 packages/write/PKM/graph.json
 packages/write/PKM/02-索引/标签索引.jsonl
+eval/gold.nonshared.jsonl
+eval/gold.nonshared.final.jsonl
