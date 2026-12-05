@@ -33,7 +33,8 @@
     "bootstrap": "bash ./tools/bootstrap.sh",
     "check:world": "python3 tools/checkers/world_bible_check.py --human",
     "test:world": "python3 tools/checkers/world_bible_check.py --self-test --human",
-    "verify:golden": "python3 通用润色包/tools/golden.py"
+    "verify:golden": "python3 通用润色包/tools/golden.py",
+    "check:methods": "python tools/check_methods_registry.py"
   },
   "engines": {
     "node": ">=22"
