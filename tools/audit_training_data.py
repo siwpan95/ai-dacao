@@ -199,7 +199,9 @@ def main() -> int:
     print(f"\n多样性：{d['total_rows']} 行 / {d['unique_exact']} 唯一 / 跨文件重复 {d['cross_file_dup_rows']}（{d['dup_ratio']:.1%}）")
     c = report["contamination"]
     print(f"污染：eval {c.get('eval_rows', 0)} 条 · 训练样本触碰 eval n-gram 比例 {c.get('train_samples_touching_eval_ngram', '—')}")
-    print("\n结论：lineage 三项全缺 → 数据出问题时无法回溯；先补 lineage 再扩数据。")
+    print("\n结论：本表覆盖的是**质量模型数据集**——它无 lineage（只有 source 大类）。")
+    print("      **SFT 数据集不需要补**：已有 source.doc_id（书+卷+章）/ span / pipeline_commit。")
+    print("      质量样本若要可回溯，建议补 doc_id + span（来自 write 的哪一章哪一句）。")
     return 0
 
 
