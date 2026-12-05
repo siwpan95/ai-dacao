@@ -136,6 +136,10 @@ def main() -> int:
             for k in REQUIRED_LINEAGE
         },
         "note": "缺 lineage 时无法回溯「哪本书哪一章 → 哪版生成器 → 过了哪条过滤」",
+        "scope": "本表只覆盖质量模型数据集（data/*.jsonl，schema = text/label/source/sha256）。"
+                 "**SFT 数据集是另一套 schema，lineage 已完整**："
+                 "source.doc_id（书+卷+章）+ source.span（字符偏移）+ "
+                 "provenance.pipeline_commit（生成器版本）+ provider，见 output/sft/*.jsonl。",
     }
     report["diversity"] = {
         "total_rows": len(all_train_texts),
