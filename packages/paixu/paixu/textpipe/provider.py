@@ -187,7 +187,12 @@ class LTPProvider(ExternalProvider):
 
     name = "ltp"
     module = "ltp"
-    license_note = "LTP 的模型许可需自行确认（本仓未逐字核实，不做承诺）。"
+    # 已核实（ltp.ai / GitHub README 原文）：
+    # 「面向国内外大学、中科院各研究所以及个人研究者免费开放源代码，
+    #   但如上述机构和个人将该平台用于商业目的（如企业合作项目等）则需要付费。
+    #   除上述机构以外的企事业单位，如申请使用该平台，需付费。」
+    # 比 HanLP 更严：连个人研究者商用都要付费。所以**不作为推荐项**。
+    license_note = "哈工大 LTP：个人研究者商用需付费，企事业单位一律需付费（原文见源码注释）。"
 
     def _build(self):
         from ltp import LTP
@@ -201,10 +206,47 @@ class LTPProvider(ExternalProvider):
         return [(str(word), normalize_pos(str(tag))) for word, tag in zip(words, tags)]
 
 
+class StanzaProvider(ExternalProvider):
+    """Stanza（Stanford NLP）。**三个外部方案里唯一可商用的**。
+
+    Stanza 的代码与 `zh-hans` 模型都是 Apache-2.0（HuggingFace 模型卡明写
+    `License: apache-2.0`），允许商用与再分发。对比：
+    - HanLP：中文模型「仅供研究与教学使用」
+    - LTP 4：个人研究者商用需付费，企事业单位一律需付费
+
+    中文模型约 240 MB。默认只跑 tokenize + pos —— 句法分析在本仓用不上，
+    开着只会拖慢加载。
+    """
+
+    name = "stanza"
+    module = "stanza"
+    license_note = "代码与 zh-hans 模型均为 Apache-2.0，可商用（HuggingFace 模型卡注明）。"
+
+    def _build(self):
+        import stanza
+
+        return stanza.Pipeline(
+            self.config.get("lang", "zh-hans"),
+            processors=self.config.get("processors", "tokenize,pos"),
+            use_gpu=bool(self.config.get("use_gpu", False)),
+            verbose=False,
+            download_method=None,      # 不自动下载；缺模型时报错让人自己下
+        )
+
+    def _analyze(self, text: str):
+        document = self._impl(text)
+        items = []
+        for sentence in document.sentences:
+            for word in sentence.words:
+                items.append((word.text, word.upos or "X"))
+        return items
+
+
 PROVIDERS: dict[str, type[L2Provider]] = {
     "rule": RuleProvider,
     "hanlp": HanLPProvider,
     "ltp": LTPProvider,
+    "stanza": StanzaProvider,
 }
 
 

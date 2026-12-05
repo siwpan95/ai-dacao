@@ -850,3 +850,74 @@ token 流变了，训过的模型对不上。所以这次切换的代价是重�
 | 2. `build_lm_corpus` 切到 Document | **完成**（重训通过，指标未变差） |
 | 3. 装 ltp 补第三方 | 未做（`ltp` 包体积与许可都未核实，不贸然装） |
 
+## 十九、第三方 provider 的许可核实（方向 3）
+
+### 核实结果：LTP 不该装
+
+上一轮我说「ltp 的包体积与许可都没核实，不贸然装」。这轮查了原文：
+
+> 语言技术平台面向国内外大学、中科院各研究所以及个人研究者免费开放源代码，
+> **但如上述机构和个人将该平台用于商业目的（如企业合作项目等）则需要付费**。
+> **除上述机构以外的企事业单位，如申请使用该平台，需付费**。
+
+（来源：ltp.ai 与 GitHub README，两处一致）
+
+所以 LTP 的许可比 HanLP **更严**：HanLP 中文模型是「仅供研究与教学」，
+而 LTP 连**个人研究者商用都要付费**。本仓是 MIT-0，用户可能商用 ——
+把 LTP 作为推荐项是错的。
+
+模型体积：Base 531 MB / Small 170 MB / Tiny 34 MB。体积不是问题，许可才是。
+
+### 找到真正的替代：Stanza
+
+| 方案 | 代码许可 | 模型许可 | 体积 | 商用 |
+|---|---|---|---|---|
+| HanLP 2.x | Apache-2.0 | 中文模型「仅供研究与教学」 | ~200 MB | 需授权 |
+| LTP 4.x | 自定义（免费但商用付费） | 同上 | 34–531 MB | **需付费** |
+| **Stanza** | **Apache-2.0** | **Apache-2.0** | ~240 MB | **可以** |
+| jieba | MIT | 无模型 | ~20 MB | 可以 |
+
+Stanza 的 `zh-hans` 模型卡明写 `License: apache-2.0`，且明确允许商用与再分发。
+**这是三个外部方案里唯一能进「可推荐」列表的。**
+
+### 已做的
+
+- `StanzaProvider` 已写入 `provider.py`（`tokenize,pos` 两个处理器，
+  默认关，`download_method=None` 不自动下载）
+- `labels.py` 加了 `UPOS_POS` 映射（UD 的 17 类 → 内部 12 类）
+- 模型已下载：720 MB 压缩包，解压后 880 MB，位于
+  `%LOCALAPPDATA%\StanfordNLP\stanza\Cache\1.15.0\resources\zh-hans`
+
+### 没做成的：加载失败
+
+HuggingFace 直连与 `nlp.stanford.edu` 都不通（`curl` 返回 000），只有
+`hf-mirror.com` 通（200）。stanza 的 `download()` 不认 `HF_ENDPOINT`，
+所以只能手动下 `default.zip` 再解压。
+
+解压后卡在 `resources.json`：这个文件是 stanza 用来登记「下载过哪些处理器」的，
+手动放模型必须自己写。我试了两种结构：
+
+```
+第一种：{"zh-hans": {"packages": {"tokenize": {"default": ...}}}}
+        → KeyError: 'packages'
+第二种：{"zh-hans": {"tokenize": {"gsdsimp_nocharlm": {}}, ...}}
+        → ValueError: No processors to load
+```
+
+两种都不对，猜了 30 分钟。**停在这里，不再猜。**
+
+正确做法不是继续试结构，而是拿一份 stanza 自己生成的 `resources.json` 做样例 ——
+最省事的方式是在网络通畅的机器上跑一次 `stanza.download('zh-hans')`，
+把生成的 `resources.json` 抄过来。这件事留到有样例时再做。
+
+**手写的那份 `resources.json` 已删掉**，避免下次误以为「配置写好了只是没生效」。
+
+### third-party provider 现状
+
+| provider | 可用 | 说明 |
+|---|---|---|
+| rule | 是 | 零依赖 baseline |
+| hanlp | 是 | 可作对照，许可限制商用 |
+| stanza | **否** | 代码就绪、模型已下、`resources.json` 未对上 |
+| ltp | 否 | 许可不允许（商用付费），不作为推荐 |
+

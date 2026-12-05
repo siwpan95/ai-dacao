@@ -696,4 +696,12 @@ main.py eval --gold gold.v2     → v2 金标 125 条：accuracy 0.672（v2 未�
     perplexity 24.9 → 24.7，在噪声范围内
   - 结论只能说「换了没变坏」，不能说「更好」——口径统一是工程收益不是指标收益
   - 采样开始出现稳定角色名（海尔薇/陆拾/白朴/周崇），但 4M 参数长程一致照样崩
+- **方向 3 联网核实**：LTP **不该装**
+  - 原文：个人研究者商用需付费、企事业单位一律需付费（ltp.ai 与 GitHub README 一致）
+  - 比 HanLP 更严，本仓 MIT-0 不能把它列为推荐
+  - 找到真替代：**Stanza**（代码与 zh-hans 模型都是 Apache-2.0，可商用）
+- **Stanza 进展**：`StanzaProvider` + `UPOS_POS` 映射已写入；模型已下（720MB→880MB）；
+  卡在 `resources.json` —— 这是 stanza 登记处理器用的，手写两种结构都不对（KeyError / ValueError）
+  - 猜了 30 分钟，**停在这里不继续猜**；正解是拿一份 stanza 自己生成的样例来抄
+  - 手写的那份已删掉，避免下次误以为「配置写好了只是没生效」
 

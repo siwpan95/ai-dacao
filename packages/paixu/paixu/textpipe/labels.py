@@ -55,6 +55,17 @@ LTP_POS = {
 }
 
 
+# Universal POS（Stanza / UD 体系）。**这是唯一可商用的模型**：
+# Stanza 代码与 zh-hans 模型都是 Apache-2.0（HuggingFace 模型卡明写），
+# 与 HanLP（中文模型仅供研究）、LTP（商用需付费）不同。
+UPOS_POS = {
+    "NOUN": "n", "PROPN": "n", "VERB": "v", "AUX": "v", "ADJ": "a", "ADV": "d",
+    "ADP": "p", "CCONJ": "c", "SCONJ": "c", "PART": "u", "NUM": "m",
+    "PRON": "r", "DET": "r", "PUNCT": "w", "SYM": "w",
+    "X": "UNK", "INTJ": "UNK",
+}
+
+
 def normalize_pos(tag: str) -> str:
     """把任意来源的标签收进内部 POS 集；不认识就 UNK。"""
     if not tag:
@@ -62,7 +73,8 @@ def normalize_pos(tag: str) -> str:
     key = tag.strip()
     if key in POS_TAGS:
         return key
-    return HANLP_POS.get(key) or LTP_POS.get(key) or "UNK"
+    return (HANLP_POS.get(key) or LTP_POS.get(key + "") or UPOS_POS.get(key)
+            or UPOS_POS.get(key.upper()) or "UNK")
 
 
 def normalize_chunk(tag: str) -> str:
@@ -85,5 +97,5 @@ def describe() -> dict:
     return {
         "pos": {"tags": POS_TAGS, "meaning": POS_MEANING},
         "chunk": {"tags": CHUNK_TAGS, "meaning": CHUNK_MEANING, "aliases": CHUNK_ALIASES},
-        "maps": {"hanlp": HANLP_POS, "ltp": LTP_POS},
+        "maps": {"hanlp": HANLP_POS, "ltp": LTP_POS, "upos": UPOS_POS},
     }

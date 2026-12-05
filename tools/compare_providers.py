@@ -86,7 +86,7 @@ def analyze_one(name: str, texts: list[str]) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--providers", default="rule,hanlp,ltp")
+    parser.add_argument("--providers", default="rule,hanlp,stanza,ltp")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
