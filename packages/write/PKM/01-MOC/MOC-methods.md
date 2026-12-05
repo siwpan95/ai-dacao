@@ -8,13 +8,14 @@
 
 | 项 | 值 |
 |---|---|
-| 文档总数 | 142 |
-| 知识节点（设定/模板/总览） | 142 |
+| 文档总数 | 143 |
+| 知识节点（设定/模板/总览） | 143 |
 | 叙事节点（正文） | 0 |
-| 净字数 | 947,363 |
+| 净字数 | 948,830 |
 
 ## 入口
 
+- [[methods/README.md]] —— methods · 创作方法论库
 - [[methods/horror-motif-lab/README.md]] —— horror-motif-lab · 压力母题库
 - [[methods/horror-motif-lab/tools/generator/README.md]] —— 场景生成器（gen.py）
 - [[methods/通用模板包/README.md]] —— 创作室通用模板包 · v3.20
@@ -23,7 +24,7 @@
 
 ## 设定（SSOT · 单一事实源）
 
-- [[methods/METHODS.md]] —— METHODS · 创作方法论注册表（唯一入口）（2,552 字）
+- [[methods/METHODS.md]] —— METHODS · 创作方法论注册表（唯一入口）（2,622 字）
 - [[methods/horror-motif-lab/docs/00_项目总纲与路线图.md]] —— 恐怖美学母题项目 · 总纲与路线图（13,204 字）
 - [[methods/horror-motif-lab/docs/01_八母题R规程库.md]] —— 八母题 R 规程库（16,781 字）
 - [[methods/horror-motif-lab/docs/02_母题×媒介矩阵.md]] —— 母题 × 媒介矩阵（7,892 字）
