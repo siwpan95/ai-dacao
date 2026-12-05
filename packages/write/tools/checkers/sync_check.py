@@ -3,11 +3,12 @@
 """
 sync_check.py —— 三端同步状态检查（适配器）
 ================================================================================
-本仓的 git 远端有**两个**（Gitee `origin` ＋ GitHub `github`）。
-「提交了」不等于「推送了」，也不等于「两端都推了」——
-GitHub 直连在部分网络下被阻断，会静默造成**单端落后**。
+2026-12-04 迁移后本仓只有**一个**远端：Gitee `origin`（ai-dacao）。
+旧 GitHub 镜像随三仓并入而废弃、不再配置；检查器只检查 `git remote`
+实际列出的远端，避免对已废弃远端报永久性的假 WARN。
+若将来重新配置远端（例如新的镜像），会自动纳入检查。
 
-本检查器把「双端是否同步」变成**可校验的事实**，而不是靠人记。
+「提交了」不等于「推送了」——本检查器把「远端是否同步」变成**可校验的事实**，而不是靠人记。
 
 判定口径
 --------
@@ -35,11 +36,20 @@ if TOOLS_DIR not in sys.path:
 from checker_protocol import emit, run  # noqa: E402
 
 # 远端名 → 说明
+# 2026-12-04 迁移口径：write 三仓并入 ai-dacao，唯一远端 origin（Gitee）；
+# 旧 GitHub 镜像（github.com/siwppan95/write）随迁移废弃、不再配置。
+# 故只登记仍应存在的远端；若将来重新配置远端，active_remotes() 会自动纳入检查。
 REMOTES = {
-    "origin": "Gitee（主）",
-    "github": "GitHub（镜像）",
+    "origin": "Gitee（主，迁移后唯一远端）",
 }
 BRANCH = "master"
+
+
+def active_remotes(root: str) -> dict:
+    """只检查本仓实际配置了的远端（git remote），避免对已废弃远端报永久假 WARN。"""
+    code, out, _ = git(["remote"], root)
+    configured = set(out.split()) if code == 0 else set()
+    return {name: label for name, label in REMOTES.items() if name in configured}
 
 
 def _resolve_git() -> str:
@@ -93,7 +103,7 @@ def check(root: str) -> list[dict]:
     code, branch, _ = git(["rev-parse", "--abbrev-ref", "HEAD"], root)
     cur_branch = branch or BRANCH
 
-    for remote, label in REMOTES.items():
+    for remote, label in active_remotes(root).items():
         rc, out, err = git(["ls-remote", remote, f"refs/heads/{BRANCH}"], root)
         # 2026-11-19 WARN 清零轮：SSH 端口被重置但 HTTPS 可达是常见网络栈差异
         # （同一仓库、同一 sha），不是同步问题。回退到 HTTPS 探测，避免假 WARN。
