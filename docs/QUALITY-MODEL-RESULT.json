@@ -1,19 +1,19 @@
 {
-  "dataset": "G:\\repos\\ai-dacao\\data\\quality\\train_aug.jsonl",
-  "dataset_sha256": "a85ea62a3e43770422dd6e301a6d342fbd978622fc92da4dd67ae3c0cb3883bf",
-  "gold": "G:\\repos\\ai-dacao\\eval\\gold.jsonl",
-  "gold_sha256": "af991f6ee5b7043ec7a2604fc438f4f8234de34955aa8d4fd989e4b1dd70a7bf",
-  "gold_accuracy": 0.9062,
-  "gold_n": 32,
+  "dataset": "G:\\repos\\ai-dacao\\data\\quality\\train_gen.jsonl",
+  "dataset_sha256": "1259b83b12a69e8b3ddbca6cb1da1be2b647f405eca4cc72df683f3b33ac0d00",
+  "gold": "G:\\repos\\ai-dacao\\eval\\gold.v2.jsonl",
+  "gold_sha256": "f7cd2f4644f3a653b20396931abc555cc6506ccc2b32ab22a2e6ade075754623",
+  "gold_accuracy": 0.848,
+  "gold_n": 125,
   "candidates": {
-    "mlp:char": 0.739,
-    "mlp:hybrid": 0.894,
-    "linear:hybrid": 0.844
+    "mlp:char": 0.835,
+    "mlp:hybrid": 0.922,
+    "linear:hybrid": 0.84
   },
-  "version": "20261205-184448",
+  "version": "20261205-185630",
   "promoted": true,
   "model_dir": "G:\\repos\\ai-dacao\\output\\models\\peasy",
-  "seconds": 5.96,
+  "seconds": 1.25,
   "peasy_src": "G:\\repos\\peasy-ai\\src",
   "seed": 0
 }

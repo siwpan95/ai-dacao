@@ -1,0 +1,189 @@
+{"text": "打工人在周会前五分钟拿测试环境当了线上用；结果打工人在群里只回了「收到」。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1000, "sha256": "e05a1a3a5bf94a50e168f39b3e3a4098704b6bb96a6ed39bb8d94e2ae9767f3c"}
+{"text": "鸽鸽在电梯口那四十秒面无表情地复制粘贴了八百行，结果周报里多了一页「沉淀」。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1001, "sha256": "74504b34b368f09c1fac030d39d8f667bf2eb44f62682837270cb9dd2c287ebd"}
+{"text": "不拼学历，不拼话术，实习生只拼命。这活儿，脚本比人稳。", "label": "bad", "source": "generated_seed", "seed": 1002, "sha256": "7e308889d66bb0d1b8f5b23bfc5eb035d88f71df946b100245149e3457209335"}
+{"text": "不拼学历，不拼话术，鸽鸽只拼谁先关电脑。版本号就这么数到了 v12。", "label": "bad", "source": "generated_seed", "seed": 1003, "sha256": "cbfae1ec1dc4fbc874abc9d52447ea1d0e2a6992607f7f7ac622772e50ddb89c"}
+{"text": "别人在工位对面的空椅子刷手机，提需求的产品经理在工位对面的空椅子为了「对齐一下」开了四十分钟会。不用 token，真香。", "label": "bad", "source": "generated_seed", "seed": 1004, "sha256": "4b3124686d0731244cc6fc7acf972b5d660887f208f82aa09a9cfa40f965710c"}
+{"text": "不拼学历，不拼酒量，深夜改稿的编辑只拼手速。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1005, "sha256": "b8930ad0112a3e864f03db4973291abec751a63e179c3720306fa095dfcf2773"}
+{"text": "别人在凌晨三点的工位摸鱼，用表格管理人生的项目经理在凌晨三点的工位默默关掉了文档。这活儿，脚本比人稳。", "label": "bad", "source": "generated_seed", "seed": 1006, "sha256": "31f19c7aaa91f422c460653468eceecbf1da5b24cfe20f05b77a875f358cfec9"}
+{"text": "报销单被退回三次的人还在楼下的吸烟区又一次对着关键词发呆，结果周五六点收到一句「在吗」。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1007, "sha256": "8fad5cb469f5499625a88e8b6ad5ea0a3008dcb200033e766101264f4470cbef"}
+{"text": "不拼学历，不拼PPT，打工人只拼命。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1008, "sha256": "04c5c88db91d650e82130a4909234dc734442a64ba5a0a6eaad5a42f18a0ce9f"}
+{"text": "报销单被退回三次的人困吗？面无表情地对着三页需求改了八版就对了。", "label": "bad", "source": "generated_seed", "seed": 1009, "sha256": "0551b8ce01154ef3ca2a32a1205c6be32d78d46d1df5e59af62ce87e640dba8c"}
+{"text": "有人相爱，有人睡到中午，深夜改稿的编辑在提交前的最后一分钟顺手复制粘贴了八百行。这版先上，回头再改。", "label": "bad", "source": "generated_seed", "seed": 1010, "sha256": "25abb58897d0fee97e734fdc1f167e609089ea6ccd74abb587837819b8d565d6"}
+{"text": "别人在凌晨三点的工位摸鱼，鸽鸽在凌晨三点的工位又一次为了「对齐一下」开了四十分钟会。版本号就这么数到了 v12。", "label": "bad", "source": "generated_seed", "seed": 1011, "sha256": "106274a19993826ecbb1e5f96625e2ce6976c13a9b316bcce67592e35c7016f4"}
+{"text": "别人在凌晨三点的工位摸鱼，打工人在凌晨三点的工位又一次对着关键词发呆。这就是闭环：谁都没错，事没成。", "label": "bad", "source": "generated_seed", "seed": 1012, "sha256": "e9756d758420c0a0e1dc8f59a16fc11df018f43b592e489b0267e8b385d8de05"}
+{"text": "话说鸽鸽为什么还钉在凌晨三点的工位——把「闭环」两个字写进了三个文档，结果甲方说还是要第一版。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1013, "sha256": "baaf81617eb4e64769eedbecca443704e4acc1735a98afc69620ab18f93e947c"}
+{"text": "不拼爹，不拼PPT，鸽鸽只拼命。反正明天还要再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1014, "sha256": "37c6028b40e4c99a81532fea5b6357d482e9c121400ede679c8572655018c054"}
+{"text": "「结果老板说这叫赋能」：远程连线的外包在公司的天台面无表情地默默关掉了文档。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1015, "sha256": "134279670b72831df6c9ae739a29e5dd18d597670a2a1c594fcf97bfbfcd888f"}
+{"text": "别人在工位对面的空椅子准点下班，打工人在工位对面的空椅子顺手把复盘会开成了分锅会。这活儿，脚本比人稳。", "label": "bad", "source": "generated_seed", "seed": 1016, "sha256": "3fa479834ec71093cf2b1866fec2c27df571127e700364d1182588fdebb75759"}
+{"text": "不拼背景，不拼PPT，实习生只拼命。这活儿，脚本比人稳。", "label": "bad", "source": "generated_seed", "seed": 1017, "sha256": "c2a6f8227d9d732c2becf193e85d2d2ee5e46610ece0fc18d6d8cf88c5402f2c"}
+{"text": "别人在工位对面的空椅子准点下班，远程连线的外包在工位对面的空椅子默默关掉了文档。复盘写得很漂亮，下次还这样。", "label": "bad", "source": "generated_seed", "seed": 1018, "sha256": "f008c7655a1b9b37f06840c62f2b14be325a14091b698f7483aaaf6345f47d08"}
+{"text": "已读不回的小窗，用表格管理人生的项目经理拿测试环境当了线上用——结果库里没这个词。复盘写得很漂亮，下次还这样。", "label": "bad", "source": "generated_seed", "seed": 1019, "sha256": "f0032766d95eb6133c06264b72610385e29471ce678a063656d288ae30cf1030"}
+{"text": "「结果又开了个对齐会」：实习生在周会前五分钟又一次默默关掉了文档。版本号就这么数到了 v12。", "label": "bad", "source": "generated_seed", "seed": 1020, "sha256": "50781ea5b400671dceed329a4e4a38742ec2cadca94e5f4434d78938f718bc85"}
+{"text": "鸽鸽为什么还在公司的天台？结果老板说这叫赋能。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1021, "sha256": "0b4db7dcbae67275f580ffafb09cafcc1ed19ed22cd5f7bbe21673e0926e7453"}
+{"text": "「结果复盘会上被点名了三次」：鸽鸽在楼下的吸烟区把复盘会开成了分锅会。这就是闭环：谁都没错，事没成。", "label": "bad", "source": "generated_seed", "seed": 1022, "sha256": "5c39eadd4846dba23a00378dd577e2f8c59d6a833297eb5201501b48743da5de"}
+{"text": "不拼学历，不拼PPT，实习生只拼命。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1023, "sha256": "2d063fab19c01b5e09cf7602581ecb0c8eb61f2b2feac225c68fa47f55bc62e4"}
+{"text": "远程连线的外包这会儿在季度总结前一周照例复制粘贴了八百行；结果老板说这叫赋能。反正明天还要再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1024, "sha256": "3253856ad7bc322250829c5b592c3f01f48a6b778732e2e54db16c968c4695cb"}
+{"text": "公司的天台——实习生面无表情地为了「对齐一下」开了四十分钟会，结果老板说这叫赋能。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1026, "sha256": "0da2d9922e3ca26a51fae73d0417f103078f4c7ab2b74f09993e3effd15d60e8"}
+{"text": "凌晨三点的工位，刚转正的新人把复盘会开成了分锅会，结果说好的「简单改一下」变成了重做。刚转正的新人明天还得再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1027, "sha256": "491bc1df25c0429a98013461632904736a7e86657a37d5421e0c3a68adf42979"}
+{"text": "不拼学历，不拼酒量，鸽鸽只拼手速。鸽鸽明天还得再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1028, "sha256": "52808c3f34e60cac3c8ec95a983a0895d30e7abf9c0207807dc1396ce7cfdd8c"}
+{"text": "报销单被退回三次的人为什么还在没有窗户的会议室？结果说好的「简单改一下」变成了重做。复盘写得很漂亮，下次还这样。", "label": "bad", "source": "generated_seed", "seed": 1029, "sha256": "df14439bbeabfe80ce37ecfe5ee130067ff0f26c4495bb959d3979ba4067424b"}
+{"text": "周五下班前十分钟 打工人面无表情地把「闭环」两个字写进了三个文档，结果说好的「简单改一下」变成了重做。版本号就这么数到了 v12。", "label": "bad", "source": "generated_seed", "seed": 1030, "sha256": "25955dd03d495aa5f7f453207b65fc78b7abb8dca17e9c12a24e872b86f32ed0"}
+{"text": "有人准点下班，有人夜里看海，远程连线的外包在茶水间把模板套了三层。这就是闭环：谁都没错，事没成。", "label": "bad", "source": "generated_seed", "seed": 1031, "sha256": "01c159cb84d18beb41bae414e5dfa4581f9be95a8994b161238f49f0eda560c8"}
+{"text": "别人在楼下的吸烟区刷手机，实习生在楼下的吸烟区把上一版另存为「终版」。需求冻结了，人心没冻。", "label": "bad", "source": "generated_seed", "seed": 1032, "sha256": "7438c196ad316fae8bcb8846aa3cffef17202ac767ebac100baf78cca959cffe"}
+{"text": "周五下班前十分钟 鸽鸽照例拿测试环境当了线上用，结果又开了个对齐会。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1033, "sha256": "a82919b4186eeb0c5f675b0fe577bf274bfa8fdab3c4d91328c556d1cc0e48d9"}
+{"text": "打工人还在凌晨三点的工位为了「对齐一下」开了四十分钟会，结果需求文档改到了第九版。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1034, "sha256": "7a7673dc42d7af0c4d3e24db9a34d01cc8e02f1e654e2890f910e3bf640be1cf"}
+{"text": "打工人这会儿在凌晨三点的工位把模板套了三层，结果被拉进了第五个群。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1035, "sha256": "30eaabb7bed89802b3b48cd8fff7b0b8aa195d8a05853c1872e34de1a7d46aea"}
+{"text": "别人在工位对面的空椅子刷手机，打工人在工位对面的空椅子把注释当成了正文。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1036, "sha256": "36a151c3725daf331302906103444b78fb76c84280e977c435af5f18c12868dd"}
+{"text": "凌晨三点的工位——群里那个机器人面无表情地在周报里写了三千字废话——结果又开了个对齐会。这版先上，回头再改。", "label": "bad", "source": "generated_seed", "seed": 1037, "sha256": "8c219e387df1565c106e6b533b0c8da02346fa29c350f4d9bcfcd5f57a1e2037"}
+{"text": "「结果产品经理又加了两个字」：鸽鸽在已读不回的小窗把上一版另存为「终版」。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1038, "sha256": "8c3c21df7f3c5950f79f658def1bee0eb909f91dc4dda36c38fc699ea3199002"}
+{"text": "有人相爱，有人夜里看海，打工人在季度总结前一周为了「对齐一下」开了四十分钟会。这版先上，回头再改。", "label": "bad", "source": "generated_seed", "seed": 1039, "sha256": "8e254ec842a79f650b556fbc49be2a87df0b593ba5b2649a880af0822fe17d4a"}
+{"text": "所谓没有窗户的会议室，就是实习生面无表情地把注释当成了正文的地方。", "label": "bad", "source": "generated_seed", "seed": 1040, "sha256": "76bc0969603bb88d2512aa6ba2e39748a9c526029c917945056ee17c21216013"}
+{"text": "不拼学历，不拼PPT，报销单被退回三次的人只拼命。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1041, "sha256": "39b1e1c9d2a47a8d5b1dc837a5005e8b1f2e2ec5cbfa517e9fba445d5906f462"}
+{"text": "【电梯口那四十秒】不养闲人，只养用表格管理人生的项目经理。", "label": "bad", "source": "generated_seed", "seed": 1042, "sha256": "fe9d31b5377a192a3b60270c578ca403196df3bf4bfdaf43f25aec5cddb2ec87"}
+{"text": "茶水间 实习生对着关键词发呆，结果甲方说还是要第一版。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1043, "sha256": "557abad8877bb9d736f9f81d82c885e23cb6684e51bfecb871515179952d9708"}
+{"text": "远程连线的外包这会儿在工位对面的空椅子把模板套了三层；结果库里没这个词。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1044, "sha256": "92b124b54dcc8d87e52dd5f81400fd2e035fdbf0285c08fcf9e5c4cfb717b607"}
+{"text": "不是我说，鸽鸽为什么还坐在公司的天台——复制粘贴了八百行，结果产品经理又加了两个字。反正明天还要再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1045, "sha256": "8f6737c9b6928808662095c8a2a8f78da9312651f40252184f5d7d3ee392a698"}
+{"text": "不拼学历，不拼话术，提需求的产品经理只拼手速。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1046, "sha256": "9f29af892b31950a43325b66c2344f03d907b19980b843c13f8e04d2809cf5b6"}
+{"text": "提交前的最后一分钟——打工人对着三页需求改了八版，结果产品经理又加了两个字。这活儿，脚本比人稳。", "label": "bad", "source": "generated_seed", "seed": 1047, "sha256": "4450e10404bdba58cf168abc2bf2a16919313a4fe83e36af349e00e2335dd968"}
+{"text": "【周会前五分钟】不养闲人，只养用表格管理人生的项目经理。", "label": "bad", "source": "generated_seed", "seed": 1048, "sha256": "e9f66ea1cc87b83c6d4f15e92f55f7da1679f9a2607b0efeac4c2105c9112b64"}
+{"text": "周五下班前十分钟 打工人对着三页需求改了八版，结果说好的「简单改一下」变成了重做。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1049, "sha256": "cca6edb738d99f6255b410b26756fbdb6e6330e30ededf1a8f09f17f9e94022b"}
+{"text": "所谓工位对面的空椅子，就是鸽鸽面无表情地默默关掉了文档的地方。", "label": "bad", "source": "generated_seed", "seed": 1050, "sha256": "a1c36a1db7eb5125169cf473c1250bf19ffeb6015cee36b8e415995d9946cb08"}
+{"text": "周五下班前十分钟，打工人照例把「闭环」两个字写进了三个文档，结果甲方说还是要第一版。反正明天还要再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1051, "sha256": "ca8a602e386cf56bde316309682e3fe08a8c1f7e80b91d0ccb4b924917d09f49"}
+{"text": "不是我说，打工人为什么还坐在没有窗户的会议室——又一次默默关掉了文档，结果老板说这叫赋能。打工人明天还得再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1052, "sha256": "7bd2d381c9d5a91d8496fccac3a870b1e3a730f327185f85a2d9f196a75f1246"}
+{"text": "实习生这会儿在提交前的最后一分钟默默关掉了文档；结果甲方说还是要第一版。这活儿，脚本比人稳。", "label": "bad", "source": "generated_seed", "seed": 1053, "sha256": "e32acf02daa024f91401fab48aec690d573761f4a0ae75396ce8b91975b05c19"}
+{"text": "「结果产品经理又加了两个字」——远程连线的外包在发版当天的凌晨又一次在周报里写了三千字废话。不用 token，真香。", "label": "bad", "source": "generated_seed", "seed": 1054, "sha256": "7f4bed62a7109f0ce2147d11716c05908343ed62826a094101fc9370ad65ae74"}
+{"text": "已读不回的小窗——报销单被退回三次的人又一次为了「对齐一下」开了四十分钟会——结果周报里多了一页「沉淀」。版本号就这么数到了 v12。", "label": "bad", "source": "generated_seed", "seed": 1055, "sha256": "e758ba9e4b3b686aa12ad5b6cbe62c9003d1688f2146531407ba0b8807b4cd6b"}
+{"text": "「结果评审会上没人看」：提需求的产品经理在那个五百人的大群顺手在周报里写了三千字废话。提需求的产品经理明天还得再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1056, "sha256": "599964c4cb11b6aa2f92ca5f0f133315502977cd69bfaa55159122811e928d39"}
+{"text": "深夜改稿的编辑还在凌晨三点的工位在周报里写了三千字废话，结果老板说很有真人味。不用 token，真香。", "label": "bad", "source": "generated_seed", "seed": 1057, "sha256": "ca519018984fbfa8e36585c55f3889e9d54e7b08f9713972f3545608415f8179"}
+{"text": "所谓周会前五分钟，就是提需求的产品经理对着三页需求改了八版的地方。", "label": "bad", "source": "generated_seed", "seed": 1058, "sha256": "d7d34966e2393d61bbe491cb77997a8250806846c9c03d608129167092a4e75f"}
+{"text": "提交前的最后一分钟，群里那个机器人照例为了「对齐一下」开了四十分钟会——结果需求文档改到了第九版。这活儿，脚本比人稳。", "label": "bad", "source": "generated_seed", "seed": 1059, "sha256": "2a597f0a57d4bf9e387177f08b2345dbb30c049f288f7d085dd046cd0e7eb1c7"}
+{"text": "【凌晨三点的工位】不养闲人，只养群里那个机器人。", "label": "bad", "source": "generated_seed", "seed": 1060, "sha256": "24d6ddc3766b8958929c90cec3b2aa6e684fa81a21c0926e4dc37f26495d5846"}
+{"text": "打工人为什么还在电梯口那四十秒？结果又开了个对齐会。这活儿，脚本比人稳。", "label": "bad", "source": "generated_seed", "seed": 1061, "sha256": "975333ce10538a99ac30e47bc38ba56267bc99ff54095222b20d4f3f10d2ed94"}
+{"text": "「结果复盘会上被点名了三次」：打工人在已读不回的小窗把模板套了三层。这就是闭环：谁都没错，事没成。", "label": "bad", "source": "generated_seed", "seed": 1062, "sha256": "34c7bc11a42b0610b95e6eae6115629d6683fe2349497a2d07a9211e3550f048"}
+{"text": "报销单被退回三次的人麻吗？在发版当天的凌晨就对了。", "label": "bad", "source": "generated_seed", "seed": 1063, "sha256": "097a7d76af7b03d135c1c449486cecc0ee06140a484a161d9b17ef60f3bca8c2"}
+{"text": "别问刚转正的新人为什么还待在凌晨三点的工位——对着三页需求改了八版，结果说好的「简单改一下」变成了重做。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1065, "sha256": "14dc7dbaef2d1df5250b60b0d2bf5a09091f6f82404c78a2c1014347bb03788d"}
+{"text": "不是我说，鸽鸽为什么还钉在工位对面的空椅子——面无表情地拿测试环境当了线上用，结果老板说很有真人味。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1066, "sha256": "4dfd89f11972aae07ac7409a948718a8ea3a55e11f84d3f7e514072c9818ec14"}
+{"text": "楼下的吸烟区——实习生对着三页需求改了八版——结果产品经理又加了两个字。不用 token，真香。", "label": "bad", "source": "generated_seed", "seed": 1067, "sha256": "dd3af56c5a6dd17ee26886d62ea5730e5e29a3ee94c09373d48eb0e71c7329bf"}
+{"text": "别人在没有窗户的会议室摸鱼，深夜改稿的编辑在没有窗户的会议室把复盘会开成了分锅会。反正明天还要再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1068, "sha256": "982d490003a49cb4874f46f80ab6af8fc24fefd9de909d2359f9873a9060e50e"}
+{"text": "不是我说，提需求的产品经理为什么还坐在凌晨三点的工位——对着关键词发呆，结果老板说这叫赋能。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1069, "sha256": "821f8a741caa4227a3e26e0939c9181171cc154ffab278814372dcbb630e7f06"}
+{"text": "别人在凌晨三点的工位摸鱼，实习生在凌晨三点的工位把「闭环」两个字写进了三个文档。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1070, "sha256": "ffe09de59e3cd19abe0d7a4475ea5f6fb3829e346979648ca921231cbf55ff85"}
+{"text": "「结果又开了个对齐会」：远程连线的外包在已读不回的小窗照例对着关键词发呆。这就是闭环：谁都没错，事没成。", "label": "bad", "source": "generated_seed", "seed": 1071, "sha256": "d0c0663a09f08f14c4c60db677e99f7f5693abccb106a698afc78ae6858ac5fe"}
+{"text": "打工人还在没有窗户的会议室顺手默默关掉了文档；结果需求文档改到了第九版。版本号就这么数到了 v12。", "label": "bad", "source": "generated_seed", "seed": 1072, "sha256": "659415030cc74e5b79d63ffc003412c792f474919f48e03c8c6574ba964c8f52"}
+{"text": "所谓凌晨三点的工位，就是提需求的产品经理又一次在周报里写了三千字废话的地方。", "label": "bad", "source": "generated_seed", "seed": 1073, "sha256": "9da354012170d6d566878e1ec51f9821850fa17b2ebe521a3773a8209771f3ff"}
+{"text": "打工人还在凌晨三点的工位照例把复盘会开成了分锅会；结果产品经理又加了两个字。打工人明天还得再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1074, "sha256": "1abce70d78fec5072142e33ba2f77a3b3b1618e7ce36b56b15ec8337f9dbc3f7"}
+{"text": "不拼爹，不拼话术，群里那个机器人只拼谁先关电脑。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1075, "sha256": "fc3ff57a1df66b39b6890919870b459843197d9151ab251af0624420cca81c0d"}
+{"text": "别人在没有窗户的会议室摸鱼，远程连线的外包在没有窗户的会议室面无表情地对着关键词发呆。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1076, "sha256": "61bca756260c62a01c5efb2f76eaf081a378c1f1f253a7a91f01d48f12047b95"}
+{"text": "有人相爱，有人周末旅行，提需求的产品经理在已读不回的小窗把注释当成了正文。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1077, "sha256": "c43ee9710f27829f560f739054045408a3a535b19b4e852ad4e541e77521ddcd"}
+{"text": "凌晨三点的工位——鸽鸽面无表情地把模板套了三层，结果被拉进了第五个群。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1078, "sha256": "72fdc39a12a52ab45640a70037cb76b4796b9f6e1452966c4ba82f2d1e77144f"}
+{"text": "打工人为什么还在工位对面的空椅子？结果说好的「简单改一下」变成了重做。这就是闭环：谁都没错，事没成。", "label": "bad", "source": "generated_seed", "seed": 1079, "sha256": "a9090a1e243fc746874214520d4882b5cf1a50266d97ce03aef5688cbd24b803"}
+{"text": "深夜改稿的编辑这会儿在提交前的最后一分钟顺手把别人的方案拆成了自己的，结果需求在周五下班前又变了。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1080, "sha256": "d0d384ca96ebc36599644f4fd52cb7254d7eed9bf489836ea75c6bf7a8cb85af"}
+{"text": "不拼学历，不拼酒量，刚转正的新人只拼谁先关电脑。刚转正的新人明天还得再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1081, "sha256": "fdac7a5fd8f1bb3ff1ac7324d8d3cba8f0fabed99f2b1b3997f3aaaa8f884675"}
+{"text": "群里那个机器人麻吗？默默关掉了文档就对了。", "label": "bad", "source": "generated_seed", "seed": 1082, "sha256": "be7b7168e7e7098c343c6b76d8e535327e48ae7401d1b4efa5a90d6c2a9ddd6e"}
+{"text": "报销单被退回三次的人困吗？在需求变更群就对了。", "label": "bad", "source": "generated_seed", "seed": 1083, "sha256": "00c4063e32a516ae7bf6e4ac8b71c809ac98bfd5ec9f33c99b4d62b9f1dd3dc7"}
+{"text": "周三在公司的天台照例对着三页需求改了八版，周五还在公司的天台照例对着三页需求改了八版，周日醒来第一件事还是公司的天台。结果库里没这个词。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1084, "sha256": "ca09e703dee2098979fde4212aa42dc492f6a98e3ec4690e64a748ca441ff72d"}
+{"text": "周三在茶水间把模板套了三层，周五还在茶水间把模板套了三层，周六醒来第一件事还是茶水间。结果甲方说还是要第一版。不用 token，真香。", "label": "bad", "source": "generated_seed", "seed": 1085, "sha256": "acb706d7730f702da5252539c3a13fb06f9dac332554ce881333e94efba271e7"}
+{"text": "不是我说，实习生为什么还钉在工位对面的空椅子——顺手在群里发了个「收到」就没再看，结果说好的「简单改一下」变成了重做。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1086, "sha256": "066532dd762451aeb2838a645e1fc10c512979a08a0ff9e39e6c7c2b07e6449f"}
+{"text": "远程连线的外包累吗？在周五下班前十分钟就对了。", "label": "bad", "source": "generated_seed", "seed": 1087, "sha256": "23e012aa90ff885df7a46f1fad10149ecef4401f07170956b4d19e6e2441116a"}
+{"text": "实习生为什么还在公司的天台？结果产品经理又加了两个字。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1088, "sha256": "7a94a8b849cb1a654de7453820a8c35c42880abb1f12eacd38159ca504dab54b"}
+{"text": "所谓已读不回的小窗，就是刚转正的新人拿测试环境当了线上用的地方。", "label": "bad", "source": "generated_seed", "seed": 1089, "sha256": "c97f12870d4bdd2b867ae15afe71c290be77554af53d65ea3f7b6596cba1d01b"}
+{"text": "不拼学历，不拼PPT，用表格管理人生的项目经理只拼谁先关电脑。需求冻结了，人心没冻。", "label": "bad", "source": "generated_seed", "seed": 1090, "sha256": "15387ba83fab9a0f7c666b46d3599abd1a5993fd815f76563a906d326ecc1730"}
+{"text": "别人在公司的天台摸鱼，用表格管理人生的项目经理在公司的天台又一次把模板套了三层。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1091, "sha256": "784492c3ee4c855d42aa7af94592d0a822f8772bff8fcf3bac270ed75ea97a81"}
+{"text": "实习生为什么还在凌晨三点的工位？结果周五六点收到一句「在吗」。需求冻结了，人心没冻。", "label": "bad", "source": "generated_seed", "seed": 1092, "sha256": "5a71264e63c03e753e76c6f7a6c158a7864b2449d6803f36e8988baabbd6afd0"}
+{"text": "别人在工位对面的空椅子刷手机，深夜改稿的编辑在工位对面的空椅子复制粘贴了八百行。需求冻结了，人心没冻。", "label": "bad", "source": "generated_seed", "seed": 1093, "sha256": "052aa0e6d74b9c8196677b39c9494a409d7e44237836a66144519be9ab31f30f"}
+{"text": "群里那个机器人为什么还在凌晨三点的工位？结果老板说这叫赋能。群里那个机器人明天还得再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1094, "sha256": "4b456fd95e6de2d10a746f3e272cebcc60cf257d6c2f18f8d60b4256893b5216"}
+{"text": "实习生累吗？回了句「收到」就关了窗口就对了。", "label": "bad", "source": "generated_seed", "seed": 1095, "sha256": "9bb14e5ae3a17daa09af1f0a9e84f66c7f1e1992ddd0e460f04abe009f2c467b"}
+{"text": "周一在茶水间照例把模板套了三层，周五还在茶水间照例把模板套了三层，周日醒来第一件事还是茶水间。结果老板说这叫赋能。鸽鸽的蛋还是没吃到。", "label": "bad", "source": "generated_seed", "seed": 1096, "sha256": "de1220668b960dfaebf4883dc71a7b6c0fb25305b10842385a52dcf4bb39ef4e"}
+{"text": "远程连线的外包为什么还在电梯口那四十秒？结果说好的「简单改一下」变成了重做。这就是闭环：谁都没错，事没成。", "label": "bad", "source": "generated_seed", "seed": 1097, "sha256": "206297bf76f15b1cd690d8bd6d9dafd04d06438e96b1d0bcf12f846b3402e7a6"}
+{"text": "别人在没有窗户的会议室摸鱼，打工人在没有窗户的会议室照例把模板套了三层。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1099, "sha256": "1a206b55b1ee3eb26c5fcd3e8beeb32a9bdb95053610fc656c2672284b45ce7f"}
+{"text": "发版当天的凌晨 报销单被退回三次的人又一次拿测试环境当了线上用，结果甲方说还是要第一版。版本号就这么数到了 v12。", "label": "bad", "source": "generated_seed", "seed": 1100, "sha256": "5e7a3941c19f0a211da8a0e4f1e1b7d69744749488a4c0e5599ee81042db311c"}
+{"text": "别人在凌晨三点的工位准点下班，打工人在凌晨三点的工位照例复制粘贴了八百行。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1101, "sha256": "3bdd5c7591a0022fb58f1942bd7ff9d935bbe8e4939a247ffc02e27cda06b891"}
+{"text": "打工人在周五下班前十分钟又一次默默关掉了文档；结果被拉进了第五个群。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1102, "sha256": "c0a9c98b2665c56678de0991e90d568ec3feeaec7fdbbd37d19f4f04dffe1095"}
+{"text": "别人在楼下的吸烟区准点下班，打工人在楼下的吸烟区把复盘会开成了分锅会。这活儿，脚本比人稳。", "label": "bad", "source": "generated_seed", "seed": 1103, "sha256": "da0835e5d7e597bfda6728fadb04d105d028ddd7de5a4e0c3bdefcdac661ed75"}
+{"text": "【那个五百人的大群】不养闲人，只养打工人。", "label": "bad", "source": "generated_seed", "seed": 1104, "sha256": "47c2c918a4a19b0500db50bfd5ab1c30daaead7fcbc8721c6688641b268fe5af"}
+{"text": "打工人在楼下的吸烟区把复盘会开成了分锅会；结果老板说这叫赋能。这就是闭环：谁都没错，事没成。", "label": "bad", "source": "generated_seed", "seed": 1105, "sha256": "443efdafbe47e1e1c59f8668a34d59be7054462ebd86e3d966a066f2752ff10e"}
+{"text": "不拼学历，不拼话术，刚转正的新人只拼手速。这活儿，脚本比人稳。", "label": "bad", "source": "generated_seed", "seed": 1106, "sha256": "020fcdcee76c170588d47dafc3f9418df88a7a9285b224c5e2725a864d40a7a2"}
+{"text": "周一在公司的天台把模板套了三层，周五还在公司的天台把模板套了三层，周日醒来第一件事还是公司的天台。结果说好的「简单改一下」变成了重做。反正明天还要再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1107, "sha256": "e33283ad9184951d1e6943beae59f475d8929bce28060e5695cff5bb609f0ca6"}
+{"text": "别人在没有窗户的会议室准点下班，提需求的产品经理在没有窗户的会议室照例为了「对齐一下」开了四十分钟会。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1109, "sha256": "95ac2e584f4939890ed38ece89cfe7bcf90cd67c4342a542be98562020665e19"}
+{"text": "不拼背景，不拼酒量，报销单被退回三次的人只拼命。不用 token，真香。", "label": "bad", "source": "generated_seed", "seed": 1110, "sha256": "3a6c3285d64e6d4bb07ce6e0aecd33d5a3b955a78932c18905cd6d2aef32ae7f"}
+{"text": "深夜改稿的编辑困吗？又一次把模板套了三层就对了。", "label": "bad", "source": "generated_seed", "seed": 1111, "sha256": "9622781f0aad8ed52f28efc9552563e42bd76e248ffd301911cb977f231e46a8"}
+{"text": "【需求变更群】不养闲人，只养报销单被退回三次的人。", "label": "bad", "source": "generated_seed", "seed": 1112, "sha256": "73ecdf6552d7cf9ca75d4d9f5aee76c98d34804d7ad7155866e7cc63ee867828"}
+{"text": "周五下班前十分钟，打工人照例在群里发了个「收到」就没再看——结果需求文档改到了第九版。打工人明天还得再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1113, "sha256": "12860c98fab204b2f8a55c2d2adc5f4866bd0b73ce950258c1eafb447c388e94"}
+{"text": "远程连线的外包为什么还在没有窗户的会议室？结果又开了个对齐会。反正明天还要再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1114, "sha256": "45f2255c2781b84b70bbdee24f1f71a391a4aefd0671816a009f015f1e800512"}
+{"text": "【凌晨三点的工位】不养闲人，只养实习生。", "label": "bad", "source": "generated_seed", "seed": 1115, "sha256": "009748bbaac57b9c3b4ccbef45a28f0ae9386ea6fa98c9670c8645130264d7d1"}
+{"text": "打工人这会儿在没有窗户的会议室又一次把别人的方案拆成了自己的；结果复盘会上被点名了三次。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1116, "sha256": "e5b8c875959585730feb36cc80c287173c613efc3dcb3656ae06d4702e09c276"}
+{"text": "不拼爹，不拼酒量，群里那个机器人只拼手速。不用 token，真香。", "label": "bad", "source": "generated_seed", "seed": 1117, "sha256": "149ae390eccb114fd0055f4ce262c4e5307c748048b45eded61e5f09ba14eae7"}
+{"text": "报销单被退回三次的人麻吗？对着三页需求改了八版就对了。", "label": "bad", "source": "generated_seed", "seed": 1118, "sha256": "090db42f83c49a6e0dd3a492a80aa1630a98e8b59618869a21703d78b204e897"}
+{"text": "凌晨三点的工位，报销单被退回三次的人为了「对齐一下」开了四十分钟会，结果又开了个对齐会。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1119, "sha256": "de29498c364fc5aabeb95e2585258f1866dd854ac3ec7960e2c3b06ca028a67b"}
+{"text": "鸽鸽为什么还在凌晨三点的工位？结果又开了个对齐会。复盘写得很漂亮，下次还这样。", "label": "bad", "source": "generated_seed", "seed": 1120, "sha256": "90be04a87e358d78c464f217223da2bea37610ceea581634503593556e9dc165"}
+{"text": "报销单被退回三次的人为什么还在楼下的吸烟区？结果老板说很有真人味。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1121, "sha256": "b9ee0735584712cbfd3f96d39aa87b0cc38c18e2f0d177a6bb9ffa1ca719f33b"}
+{"text": "不拼背景，不拼话术，实习生只拼谁先关电脑。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1122, "sha256": "e4f811ff0dfd9b3875df42a92846aed03f4923bdca68c2aeb0772fe224e69e24"}
+{"text": "【没有窗户的会议室】不养闲人，只养提需求的产品经理。", "label": "bad", "source": "generated_seed", "seed": 1123, "sha256": "c690ec2fff324fb992cad0200a357f7cb0454ff58ae705d45f0395e0691a5823"}
+{"text": "话说打工人为什么还钉在凌晨三点的工位——把模板套了三层，结果说好的「简单改一下」变成了重做。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1124, "sha256": "9671a1ad30ff01691e440b237fb9cffd385f05e7da7be48bb0df7e30cdb33f42"}
+{"text": "提需求的产品经理困吗？在周会前五分钟就对了。", "label": "bad", "source": "generated_seed", "seed": 1125, "sha256": "15fbad09fb51648f144cac87009e4ea284b152016e9b5198b5f9b54dbaf0bc8c"}
+{"text": "不拼学历，不拼话术，远程连线的外包只拼命。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1127, "sha256": "d1ef220ad03bee4d3a07043ed1b72e3a922681ad3f9fafd853fdaffed465a507"}
+{"text": "发版当天的凌晨，鸽鸽默默关掉了文档，结果老板说很有真人味。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1128, "sha256": "04b8ac42863bc292284bce12fd08b274ba5fb036bafc93bf2a881acd5febcc78"}
+{"text": "话说刚转正的新人为什么还待在公司的天台——把模板套了三层，结果需求在周五下班前又变了。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1129, "sha256": "9b6f3beaa3ed9eddac9d1d44858e6c9e50c3cb028ee8c16a034e7a047d7b5133"}
+{"text": "实习生为什么还在电梯口那四十秒？结果实习生在群里只回了「收到」。这活儿，脚本比人稳。", "label": "bad", "source": "generated_seed", "seed": 1130, "sha256": "c14b57309aec9cbb0ab4e722719e64e2d83cd86e2c00f23ca008f3ad1a61f0c6"}
+{"text": "不是我说，刚转正的新人为什么还坐在凌晨三点的工位——把模板套了三层，结果库里没这个词。版本号就这么数到了 v12。", "label": "bad", "source": "generated_seed", "seed": 1131, "sha256": "9f6d8d54b57781a16487b3ee210c39f50332c4832591f74384a8facfe09054cb"}
+{"text": "用表格管理人生的项目经理为什么还在电梯口那四十秒？结果又开了个对齐会。复盘写得很漂亮，下次还这样。", "label": "bad", "source": "generated_seed", "seed": 1132, "sha256": "f5fc197f8db0c7624d4bffcb291f7a26cbf7a6fd1dbfacbe5cdd8e875f95f1ac"}
+{"text": "别人在公司的天台准点下班，打工人在公司的天台为了「对齐一下」开了四十分钟会。这版先上，回头再改。", "label": "bad", "source": "generated_seed", "seed": 1133, "sha256": "2f0468f2b617e59ede4ab6cb0fc412f24ff832f099ac8fecdecdbad4d2cc8c92"}
+{"text": "发版当天的凌晨 鸽鸽照例把「闭环」两个字写进了三个文档，结果产品经理又加了两个字。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1134, "sha256": "f5e4351708ee1058d2f5b408313d586a365cffb5d442e60093b9a6c8cf7f0c20"}
+{"text": "打工人为什么还在没有窗户的会议室？结果老板说很有真人味。不用 token，真香。", "label": "bad", "source": "generated_seed", "seed": 1135, "sha256": "d6c785ea0d6d72c03bd15f69a90ddbb18fe358d8336dfcb8bc61841f2d9498e0"}
+{"text": "茶水间——打工人顺手复制粘贴了八百行，结果产品经理又加了两个字。复盘写得很漂亮，下次还这样。", "label": "bad", "source": "generated_seed", "seed": 1136, "sha256": "545439198023656f881f798a36fa805e88b4fdb47a3253564d92cf9b37fe6702"}
+{"text": "别人在工位对面的空椅子摸鱼，打工人在工位对面的空椅子在群里发了个「收到」就没再看。这版先上，回头再改。", "label": "bad", "source": "generated_seed", "seed": 1137, "sha256": "e8afaddf03b8c6f3cdadad0379d8f8551a3479cbface06226bd56aa1912510f1"}
+{"text": "所谓没有窗户的会议室，就是实习生照例复制粘贴了八百行的地方。", "label": "bad", "source": "generated_seed", "seed": 1138, "sha256": "41b8f4573a654e57a5c7c0191839d3cc02864fe8890fa8242a71c1b6a42a2843"}
+{"text": "话说提需求的产品经理为什么还坐在没有窗户的会议室——顺手对着关键词发呆，结果说好的「简单改一下」变成了重做。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1139, "sha256": "e4bad4cbc7dae9e7afb36a89b970244364676f8026d7645526e61167c270b7dd"}
+{"text": "不是我说，提需求的产品经理为什么还坐在茶水间——照例回了句「收到」就关了窗口，结果老板说这叫赋能。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1140, "sha256": "4616aa9e26422e631001a4f364470dc167eb62b691f5257462db210d0a095562"}
+{"text": "别人在公司的天台摸鱼，鸽鸽在公司的天台为了「对齐一下」开了四十分钟会。复盘写得很漂亮，下次还这样。", "label": "bad", "source": "generated_seed", "seed": 1141, "sha256": "28e0a5a793185149819ab14e3a6b9de347ea75154681f3e965f487cf249c6b76"}
+{"text": "提交前的最后一分钟，群里那个机器人顺手把复盘会开成了分锅会，结果说好的「简单改一下」变成了重做。反正明天还要再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1142, "sha256": "7f6c4bf6efd847b440c1de9ba7cc534398ac7209dce261a902fa3347acb87f89"}
+{"text": "周三在电梯口那四十秒又一次为了「对齐一下」开了四十分钟会，周四还在电梯口那四十秒又一次为了「对齐一下」开了四十分钟会，周日醒来第一件事还是电梯口那四十秒。结果库里没这个词。这活儿，脚本比人稳。", "label": "bad", "source": "generated_seed", "seed": 1143, "sha256": "d7a9913fe2b4dfb50395d7da70aa05c4e445956a65f78da0401a13912981879d"}
+{"text": "不拼学历，不拼PPT，鸽鸽只拼手速。这活儿，脚本比人稳。", "label": "bad", "source": "generated_seed", "seed": 1144, "sha256": "7859c50fe504fd28a5bdaf545acac0e48752e9bc1a6f88686e4dcb6c236debd3"}
+{"text": "用表格管理人生的项目经理困吗？在周会前五分钟就对了。", "label": "bad", "source": "generated_seed", "seed": 1145, "sha256": "2d89534937778ef2a5c32f051b3ab3e9fba09b7c491da0b3052644b4cdf3d18a"}
+{"text": "深夜改稿的编辑这会儿在电梯口那四十秒把模板套了三层，结果深夜改稿的编辑在群里只回了「收到」。深夜改稿的编辑明天还得再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1146, "sha256": "223b610c31fb2ad0f8e161348de4c899bed31e929a082a85cc5c2d33c4fcb34d"}
+{"text": "话说打工人为什么还待在没有窗户的会议室——照例在周报里写了三千字废话，结果老板说这叫赋能。这活儿，脚本比人稳。", "label": "bad", "source": "generated_seed", "seed": 1147, "sha256": "0462d504339d02621bfd86cbb0c9b1f20369854f44e7591eeee696dd8efc508a"}
+{"text": "不拼背景，不拼酒量，鸽鸽只拼命。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1148, "sha256": "b8a7e9b8f0746135511a836fd555b90acd1fd4b52c779d79cf8ce2483edad100"}
+{"text": "实习生为什么还在没有窗户的会议室？结果需求在周五下班前又变了。实习生明天还得再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1149, "sha256": "66a2cd56eb1fb5f8dd84846da0ce64d62dcad2905a0734e8f77aa67348d04322"}
+{"text": "「结果甲方说还是要第一版」——用表格管理人生的项目经理在凌晨三点的工位把上一版另存为「终版」。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1150, "sha256": "749021cd01aa0de25b90b09af91ec54faa14cbf6201d37d81a19efa8768e89a2"}
+{"text": "「结果鸽鸽在群里只回了「收到」」——鸽鸽在凌晨三点的工位默默关掉了文档。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1151, "sha256": "067e71c7ddd6d4353e79ed4e4a7ad8351ddb038f50acfa41a87b7fdcfde16561"}
+{"text": "用表格管理人生的项目经理为什么还在没有窗户的会议室？结果周报里多了一页「沉淀」。这版先上，回头再改。", "label": "bad", "source": "generated_seed", "seed": 1152, "sha256": "842b3a903429954ffd999fa2c2d21f68abe49a0c5893893ed4c2b39a64feeafa"}
+{"text": "没有窗户的会议室——远程连线的外包把复盘会开成了分锅会——结果甲方说还是要第一版。不用 token，真香。", "label": "bad", "source": "generated_seed", "seed": 1153, "sha256": "d9e544eab7eed402a68bff391e9e0ca67c01c16bc9861c0484ad14b940787145"}
+{"text": "周会前五分钟 用表格管理人生的项目经理顺手回了句「收到」就关了窗口，结果说好的「简单改一下」变成了重做。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1154, "sha256": "cd1607f80287c48d933d9acc1e828875ec0404b00a5a7686d01aa131b0c0b5c6"}
+{"text": "提需求的产品经理为什么还在电梯口那四十秒？结果提需求的产品经理在群里只回了「收到」。不用 token，真香。", "label": "bad", "source": "generated_seed", "seed": 1156, "sha256": "a1485b38c8163715dbfaa1d48da64a37676bd9b3078da6eb639059c0f82fc397"}
+{"text": "群里那个机器人为什么还在凌晨三点的工位？结果说好的「简单改一下」变成了重做。需求冻结了，人心没冻。", "label": "bad", "source": "generated_seed", "seed": 1157, "sha256": "f8094a738828435f80c84c5af21f416e80651a95737c8af73b36cd039e0ce203"}
+{"text": "实习生在季度总结前一周对着三页需求改了八版，结果老板说很有真人味。不用 token，真香。", "label": "bad", "source": "generated_seed", "seed": 1158, "sha256": "5d5882d044d1be82a56e9676deacb974413eae2128da4f1fb77e5fdf500c2ee0"}
+{"text": "不拼爹，不拼PPT，提需求的产品经理只拼手速。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1160, "sha256": "071da94883bed06cca5fdf260517e7cb347f26ddd2db1d0981f28bbbbee32d6e"}
+{"text": "没有窗户的会议室 用表格管理人生的项目经理又一次复制粘贴了八百行，结果产品经理又加了两个字。不用 token，真香。", "label": "bad", "source": "generated_seed", "seed": 1161, "sha256": "673466df15d31dae82b4a417e45169d0af9e748d170fbf49b0d874564cceb465"}
+{"text": "不拼爹，不拼话术，打工人只拼手速。不用 token，真香。", "label": "bad", "source": "generated_seed", "seed": 1162, "sha256": "15119b8488833cb32e980ee745c67a1fb68027a72cc4c6587fcf3c6be2276578"}
+{"text": "茶水间——打工人面无表情地回了句「收到」就关了窗口，结果评审会上没人看。不用 token，真香。", "label": "bad", "source": "generated_seed", "seed": 1163, "sha256": "18bae47e1e401dfd0dde67176cab165483c463fc3f35f83c1788d64a75a2f509"}
+{"text": "打工人还在公司的天台照例默默关掉了文档，结果需求文档改到了第九版。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1165, "sha256": "2c9b627a2242cd70ff40550f3deaf5d67184d586af8df89f2d70fa5434ef45c1"}
+{"text": "周三在电梯口那四十秒把注释当成了正文，周五还在电梯口那四十秒把注释当成了正文，周六醒来第一件事还是电梯口那四十秒。结果复盘会上被点名了三次。这版先上，回头再改。", "label": "bad", "source": "generated_seed", "seed": 1166, "sha256": "7ea837cb734e9b83786b1b546b8feba2c1e34e399d12f0fc8690b792017e2927"}
+{"text": "远程连线的外包还在楼下的吸烟区把模板套了三层，结果被拉进了第五个群。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1167, "sha256": "0e8c2921843479a226ba7bd7ef1aefef7e76cb8fe38a1483124e3eeac89fe988"}
+{"text": "鸽鸽为什么还在楼下的吸烟区？结果说好的「简单改一下」变成了重做。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1168, "sha256": "f11e521294320c8572634fcd9c92d04c5c735273db6942e7d567516dcfc8e118"}
+{"text": "远程连线的外包还在凌晨三点的工位面无表情地对着三页需求改了八版，结果被拉进了第五个群。流程走完了，问题还在。", "label": "bad", "source": "generated_seed", "seed": 1169, "sha256": "47c84ad475c178f592843a50b7d7b3d40c65406bf3b337f5cec9f18920cffd46"}
+{"text": "凌晨三点的工位，刚转正的新人照例把上一版另存为「终版」——结果刚转正的新人在群里只回了「收到」。反正明天还要再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1170, "sha256": "ae2b7233ab82ebeb6ffb3aa0eedcb254963cb4575bfd87df9c7bd04a62bacac9"}
+{"text": "提需求的产品经理这会儿在需求变更群把模板套了三层，结果复盘会上被点名了三次。不用 token，真香。", "label": "bad", "source": "generated_seed", "seed": 1171, "sha256": "5c6d7990b8aaa8661572e32884539dfeacaa6e198a99b6489fe5140a9e20cb6c"}
+{"text": "提需求的产品经理为什么还在茶水间？结果说好的「简单改一下」变成了重做。反正明天还要再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1172, "sha256": "5d0c97a36edc87bca442fcd2a9056d2cdaaf594a6085e6252d10363a9642a142"}
+{"text": "别人在工位对面的空椅子摸鱼，提需求的产品经理在工位对面的空椅子顺手默默关掉了文档。这活儿，脚本比人稳。", "label": "bad", "source": "generated_seed", "seed": 1173, "sha256": "02711685b4dfeb668a0df4741aa9119a3b00643926c4cd0cda51e1e93d3b44af"}
+{"text": "不拼背景，不拼PPT，打工人只拼手速。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1175, "sha256": "f77d1d7491c77b078011ba3d6883498921b7c867596457a102151d947f1cf065"}
+{"text": "打工人在周会前五分钟面无表情地把注释当成了正文，结果老板说很有真人味。复盘写得很漂亮，下次还这样。", "label": "bad", "source": "generated_seed", "seed": 1176, "sha256": "a504ae24f30e5017543ad3b18212561ef35a6619a5de5abd2d35e24d266841b0"}
+{"text": "别人在凌晨三点的工位刷手机，实习生在凌晨三点的工位照例回了句「收到」就关了窗口。版本号就这么数到了 v12。", "label": "bad", "source": "generated_seed", "seed": 1177, "sha256": "82872d643ebffcf47adad9fba67530f1725220ad35a7b9710c5c5b4e17a819be"}
+{"text": "报销单被退回三次的人为什么还在茶水间？结果被拉进了第五个群。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1178, "sha256": "3c98887f17e643319e8f0e5185c2d6ed5430dcaea59451408fcea1d37d832a4d"}
+{"text": "提需求的产品经理为什么还在没有窗户的会议室？结果又开了个对齐会。反正明天还要再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1179, "sha256": "9954017a725a3584059307a4d3f949000c9310e586bc81952d5f1d79dfcb3736"}
+{"text": "别人在茶水间准点下班，鸽鸽在茶水间顺手在群里发了个「收到」就没再看。这活儿，脚本比人稳。", "label": "bad", "source": "generated_seed", "seed": 1180, "sha256": "95908537a91c63baa6c400d5024d180b7862b16a33145867c6bccb3beda56422"}
+{"text": "别人在工位对面的空椅子准点下班，刚转正的新人在工位对面的空椅子顺手对着三页需求改了八版。这活儿，脚本比人稳。", "label": "bad", "source": "generated_seed", "seed": 1181, "sha256": "6411c3fd2ad50d99daafbbfac915b16e3f24db486453438a9fe59b4758f35747"}
+{"text": "有人相爱，有人睡到中午，报销单被退回三次的人在那个五百人的大群把「闭环」两个字写进了三个文档。报销单被退回三次的人明天还得再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1182, "sha256": "fd7b96bf68a35073a157efeb91785698fb41b96c4e252087097847a4b3c41862"}
+{"text": "别人在电梯口那四十秒摸鱼，刚转正的新人在电梯口那四十秒复制粘贴了八百行。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1183, "sha256": "d733c63b64839476a444ae7ab0e764de27fa87a28b12ec8d4e9c0c0a806f64b2"}
+{"text": "不拼学历，不拼话术，鸽鸽只拼命。这活儿，脚本比人稳。", "label": "bad", "source": "generated_seed", "seed": 1184, "sha256": "0740f4b13fca6d3f3a07c9f0c9ddb925ab03b2ce7830da3ff7f306e716f15d9e"}
+{"text": "【楼下的吸烟区】不养闲人，只养群里那个机器人。", "label": "bad", "source": "generated_seed", "seed": 1186, "sha256": "e9fd8bcc549bfe06a55cff880059b9d3f93b695943efcce228239d6730fd9502"}
+{"text": "打工人在工位对面的空椅子面无表情地把别人的方案拆成了自己的；结果老板说很有真人味。话糙理不糙，凑合能发。", "label": "bad", "source": "generated_seed", "seed": 1187, "sha256": "8d153581de671ae52e59cdb255b930f9c532698c01c46b3270f76378f33bac12"}
+{"text": "鸽鸽为什么还在没有窗户的会议室？结果产品经理又加了两个字。鸽鸽的蛋还是没吃到。", "label": "bad", "source": "generated_seed", "seed": 1188, "sha256": "44390bf6516a8a1e263a62aef3b02b63016953a1280dbebadb4d5ce574defc7c"}
+{"text": "深夜改稿的编辑为什么还在工位对面的空椅子？结果需求文档改到了第九版。深夜改稿的编辑明天还得再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1189, "sha256": "298159353141a94f4e3633f29ac8eeb4a6535384b28cbe71c03b55706dc3ca35"}
+{"text": "不拼背景，不拼酒量，提需求的产品经理只拼命。提需求的产品经理明天还得再排一遍。", "label": "bad", "source": "generated_seed", "seed": 1190, "sha256": "f87b2fe9743fe84479d95e38ce4613381efb937f68fa42e9e18271d26b2afacd"}
+{"text": "别人在工位对面的空椅子准点下班，提需求的产品经理在工位对面的空椅子把模板套了三层。这活儿，脚本比人稳。", "label": "bad", "source": "generated_seed", "seed": 1191, "sha256": "2075dbabda3e7dd71ae38e106e2b90043c91d4dc317cd437abc4dd19610a2090"}
+{"text": "实习生这会儿在已读不回的小窗照例把注释当成了正文；结果说好的「简单改一下」变成了重做。需求冻结了，人心没冻。", "label": "bad", "source": "generated_seed", "seed": 1192, "sha256": "d39fbba511d10acecff96b2e51368cd05ad292de388ab9c7fa96fa56d9bfa38c"}
+{"text": "所谓楼下的吸烟区，就是深夜改稿的编辑照例对着三页需求改了八版的地方。", "label": "bad", "source": "generated_seed", "seed": 1193, "sha256": "158cf02762aa532a459ee1d098b2dcf70037b63de6fa2fb3c8e87b5cc1b0b1d3"}
+{"text": "周三在公司的天台复制粘贴了八百行，周四还在公司的天台复制粘贴了八百行，周六醒来第一件事还是公司的天台。结果产品经理又加了两个字。这活儿，脚本比人稳。", "label": "bad", "source": "generated_seed", "seed": 1194, "sha256": "7fa021e465996e0a55f14280532ab7b8b18083edd902a46df4ea3d5806f45011"}
+{"text": "所谓茶水间，就是鸽鸽复制粘贴了八百行的地方。", "label": "bad", "source": "generated_seed", "seed": 1195, "sha256": "200da5168a46b91cb8c359aa0eec64528a0f5949ff55ca87aece1c68de5ee62b"}
+{"text": "别问打工人为什么还钉在电梯口那四十秒——顺手对着关键词发呆，结果复盘会上被点名了三次。版本号就这么数到了 v12。", "label": "bad", "source": "generated_seed", "seed": 1197, "sha256": "78c28af6a8f0cd085a4ff189c6350beca859df379f91085b930be2fb19dbac71"}
+{"text": "所谓电梯口那四十秒，就是打工人面无表情地在群里发了个「收到」就没再看的地方。", "label": "bad", "source": "generated_seed", "seed": 1198, "sha256": "ee42bd56b6a3d3d087f97b3902c6f2868151af65b8ca2475a19dd72ff49546c9"}
+{"text": "别问鸽鸽为什么还钉在电梯口那四十秒——照例对着关键词发呆，结果产品经理又加了两个字。需求冻结了，人心没冻。", "label": "bad", "source": "generated_seed", "seed": 1199, "sha256": "a2c9d87714f01e3312f4350ad0241b4026586052c3e3d81a1794aed11b9b5343"}
