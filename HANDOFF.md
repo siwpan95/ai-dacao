@@ -1,75 +1,100 @@
-# 交接清单（2026-12-04 阶段收尾）
+# 交接清单（2026-12-06 阶段收尾）
 
-## 结论
+## 一、结论
 
-「AI大操练」第一阶段结束：三仓已并为一个工程、一个入口，双端公开，验收通过。
-**状态：可运行骨架，不是生产完成品。**
+**方法论已独立成库，内容已拆为独立仓，训练主线在本机跑到「流程验证」这一层。**
 
-## 资产位置
+| 结论 | 依据 |
+|---|---|
+| 训练 AI 是主线，写书是种子生产 | `docs/AI-DACAO-NORTH-STAR.md` |
+| 方法论不再随内容走 | `packages/methods/`（219 文件）+ PKM 双根 |
+| 正文不再拖累代码仓 | write → submodule，归档 **149MB → 9.7MB** |
+| 数据质量比训练量更值钱 | 清理 291 条脏样本 → 质量模型 **+9.6pp** |
+| 本机只适合验证流程 | `docs/TRAINING-CAPACITY.md`（CPU 3.5min/epoch，P0 差 0.7 点，**不再追**） |
+
+**状态：可运行、可复现、可交接。仍未产出可用模型。**
+
+## 二、资产位置（2026-12-06 现状）
 
 | 项 | 位置 |
 |---|---|
-| 新仓 | `G:/repos/ai-dacao` ｜ Gitee `siwpan98/ai-dacao` ｜ GitHub `siwpan95/ai-dacao` |
-| 旧三仓历史 | `bundles/{write,paixu,peasy-ai}.bundle`（仓内，verify 通过） |
-| 旧本地归档 | `G:/_archive-ai-dacao/{write,paixu,peasy-ai}`（仓外） |
-| 旧远端 | 已删，Gitee/GitHub 均 404 |
-| 测试用 venv | `G:/_archive-ai-dacao/paixu/.venv`（旧仓自带，未入新仓） |
-| Cordis 运行时 | `G:/repos/allin/vendor/cordis/src`（`CORDIS_SRC` 可覆盖） |
+| 主仓 | `D:/projects/repos/ai-dacao` · Gitee `siwpan98/ai-dacao` · tag `v1.2.0` |
+| 内容仓 | `D:/projects/repos/ai-dacao-write`（主仓 submodule）· Gitee `siwpan98/ai-dacao-write` |
+| 知识库仓 | `D:/projects/repos/allin-PKM` · Gitee `siwpan98/allin-PKM`（公开） |
+| 旧仓历史 | `D:/projects/repos/_archive-ai-dacao/bundles/`（**仓外**，46MB） |
+| 剥离的古籍语料 | `D:/projects/repos/_archive-guji_puller/{library,output}`（27MB + 56MB，**不公开**） |
+| Cordis 运行时 | `D:/projects/repos/allin/vendor/cordis/src`（`CORDIS_SRC` 可覆盖） |
 
-## 验收命令
+## 三、验收命令（当前全部可用）
 
 ```bash
-cd G:/repos/ai-dacao
-G:/_archive-ai-dacao/paixu/.venv/Scripts/python.exe main.py status
-G:/_archive-ai-dacao/paixu/.venv/Scripts/python.exe main.py pipeline --resume
+cd D:/projects/repos/ai-dacao
+export PYTHONPATH="D:/projects/repos/peasy-ai/src"
+
+# 1 主链路
+.venv/Scripts/python.exe main.py status
+# 期望：write docs 1910 / links 3125 · paixu 来源 methods · peasy model_ready=True · cards_total 29
+
+# 2 契约与方法论
+python tools/contract_smoke.py                          # 六个方法字段齐、两种 transport 一致
+python packages/write/tools/check_methods_registry.py   # 30 个引用路径，缺失 0
+
+# 3 内容侧（在 submodule 里）
+cd packages/write && npm run check                       # 放行判定 PASS（错误 0）
 ```
 
-期望：
+## 四、本轮（2026-12-05 → 12-06）完成的事
 
-- `status` 打印 write 1813 docs / 2851 links、paixu 索引 ~42ms、peasy 可用、span 5 卡通过；
-- `pipeline --resume` 返回 `ok: true`，四阶段均已记录。
+| # | 事项 | 结果 |
+|---|---|---|
+| T4-4 | 方法论上提 `packages/methods/` | PKM 双根，174 处链接零改写，断链 0 |
+| D4 | 润色技能品类化 | SKILL 不绑书，参数从 profile 读，`use` 强制校验 `min_han` |
+| T5 | 品类矩阵 / 好莱坞对照 / Coverage 模板 | 15 工位对照：9 ✅ / 4 ⚠️ / 2 ❌ |
+| T6 | 数据审计 + 清理 | **发现 24.4% JSON 残渣脏样本**，清理后 **+9.6pp** |
+| T6-5 | 数据清单 | `real_ratio 48.1%`、合成新颖度 100% → **揭示同源偏差风险** |
+| T7 | 物理拆仓 | write → submodule，归档 **149→9.7MB**，v1.2.0 发布 |
+| T7-2 | allin-PKM | 胡适日记五册 30.3MB + 合规分层（受限语料只登记元数据） |
+| T7-3 | guji_puller 瘦身 | 归档 **76.5→5.7MB** |
+| T8 | 跨仓联邦索引 | 64 仓 / **仅 6 仓有枢纽** / 35 仓文档清单 |
+| T5-5/5-6 | 模板补课 | 四轮修订（改大纲不改对白）+ 多套节拍（一套为主） |
+| T1-5 | P1 CPU 训练 | 2.7M token，3.5min/epoch，ln(V) 54.4%→50.7% |
 
-## 已知缺口（按优先级）
+## 五、待办（按「谁能做」分）
 
-1. ~~运行时未 vendoring~~：Cordis 已入 `vendor/cordis`（MIT，源 allin `d088374`）；`CORDIS_SRC` 仅作覆盖。
-2. **CI 已存在但曾长期为红**：`.github/workflows/ci.yml` 锁 `peasy-ai==1.1.0`，而 1.1.0 没有
-   `easy_ai.quality`，`main.py status` 必失败。2026-12-04 已改为 `peasy-ai>=1.8,<2`，
-   并在干净 venv（1.12.0 + pypinyin/PyYAML/numpy）实测 status rc=0、eval 数字不变。
-3. ~~write 全量门禁未接~~：已进 pipeline `gate` 阶段；换机仍需先 `npm install`。
-   **但 gate 21.2 s 里 76% 与内容质量无关**（dse_check 8.3 s + sync_check 5.8 s），见摸底 S2。
-4. **pipeline 已接 train/review/select/evolve**：三档评审 + 进化动作记录；质量标签、权重更新仍未接。
-   `train` 阶段每次 `promoted: false`，只产指标不产模型（摸底 S4）。
-5. tokenizer 路径可用 `AI_DACAO_TOKENIZER` 覆盖；缓存 `.pkl` 首载 13s→0.44s。
-6. ~~span 首载 13s~~：默认只验 AST，token 扫描按需；实测 467ms。
-7. 资料已归档 `docs/references/大模型/`（6 份）与 `docs/references/audits/`（DeepSeek/元宝/尽调 4 份）。
-8. CLI 退出码已分 0/1/2；mount 改就绪轮询；rollback 按 parent 链；模型加载校验 sha256 + 可信根；status 加全库卡数。
+### 只有用户能做
 
-## 回退
+| # | 事项 | 为什么卡住 |
+|---|---|---|
+| T1-2/T1-3 | **非同源金标 40 条人工标注** | `eval/gold.nonshared.jsonl` 没有 label。没有它，v3 的 0.9398 有几分真说不清——训练集与金标同源，可能高估 |
 
-- 代码回退：`git clone bundles/write.bundle`、`paixu.bundle`、`peasy-ai.bundle`；
-- 本地旧目录仍完整，未删；
-- 旧远端已 404，不能从平台恢复。
+### 机器能做但本轮未做（按收益排序）
 
-## 摸底基线（2026-12-04）
+| # | 事项 | 说明 |
+|---|---|---|
+| T6-5 | 质量模型数据补 `doc_id/span` | 现在只有 `source` 大类，无法回溯到「哪一章哪一句」 |
+| T2-4/T2-5 | write 工具上提 48 个到仓根 | 跨 submodule 移动，风险中等，收益待评估 |
+| T8-4 | 各仓自建生成式 INDEX | 脚本已就绪（`allin-PKM/scripts/gen_index.py --write`），各仓自行决定 |
+| T1-6/T1-7 | SFT 实际训练 / 特征升级 | **本机不建议**：见 `TRAINING-CAPACITY.md`，>1h 的活留给 GPU |
 
-`docs/archive/BASELINE-2026-12-04.md`：实测数据 + 六个结构性问题 + 能力层判断（已归档；活数据在 `output/eval/baseline.json`）。
-结论：结构是**调整**（装配层 615 行、82% 代码是纯库），能力是**换路线**（698 条数据锁死判官上限）。
+### 需要环境
 
-`docs/CONSTRUCTION-PLAN.md`：整合调研报告与改造计划书后的**唯一执行口径**，
-T01–T23 六个波次 + 能力轨 E1–E3，每项带文件、验收命令、回滚方式。
+| 事项 | 缺什么 |
+|---|---|
+| 过 P0（ln(V) ≤50%） | 差 0.7 点。本机可以跑但要 27 分钟，**判定为不值得**；有 GPU 时优先做 |
+| 训出可用语言模型 | 本机只有 CPU（torch 2.14.0+cpu），0.5M 参数只能「像中文」 |
 
-## 1.0.0（2026-12-05）
+## 六、已知的坑（省下一次踩）
 
-六波次全部完成：W0 止血（pipeline 25.4 s -> 5.8 s）、W1 七个数据契约、W2 端口化
-（quality 双 transport）、W3 stage 化 + 逐 stage 哈希、W4 评测门（金标门 + 基线对比 +
-阈值扫描）、W5 观测统一与文档合并。逐项数据见 `docs/CONSTRUCTION-LOG.md`。
+1. **`cmd &` 会丢训练**：shell 退出回收进程，重定向到文件时块缓冲会吞掉全部输出（实测 0 字节）。用 `python -u` + 任务工具。
+2. **Gitee 空仓不能设为公开**：必须先 push，再 `PATCH private=false`。
+3. **全新 clone 没有索引缓存**：`main.py status` 会因缺 `output/pkm/index.json` 崩——已修为返回空摘要 + 提示。
+4. **submodule 仓的 `.gitignore` 是独立的**：父仓有 `output/` 规则不代表子仓有，25MB 索引曾误入库。
+5. **`git archive` 在 `core.autocrlf=true` 下转 CRLF**：解压后自检必失败，发布包要 `-c core.autocrlf=false`。
+6. **Gitee 自动给每个 tag 挂整仓归档**：拆 submodule 后新 tag 是 9.7MB，但**旧 tag（v1.0.0/v1.1.0）仍是 149MB，删不掉**。
 
-未完成且已具名的：金标 v2 的人工复核、能力轨 E2/E3、物理拆仓。
+## 七、下一步建议（交接给下一手）
 
-## 下一阶段建议
-
-1. 在新仓建 `.venv` 并跑通 `pip install -e ".[...]"` + `status`，去掉对归档 venv 的依赖；
-2. vendor Cordis 或声明为依赖，消除 `G:/repos/allin` 路径；
-3. `write.check()` 接 `npm run check`，把 gate 结果纳入 pipeline；
-4. pipeline 加 `review/train/select` 阶段，复用 paixu 的 auto_review；
-5. 加一个最小 CI：`status` + `pipeline --resume` + `pytest packages/paixu/tests`。
+1. **先做 T1-2**：人工标完那 40 条，拿到诚实分数，再谈任何模型改进。否则一切提升都可能是自欺。
+2. 若没有 GPU：本机继续做**数据质量**（ROI 最高，已验证 +9.6pp），别碰长训练。
+3. 若有 GPU：按 `TRAINING-CAPACITY.md` 的外推表选配置，P0 优先于「更大模型」。
+4. 方法论侧：`packages/methods/` 已有统一注册表（`METHODS.md`），新增资产先登记再落地。
