@@ -65,8 +65,15 @@ def strip_wrapping_brackets(line: str) -> str:
 def narrative_files(root: pathlib.Path) -> list[pathlib.Path]:
     # `"正文" in p.parts` 是**精确匹配**：点子库的目录叫 `02-正文`，会被漏掉 215 章。
     # 改成子串匹配，语料池从 265 文件扩到约 489。
+    #
+    # ⚠️ 必须排除备份目录（2026-12-05 实测踩到）：
+    # `蜀山.../正文.bak-20261205/` 也含「正文」子串，会被当成正文重复收进语料。
+    # 该备份是**未清洗括号**的旧版，收进来等于把括号清洗的效果抵消一半。
+    # 570 个文件里有 91 个是这种备份 —— 排除后才是真实语料池。
     return sorted(p for p in root.rglob("*.md")
-                  if any("正文" in part for part in p.parts) and is_narrative_name(p))
+                  if any("正文" in part for part in p.parts)
+                  and not any(".bak" in part for part in p.parts)
+                  and is_narrative_name(p))
 
 
 def main() -> int:

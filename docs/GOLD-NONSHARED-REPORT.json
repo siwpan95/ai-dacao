@@ -1,0 +1,12 @@
+{
+  "out": "D:\\projects\\repos\\ai-dacao\\eval\\gold.nonshared.jsonl",
+  "kept": 40,
+  "dropped_overlap": 2731,
+  "source_dist": {
+    "其他项目归档": 27,
+    "二十一世纪奇门遁甲": 9,
+    "horror-motif-lab": 4
+  },
+  "ngram": 8,
+  "note": "候选为跨文体非同源；需人工删除不合格行后 --finalize。"
+}

@@ -413,6 +413,10 @@ def scan(root: str, include_archived: bool = True) -> list[Doc]:
         parts = rel.split("/")
         if any(p in EXCLUDED_DIRS for p in parts[:-1]):
             continue
+        # 备份目录排除（2026-12-05）：`正文.bak-20261205` 是括号清洗的就地备份，
+        # 不是正文。不排除会被索引成 100 篇重复文档（1903 → 2003）。
+        if any(".bak" in p for p in parts[:-1]):
+            continue
 
         full = os.path.join(root, rel)
         try:

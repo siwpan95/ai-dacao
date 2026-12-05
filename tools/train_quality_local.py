@@ -45,6 +45,14 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def rel(p) -> str:
+    """写结果文件时用仓内相对路径，避免把本机盘符写进跨机 json。"""
+    try:
+        return Path(p).resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(p)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--peasy-src", default=None, help="peasy-ai 独立仓的 src 目录")
@@ -108,18 +116,18 @@ def main() -> int:
             meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
 
     report = {
-        "dataset": str(dataset),
+        "dataset": rel(dataset),
         "dataset_sha256": sha256(dataset),
-        "gold": str(gold_path),
+        "gold": rel(gold_path),
         "gold_sha256": sha256(gold_path),
         "gold_accuracy": accuracy,
         "gold_n": len(golds),
         "candidates": result["metrics"]["candidates"],
         "version": version,
         "promoted": promoted,
-        "model_dir": str(model_dir),
+        "model_dir": rel(model_dir),
         "seconds": round(time.time() - started, 2),
-        "peasy_src": str(peasy_src),
+        "peasy_src": rel(peasy_src) if str(peasy_src).startswith(str(ROOT)) else "<peasy-ai>/src",
         "seed": args.seed,
     }
     out = ROOT / "docs" / "QUALITY-MODEL-RESULT.json"
