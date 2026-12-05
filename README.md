@@ -1,7 +1,18 @@
 # AI大操练（ai-dacao）
 
-三合一整合工程：**唯一入口**，`write` / `paixu` / `peasy-ai` 作为子包，由 Cordis 配置树挂载。
-三个旧仓的远端已删除，历史以 bundle 形式留在本仓。
+训练 AI 的综合工程：`write`（内容）/ `paixu`（引擎）/ `methods`（方法论）分层，由 Cordis 配置树挂载。
+
+## 仓结构（2026-12-06 起）
+
+| 目录 | 是什么 | 在版本控制里 |
+|---|---|---|
+| `packages/methods/` | 方法论四包（模板/零件/母题/润色） | 本仓 |
+| `packages/paixu/` | 排版与资产引擎 | 本仓 |
+| **`packages/write/`** | **内容仓（正文/设定/审校）** | **submodule → [ai-dacao-write](https://gitee.com/siwpan98/ai-dacao-write)** |
+| `app/` `ports/` `adapters/` `contracts/` `stack/` | 核心代码与契约 | 本仓 |
+
+> 正文 141MB 已拆到独立仓，本仓归档约 **10MB**。旧仓 bundle 回退源移至
+> `../_archive-ai-dacao/bundles/`（仓外）。
 
 ## 快速开始
 
@@ -11,7 +22,7 @@
 
 ```bash
 # 代码侧工作（8 MB，实测）：改 stack / contracts / ports，跑契约与冒烟
-git clone --filter=blob:none --sparse --depth=1 https://gitee.com/siwpan98/ai-dacao
+git clone --filter=blob:none --sparse --depth=1 \n  --recurse-submodules https://gitee.com/siwpan98/ai-dacao
 cd ai-dacao
 git sparse-checkout set --skip-checks \
   stack tools contracts ports adapters app main.py pyproject.toml README.md CHANGELOG.md \
