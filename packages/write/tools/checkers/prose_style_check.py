@@ -195,10 +195,15 @@ def is_literal_usage(text: str, start: int, word: str) -> bool:
     目前只对「不禁」做严格判定。05 §1.2.1 禁的是心理标签用法
     （「他不禁感到一阵心悸」），而有的正文把它当「不 + 禁」的否定结构用，
     例如蜀山正文的「石头不禁」，与前后反复出现的「禁」字构成"不受禁令约束"
-    的语义呼应。只有同时满足下面两条才豁免：
-      1) 命中所在句被中文括号包住（Silent thought／旁白，不是叙述层的心理标签）；
-      2) 该句前后 160 字内另有 ≥2 个「禁」字，构成呼应。
-    条件不满足时照常报错，不放宽通用阈值。
+    的语义呼应。
+
+    **2026-12-05 修正（假阳性根因）**：原判据要求「命中行被中文括号包住」，
+    这是 2026-11-19 为「正文全是 `（…）` 括号体」写的格式代理条件。
+    2026-12-05 括号清洗（`strip_brackets_inplace.py`）把整章包裹去掉后，
+    该条件**永久不可能满足**，豁免彻底失效 → 「石头不禁。」被误报 ERROR。
+    改用语义判据：①「不禁」后不接心理/感知动词（那才是 AI 腔弱化副词）；
+    ② 前后 160 字内「禁」≥3 次，构成否定结构的语义呼应。
+    格式会被清洗，语义不会 —— 判据不该依赖可被清洗掉的特征。
     """
     line_start = text.rfind("\n", 0, start) + 1
     line_end = text.find("\n", start)
@@ -207,10 +212,16 @@ def is_literal_usage(text: str, start: int, word: str) -> bool:
     line = text[line_start:line_end]
 
     if word == "不禁":
-        if not (line.lstrip().startswith("（") and line.rstrip().endswith("）")):
+        # ① 后接心理/感知动词 = 典型 AI 腔弱化副词，不豁免
+        tail = text[start + len(word):start + len(word) + 3]
+        MENTAL_HEADS = ("感到", "觉得", "想到", "想起", "暗自", "心生", "一阵",
+                        "有些", "微微", "哑然", "莞尔", "苦笑", "轻叹", "皱眉",
+                        "颤", "抖", "栗", "自问", "喃喃", "感慨", "唏嘘")
+        if any(tail.startswith(head) for head in MENTAL_HEADS):
             return False
+        # ② 前后 160 字内「禁」≥3 次 = 「不 + 禁」否定结构的语义呼应
         window = text[max(0, start - 160):min(len(text), start + 160)]
-        return window.count("禁") >= 3  # 命中本身 1 次，需另有 ≥2 次呼应
+        return window.count("禁") >= 3
 
     # 2026-11-19 扩充（WARN 清零轮）：
     # 「整个」在本书是**数量对照**的半边（半个 vs 一整个），不是「整个世界」式套话；
