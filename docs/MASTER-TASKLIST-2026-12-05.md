@@ -181,6 +181,32 @@
 - [ ] **T6-4 补 lineage 三字段**
   新生成样本带 `seed_id`（哪本书哪一章）/ `gen_version` / `filter_verdict`。⏳ 待做。
 
+## P7 · 物理拆仓与知识库分离（2026-12-06 00:21 用户指令）
+
+> 用户指出：旧拆仓决策写于方法论尚未独立之前，前提已变。现在拆，方法论留在主仓。
+
+- [x] **T7-1 ai-dacao 拆仓：write → submodule**
+  `git subtree split` 拆出 25 个 commit / 92.5MB；新仓 [ai-dacao-write](https://gitee.com/siwpan98/ai-dacao-write) 已公开；
+  主仓 submodule 挂原路径 `packages/write`（训练管线/PKM 双根/门禁零改动）。
+  **归档 149MB → 9.7MB**；bundles 46MB 移至 `../_archive-ai-dacao/`。
+  验证：`status` docs 1910 / peasy available / cards 29、注册表 30 路径 PASS、内容侧闸门 PASS。
+  顺手修：全新 clone 无索引时 status 崩（返回空摘要+提示）、write 仓漏 `output/` 忽略规则（25MB 误入库，force push 清理）。
+
+- [x] **T7-2 建 allin-PKM 知识库仓（公开）**
+  https://gitee.com/siwpan98/allin-PKM —— 按数据集仓八件套：README / DATASHEET /
+  MANIFEST（8919 文件 · 30.3MB · 分册 sha256）/ LICENSE（MIT）/ LICENSE-DATA（分层）/
+  CITATION.cff / catalog（书目索引）/ scripts / readers。
+  胡适日记五册（4603 篇 / 237 万字）入库；**kanseki 27MB 与 noveldown 56MB 因许可不入公开仓**，
+  仅在 catalog 登记元数据。
+
+- [x] **T7-3 guji_puller 剥离重资产**
+  五册迁 allin-PKM；kanseki/library 与 noveldown/output 移至 `../_archive-guji_puller/`；
+  仓内只留抓取器（921 文件）。**归档 76.5MB → 5.7MB**。
+
+- [x] **T7-4 发版 v1.2.0**
+  Release 1412781：https://gitee.com/siwpan98/ai-dacao/releases/tag/v1.2.0
+  源码包 611 文件 / 3.58MB。
+
 ## P3 · 本次会话收尾
 
 - [x] **T3-1 README 口径同步**
@@ -217,4 +243,5 @@
 | 2026-12-06 00:05 | T5-1~T5-4 品类矩阵/好莱坞对照/母题偏斜/Coverage | cba3eaf |
 | 2026-12-06 00:18 | T6 大方向对齐 + 训练数据审计（脏文本 24.4%） | bfa8653 |
 | 2026-12-06 00:35 | v1.1.0 Release 发布（源码包 3.97MB） | dcd6d50 |
-| 2026-12-06 01:00 | T6-5 数据清单（real 48.1%，揭示同源偏差风险） | 本次提交 |
+| 2026-12-06 01:00 | T6-5 数据清单（real 48.1%，揭示同源偏差风险） | df36e6d |
+| 2026-12-06 02:45 | T7 拆仓 + allin-PKM + guji 剥离 + v1.2.0 | 本次提交 |
