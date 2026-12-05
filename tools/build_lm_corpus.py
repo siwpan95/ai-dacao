@@ -25,6 +25,7 @@ import argparse
 import hashlib
 import json
 import pathlib
+import re
 import sys
 
 import numpy as np
@@ -39,9 +40,33 @@ from textfilters import is_narrative_line, is_narrative_name  # noqa: E402
 DEFAULT_VOCAB = ROOT / "output" / "tokenizer" / "qwen2-1.5b-tokenizer.json"
 
 
+def strip_wrapping_brackets(line: str) -> str:
+    """去掉「整行被括号包裹」的排版，保留内容。
+
+    为什么必须做：蜀山正文 100% 是 `（他说。）（他写。）` 这种包裹格式，
+    占语料 70% 以上。不清洗的话模型会把「每句加括号」当成语言模式学进去 ——
+    实测采样全是 `（父了。）（她的。）（三笔。）`，可读性被格式噪音吃掉。
+
+    只处理**整行或整行连续包裹**的情况；行内正常括号（如「他（小声）说」）不动。
+    """
+    s = line.strip()
+    if not s.startswith("（") or not s.endswith("）"):
+        return line
+    parts = re.findall(r"（([^（）]*)）", s)
+    if not parts:
+        return line
+    # 严格校验：所有部分拼回来（含括号）必须正好等于原串，
+    # 否则说明中间夹杂了非括号内容（如「（他说）然后走了」），不能动
+    if sum(len(part) + 2 for part in parts) != len(s):
+        return line
+    return "".join(parts)
+
+
 def narrative_files(root: pathlib.Path) -> list[pathlib.Path]:
+    # `"正文" in p.parts` 是**精确匹配**：点子库的目录叫 `02-正文`，会被漏掉 215 章。
+    # 改成子串匹配，语料池从 265 文件扩到约 489。
     return sorted(p for p in root.rglob("*.md")
-                  if "正文" in p.parts and is_narrative_name(p))
+                  if any("正文" in part for part in p.parts) and is_narrative_name(p))
 
 
 def main() -> int:
@@ -49,7 +74,10 @@ def main() -> int:
     parser.add_argument("--root", default=str(ROOT / "packages" / "write"))
     parser.add_argument("--vocab", default=str(DEFAULT_VOCAB))
     parser.add_argument("--out", default=str(ROOT / "output" / "lm"))
+    parser.add_argument("--keep-brackets", action="store_true",
+                        help="保留原文的「整行括号包裹」排版（默认清洗掉）")
     args = parser.parse_args()
+    strip_brackets = not args.keep_brackets
 
     vocab_path = pathlib.Path(args.vocab)
     if not vocab_path.is_file():
@@ -80,6 +108,8 @@ def main() -> int:
             body = block.text
             if not body.strip():
                 continue
+            if strip_brackets:
+                body = strip_wrapping_brackets(body)
             block_ids = tokenizer.encode(body)
             if not block_ids:
                 continue
