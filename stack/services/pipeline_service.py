@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 
 from cordis import Service
+from stack.services.feedback_core import select_feedback
 from stack.services.lock import PipelineLock
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -289,6 +290,29 @@ class PipelineService(Service):
         return self._gate()
 
     def _stage_train(self, params: dict):
+        """训练 stage：**先消费飞轮刹车，再决定是否训练**（2026-12-06 复核 2.5）。
+
+        两道门（报告 262 行与 328 行是两个不同判据，不合并）：
+        1. 回滚门（rollback）：单轮冻结 eval 下降 → 不回滚权重，但**本轮不训练**，
+           保持现役权重（对应报告 262「下降即自动回滚权重」的保守实现：
+           `train_reviewer` 本身是增量训练，不训练即等于保留旧权重）；
+        2. 停训门（stop_training）：连续两轮下降 → 停训并回报原因，等人工改判据/缩数据。
+        """
+        gate_path = ROOT / "output" / "labels" / "flywheel_gate.json"
+        gate = {}
+        if gate_path.is_file():
+            try:
+                gate = json.loads(gate_path.read_text("utf-8"))
+            except (OSError, ValueError):
+                gate = {}
+        if gate.get("stop_training"):
+            return {"skipped": "飞轮停训门生效（连续两轮冻结 eval 下降）",
+                    "reason": gate.get("reason"), "gate": gate.get("history_tail")}
+        tail = gate.get("history_tail") or []
+        if len(tail) >= 2 and tail[-1].get("accuracy", 1) < tail[-2].get("accuracy", 1):
+            return {"skipped": "回滚门生效（本轮冻结 eval 下降）：保留现役权重不训练",
+                    "history_tail": tail}
+
         corpus = ROOT / "output" / "dacao-gen.txt"
         if not corpus.is_file():
             return {"skipped": "训练语料缺失"}
@@ -445,10 +469,10 @@ class PipelineService(Service):
             s = "".join(text.split()).lower()
             return not ({s[i:i + 8] for i in range(max(0, len(s) - 8 + 1))} & frozen_grams)
 
-        good = [r for r in rows if r.get("role") in ("accept", "top")
-                and float(r.get("p_good") or 0) >= 0.8 and _clean(str(r.get("text", "")))]
-        bad = [r for r in rows if r.get("role") in ("reject", "audit")
-               and float(r.get("p_good") or 0) <= 0.4 and _clean(str(r.get("text", "")))]
+        good_ids = {id(r) for r in select_feedback(rows, role="good")}
+        bad_ids = {id(r) for r in select_feedback(rows, role="bad")}
+        good = [r for r in rows if id(r) in good_ids and _clean(str(r.get("text", "")))]
+        bad = [r for r in rows if id(r) in bad_ids and _clean(str(r.get("text", "")))]
 
         # 1) 好样本 → quality.jsonl（兼容既有训练）
         target = ROOT / "output" / "labels" / "quality.jsonl"
