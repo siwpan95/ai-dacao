@@ -67,3 +67,4 @@ data/sft_rgs.manifest.json
 data/dse_export_manifest.json
 data/dse_scenes.jsonl
 data/dse_dialogue.jsonl
+data/dse_dialogue_topics.jsonl
