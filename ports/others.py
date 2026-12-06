@@ -39,3 +39,9 @@ class EvalPort(Protocol):
 class TracePort(Protocol):
     def span(self, name: str, kind: str = "step", **attrs: Any) -> Any:
         """开一个 span（上下文管理器）。"""
+
+
+@runtime_checkable
+class CorrectorPort(Protocol):
+    def correct(self, text: str) -> Dict[str, Any]:
+        """中文错别字审校：返回 corrected / changes / available（C1，2026-12-06）。"""
