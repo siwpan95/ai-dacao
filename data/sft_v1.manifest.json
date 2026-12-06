@@ -1,0 +1,16 @@
+{
+ "generated_at": "2026-12-06",
+ "rows": 1200,
+ "tasks": {
+  "revise": 600,
+  "classify": 600
+ },
+ "sources": {
+  "human_text": 602,
+  "bad_pool": 592
+ },
+ "dropped": {},
+ "policy": "只出 revise/classify，不造知识类；continue=0 因缺段落级语料（正文 submodule 未检出）；与 eval_frozen_v1 8-gram 门禁",
+ "note": "LIMA 式少量精选；数据不足时如实减少，不凑数",
+ "limitation": "本数据只覆盖「改写还原 + 质量判别」，不含叙事续写/创作——需要 packages/write/正文 检出后重跑"
+}
