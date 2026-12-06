@@ -120,3 +120,15 @@ cd packages/write && npm run check                       # 放行判定 PASS（�
   优先从 ModelScope 取快照目录，本仓不被训练的对象只有质量判定模型；
 - **可复现**：快照目录进 `DATA_LEDGER` 时带来源与版本（revision / 快照日期），换机按
   `TRAINING-GUIDE` §5 复现清单执行。
+
+## 九、本地缓存接入（1.3.0，2026-12-06）
+
+| 工具 | 作用 | 〔本机 @SIWPAN 时点实测〕 |
+|---|---|---|
+| `tools/model_cache.py --json` | HF/ModelScope 缓存台账（复用 peasy 探测，不重写） | HTDemucs 80MB 就绪 / Qwen 953MB 就绪 / PDF-Kit 17G **43 个 `.incomplete` 不就绪** |
+| `tools/extract_pdf_corpus.py` | PDF→语料 jsonl；残缺缓存降级 pymupdf，显式 pdfkit 被拒（exit 3） | 样本 32 页全部提取；来源标 `local_pdf`，不冒充模型产出 |
+| `tools/separate_audio.py` | HTDemucs 缓存探测 + 四轨分离 | 离线加载 1.7s / 1s 音频分离 9s，wav 落 `output/` |
+
+口径：来源只写 HF / ModelScope 二选一；权重 / 语料 / 分轨都不进 git；工具不写盘符
+（探测根走 `HF_HOME` / `MODELSCOPE_CACHE`，`--peasy-src` / `PEASY_SRC` 覆盖）。
+Qwen 缓存 tokenizer 经 `AI_DACAO_TOKENIZER` 在 paixu 链路加载并计数通过。

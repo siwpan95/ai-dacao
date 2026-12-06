@@ -5,6 +5,32 @@
 改造期的逐项流水（改前 → 改后、实测数字）在 `docs/CONSTRUCTION-LOG.md`，
 这里只记「对外可见的版本变化」。
 
+## [1.3.0] - 2026-12-06（本地缓存接入：台账 / PDF 语料 / 音频分离）
+
+### 新增
+
+- `tools/model_cache.py`：本地模型缓存台账（复用 peasy-ai `easy_ai.models.cache`，
+  `--peasy-src` / `PEASY_SRC` 覆盖），只读输出 repo / 类型 / 体积 / `ready`
+  / tokenizer 路径；来源只写 HF / ModelScope。
+- `tools/extract_pdf_corpus.py`：PDF → 语料 jsonl。默认 `pymupdf` 文本层后端；
+  `--check-cache` 探测 PDF-Extract-Kit 快照；残缺缓存（`*.incomplete`）下显式
+  请求 `pdfkit` 后端以退出码 3 拒绝，`ocr` 后端明确报未实现——不静默假装用了模型。
+- `tools/separate_audio.py`：HTDemucs 离线缓存探测 + 音频四轨分离（需 demucs /
+  torch / soundfile；输出落 `output/audio/`）。
+
+### 实测（〔本机 @SIWPAN 2026-12-06 时点〕）
+
+- 缓存台账：HTDemucs 80MB 就绪、Qwen2.5-0.5B 953MB 就绪（tokenizer 可用）、
+  PDF-Extract-Kit 16721MB / **43 个 `.incomplete` 残留 → 不就绪**；
+- Qwen 缓存 tokenizer 经 `AI_DACAO_TOKENIZER` 在 paixu 链路加载成功：
+  「中国的首都是北京。」→ 9 token，「hello world」→ 2 token；
+- PDF 样本 32 页全部提取到 `output/corpus/`（pymupdf 文本层，未用残缺模型）；
+- HTDemucs 离线加载 1.7s、1s 音频分离 9s，四轨 wav 落盘。
+
+### 边界
+
+- 17G 权重、语料输出、音频分轨全部不进 git；工具不写盘符，探测根走环境变量。
+
 ## [1.2.0] - 2026-12-06
 
 **物理拆仓**：内容与代码分离。方法论留在主仓，正文拆到独立仓。

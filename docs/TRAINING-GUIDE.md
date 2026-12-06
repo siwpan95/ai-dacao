@@ -72,6 +72,24 @@ python tools/eval_quality_gold.py --peasy-src <PEASY_SRC>
   hf 分支与 peasy 同算法，历史实测正文压缩率 0.887 token/字、英文 0.27/字；
 - 不设则 token 计数不启用（span 只验 AST）。
 
+**缓存直连**（1.3.0 起）：用 `tools/model_cache.py --json --tokenizer` 从本地缓存
+（HF / ModelScope）直接取就绪快照的 tokenizer 路径，不必手拼盘符：
+
+```bash
+export AI_DACAO_TOKENIZER="$(python tools/model_cache.py --peasy-src ../peasy-ai/src \
+  --json --tokenizer | python -c 'import json,sys;print(next(r["tokenizer"] for r in json.load(sys.stdin) if r.get("tokenizer")))')"
+```
+〔本机 @SIWPAN 2026-12-06 时点〕实测：Qwen2.5-0.5B 快照的 tokenizer 在 paixu
+链路加载成功，「中国的首都是北京。」9 token /「hello world」2 token。换机重跑。
+
+### 用法 B+：缓存里的其它模型（不是训练对象）
+
+- `tools/extract_pdf_corpus.py --check-cache` 探测 PDF-Extract-Kit；本机
+  〔@SIWPAN 2026-12-06〕17G 缓存含 43 个 `.incomplete`，**不就绪**，
+  工具自动降级 pymupdf 文本层，显式指定 pdfkit 会被拒绝（exit 3）；
+- `tools/separate_audio.py --check` 探测 HTDemucs（HF 来源，就绪）；
+  `--input <wav>` 走离线缓存做四轨分离，输出不进 git。
+
 ### 用法 B：本地推理底座（需可选依赖）
 
 - 推理消费不在本仓：装 `pip install 'peasy-ai[hf]'` 后由 peasy-ai 的

@@ -59,6 +59,9 @@ python main.py feedback --role good --limit 5  # 把 selected 的 top 标为质�
 python main.py route --text "待判定文本"
 python main.py eval            # 老质量门（venv 缺模块时会失败，见「边界与已知缺口」）
 python main.py ledger          # 数据台账
+python tools/model_cache.py --peasy-src ../peasy-ai/src --json  # 模型缓存台账（只读）
+python tools/extract_pdf_corpus.py --input <PDF> --out output/corpus/x.jsonl
+python tools/separate_audio.py --check   # HTDemucs 缓存探测（--input 才真分离）
 python main.py bench --data <dataset.jsonl> --pretrain <dir>
 ```
 
@@ -105,7 +108,10 @@ docs/ABILITY-TRACK.md        # 能力轨：调研依据、E1 负结果、E2/E3 �
 docs/PEASY_CONTRACT.md       # 与 peasy-ai 的契约边界（peasy.quality.v1）
 docs/GOLD-REVIEW.md          # 金标复核判据与操作
 docs/QUALITY-MODEL.md        # 本地质量模型：合成增强、金标 0.9062、复现命令
-docs/TRAINING-GUIDE.md       # 模型训练指南：两类模型、金标门、Qwen 快照用法
+docs/TRAINING-GUIDE.md       # 模型训练指南：两类模型、金标门、Qwen 快照与缓存直连
+tools/model_cache.py         # 本地 HF/ModelScope 缓存台账（只读，复用 peasy 探测）
+tools/extract_pdf_corpus.py  # PDF→语料（残缺缓存自动降级 pymupdf，不假装用模型）
+tools/separate_audio.py      # HTDemucs 离线缓存探测 + 四轨音频分离
 docs/QUALITY-MODEL-RESULT.json  # 机器可读评测结果
 docs/DATA_LEDGER.md          # 台账字段说明
 docs/archive/           # 历史文档（不维护，保留决策依据）
