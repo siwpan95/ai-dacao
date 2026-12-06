@@ -64,3 +64,6 @@ data/cordis_parse_manifest.json
 output/labels/preferences_dse.jsonl
 data/rgs_manifest.json
 data/sft_rgs.manifest.json
+data/dse_export_manifest.json
+data/dse_scenes.jsonl
+data/dse_dialogue.jsonl
