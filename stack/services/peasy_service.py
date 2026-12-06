@@ -315,21 +315,33 @@ class PeasyService(Service):
                 "template": row.get("template"), "path": result.get("path")}
 
     def add_feedback(self, role: str = "good", limit: int = 5) -> dict:
+        """CLI 入口（`python main.py feedback --role ...`）。
+
+        2026-12-06 复核修复：筛选与 label 统一走 `feedback_core.select_feedback`——
+        `--role bad` 现在收的是**真负样本**（reject/negative 或低分 audit），
+        不再把 top/audit 好样本标成 bad。
+        """
         from stack import selected_io
+        from .feedback_core import label_of, select_feedback
 
         rows = selected_io.load(ROOT / "output" / "pipeline")
         if not rows:
             return {"added": 0, "error": "没有 selected 记录"}
-        rows.sort(key=lambda row: -row.get("p_good", 0))
-        chosen = [row for row in rows if row.get("role") in ("top", "audit")][:limit]
+        chosen = select_feedback(rows, role=role, limit=limit)
+        if not chosen:
+            return {"added": 0, "role": role,
+                    "reason": f"没有符合 {role} 判据的样本（good: accept/top 且 p_good>=0.8；bad: reject/negative 或低分 audit 且 p_good<=0.4）"}
         target = ROOT / "output" / "labels" / "quality.jsonl"
         target.parent.mkdir(parents=True, exist_ok=True)
         from contracts import guard
 
+        label = label_of(role)
         with target.open("a", encoding="utf-8") as handle:
             for row in chosen:
-                record = {"text": row["text"], "label": "good" if role == "good" else "bad",
-                          "source": "human_feedback"}
+                record = {"text": row["text"], "label": label,
+                          "source": "human_feedback",
+                          "p_good": row.get("p_good"),
+                          "role": row.get("role")}
                 guard("label", record)
                 handle.write(json.dumps(record, ensure_ascii=False) + "\n")
-        return {"added": len(chosen), "path": str(target)}
+        return {"added": len(chosen), "role": role, "label": label, "path": str(target)}
