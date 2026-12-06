@@ -51,3 +51,9 @@ data/sft_v2.manifest.json
 
 # roleplayer 偏好对（可从存档重生成）
 output/labels/preferences_roleplayer*
+
+# skyrim/roleplayer 偏好与动作流水（可重生成）
+output/labels/preferences_skyrim*
+output/labels/preferences_dpo_v2.jsonl
+data/roleplayer_actions.jsonl
+data/roleplayer_manifest.json
