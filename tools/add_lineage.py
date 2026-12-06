@@ -83,7 +83,12 @@ def main() -> int:
     counts = Counter(r["source"] for r in out)
     total = max(1, len(out))
     synthetic = counts.get("machine", 0) + counts.get("degraded", 0)
-    missing = [k for k in REQUIRED if not all(k in r for r in out)]
+    # 字段完整性：seed_id/gen_model/gen_version/filter_verdicts 嵌在 lineage 子对象里，
+    # sha256/split 在顶层——两处都要查，否则会误报「缺字段」（2026-12-06 修复）。
+    nested = ("seed_id", "gen_model", "gen_version", "filter_verdicts")
+    top = ("sha256", "split")
+    missing = [k for k in top if not all(k in r for r in out)]
+    missing += [f"lineage.{k}" for k in nested if not all(k in r.get("lineage", {}) for r in out)]
     audit = {
         "source_file": "data/train.jsonl",
         "rows_in": len(rows), "rows_out": len(out),
