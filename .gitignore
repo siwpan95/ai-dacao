@@ -33,3 +33,10 @@ bundles/
 
 # P0-1 人工标注工作稿（不入库，成品 freeze_eval.py 输出入库）
 eval/annotation/
+
+# 阶段3 生成物（可重建，不入库）
+output/labels/preferences.jsonl
+output/labels/eval_history.jsonl
+output/labels/flywheel_gate.json
+data/train.lineage.jsonl
+data/lineage_audit.json

@@ -36,6 +36,12 @@ def digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
+def _grams(text: str, n: int = 8) -> set[str]:
+    """8-gram 集合（去空白、小写）——与 eval_frozen_v1 污染检查同口径。"""
+    s = "".join(str(text).split()).lower()
+    return {s[i:i + n] for i in range(max(0, len(s) - n + 1))}
+
+
 def degrade(text: str) -> str:
     parts = [p for p in re.split(r"(?<=[。！？])", text) if p.strip()]
     random.Random(len(text)).shuffle(parts)
@@ -90,13 +96,46 @@ def main() -> int:
     machine = machine[:GENERATED_TARGET]
     rows, seen = [], set()
     gold_hashes = {digest(json.loads(line)["text"]) for line in GOLD.read_text("utf-8").splitlines() if line.strip()} if GOLD.is_file() else set()
+    # P0-2（2026-12-06）：与冻结 eval 做 8-gram 污染检查（阈值 0，命中即剔除并记账）。
+    # 口径来自生产去重实践：n-gram 污染门禁须独立于普通去重，保护评测可信度。
+    frozen = ROOT / "eval" / "eval_frozen_v1.jsonl"
+    frozen_grams, frozen_hashes = set(), set()
+    if frozen.is_file():
+        for line in frozen.read_text("utf-8").splitlines():
+            if not line.strip():
+                continue
+            item = json.loads(line)
+            text = str(item.get("text", ""))
+            frozen_hashes.add(digest(text))
+            frozen_grams |= _grams(text)
+    drop_log = []
 
     def add(text, label, source):
         key = digest(text)
         if key in seen or key in gold_hashes:
             return
+        if key in frozen_hashes:
+            drop_log.append({"sha256": key, "reason": "exact_leak_from_eval_frozen_v1", "source": source})
+            return
+        hit = _grams(text) & frozen_grams
+        if hit:
+            drop_log.append({"sha256": key, "reason": f"8gram_overlap({len(hit)})", "source": source})
+            return
         seen.add(key)
-        rows.append({"text": text, "label": label, "source": source, "split": split_of(text), "sha256": key})
+        rows.append({
+            "text": text,
+            "label": label,
+            "source": source,
+            "split": split_of(text),
+            "sha256": key,
+            # P0-2 lineage 强制字段：谁生的 / 哪版 / 过了哪版过滤
+            "lineage": {
+                "seed_id": f"{source}:{key[:12]}",
+                "gen_model": "human" if source in ("human", "degraded") else source,
+                "gen_version": "build_dataset-2026-12-06",
+                "filter_verdicts": [f"source={source}", "gold_overlap=0", "frozen_eval_overlap=0"],
+            },
+        })
 
     for text in human:
         add(text, "good", "human")
@@ -117,10 +156,33 @@ def main() -> int:
     target.parent.mkdir(exist_ok=True)
     target.write_text("\n".join(json.dumps(row, ensure_ascii=False) for row in rows), encoding="utf-8")
     counts = {split: sum(row["split"] == split for row in rows) for split in ("train", "val", "test")}
+    sources = {source: sum(row["source"] == source for row in rows)
+               for source in ("human", "degraded", "machine", "feedback")}
+    # P0-2：合成占比上限（≤50%，保留全部人类数据）——超限视为违规，写入 manifest 供审计
+    total = max(1, len(rows))
+    synthetic = sources.get("machine", 0) + sources.get("degraded", 0)
+    synthetic_ratio = round(synthetic / total, 4)
     manifest = {"generated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "counts": counts,
                 "sha256": hashlib.sha256(target.read_bytes()).hexdigest()[:16],
-                "sources": {source: sum(row["source"] == source for row in rows)
-                            for source in ("human", "degraded", "machine", "feedback")}}
+                "sources": sources,
+                "lineage": {
+                    "required_fields": ["seed_id", "gen_model", "gen_version", "filter_verdicts"],
+                    "complete": all(all(k in row.get("lineage", {}) for k in
+                                        ("seed_id", "gen_model", "gen_version", "filter_verdicts"))
+                                    for row in rows),
+                    "dropped_by_frozen_eval": drop_log,
+                },
+                "mix": {
+                    "real": sources.get("human", 0),
+                    "synthetic": synthetic,
+                    "synthetic_ratio": synthetic_ratio,
+                    "cap": 0.5,
+                    "within_cap": synthetic_ratio <= 0.5,
+                }}
+    if not manifest["lineage"]["complete"]:
+        raise SystemExit("P0-2 违规：存在缺 lineage 字段的样本")
+    if not manifest["mix"]["within_cap"]:
+        raise SystemExit(f"P0-2 违规：合成占比 {synthetic_ratio:.1%} 超过上限 50%")
     (ROOT / "data" / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
     # 写完立刻校验：数据集是所有下游指标的源头，坏一行会让整个评测失真。
     import sys as _sys

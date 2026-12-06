@@ -156,7 +156,39 @@ class PipelineService(Service):
         if result.returncode != 0:
             detail = (result.stderr or result.stdout or "").strip().splitlines()[-2:]
             raise RuntimeError(f"gold eval failed(rc={result.returncode}): {' / '.join(detail)}")
-        return json.loads(result.stdout.strip().splitlines()[-1])
+        payload = json.loads(result.stdout.strip().splitlines()[-1])
+        self._record_eval_history(payload)
+        return payload
+
+    def _record_eval_history(self, payload: dict) -> None:
+        """阶段 3：记录冻结 eval 历史；连续两轮下降 → 写飞轮刹车（stop_training）。
+
+        口径（承接报告阶段 3 与「飞轮反转」风险条）：连续两轮冻结 eval 下降时，
+        正确动作是停训、改判据、缩小数据，而不是加大训练量。
+        """
+        history_path = ROOT / "output" / "labels" / "eval_history.jsonl"
+        history_path.parent.mkdir(parents=True, exist_ok=True)
+        accuracy = payload.get("accuracy")
+        if accuracy is None:
+            return
+        record = {"at": time.strftime("%Y-%m-%d %H:%M:%S"), "accuracy": float(accuracy),
+                  "eval_set": payload.get("eval_set") or "gold"}
+        with history_path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+        rows = []
+        for line in history_path.read_text("utf-8").splitlines():
+            if line.strip():
+                try:
+                    rows.append(json.loads(line))
+                except json.JSONDecodeError:
+                    continue
+        tail = rows[-3:]
+        gate = {"checked_at": record["at"], "history_tail": tail, "stop_training": False}
+        if len(tail) >= 3 and tail[-1]["accuracy"] < tail[-2]["accuracy"] < tail[-3]["accuracy"]:
+            gate["stop_training"] = True
+            gate["reason"] = "连续两轮冻结 eval 下降：停训、改判据、缩小数据（不得加大训练量）"
+        gate_path = ROOT / "output" / "labels" / "flywheel_gate.json"
+        gate_path.write_text(json.dumps(gate, ensure_ascii=False, indent=1), encoding="utf-8")
 
     def _gate(self) -> dict:
         result = self.ctx.write.full_check()
@@ -374,22 +406,51 @@ class PipelineService(Service):
         return {"accepted": len(accepted), "added": added, "target": str(target)}
 
     def _stage_feedback(self, params: dict):
-        """把**高置信**的 accept 写成质量正样本，供下一轮训练使用。
+        """阶段 3（2026-12-06）：好样本 + 被 reject 的差样本 → 偏好对，并过冻结 eval 门禁。
 
-        只收 `p_good >= 0.8` 且最多 5 条：生成器的词库是段子域，
-        全量回流会把训练集拉向段子分布，污染金标意义。
-        去重按文本 sha256，与 `peasy_service.add_feedback` 共用同一份标签文件。
+        改造要点（承接《AI能力缺口评估与改造路线》阶段 3）：
+        1. **正负都收**：accept/top（p_good≥0.8）为 chosen，reject（p_good≤0.4）为 rejected，
+           同 seed 配对成偏好对写 `output/labels/preferences.jsonl`（供 DPO）；
+        2. **冻结 eval 门禁**：候选文本与 `eval/eval_frozen_v1` 做 8-gram 检查，命中即剔除；
+        3. **飞轮反转刹车**：连续两轮冻结 eval 下降 → `stop_training=true`，写
+           `output/labels/flywheel_gate.json`，下一轮 pipeline 自动跳过 train stage；
+        4. 好样本仍写 quality.jsonl（兼容既有训练路径），但不再限制 5 条。
         """
         from stack import selected_io
 
         rows = selected_io.load(self.out)
         if not rows:
             return {"skipped": "没有 selected 记录"}
-        picked = [row for row in rows
-                  if row.get("role") in ("accept", "top") and float(row.get("p_good") or 0) >= 0.8][:5]
-        if not picked:
-            return {"added": 0, "reason": "没有 p_good >= 0.8 的 accept"}
 
+        # 飞轮反转刹车：连续两轮下降则停训
+        gate_path = ROOT / "output" / "labels" / "flywheel_gate.json"
+        if gate_path.is_file():
+            try:
+                gate = json.loads(gate_path.read_text("utf-8"))
+            except (OSError, ValueError):
+                gate = {}
+            if gate.get("stop_training"):
+                return {"skipped": "飞轮门禁：连续两轮冻结 eval 下降，已停训",
+                        "gate": gate}
+
+        frozen_grams: set[str] = set()
+        frozen = ROOT / "eval" / "eval_frozen_v1.jsonl"
+        if frozen.is_file():
+            for line in frozen.read_text("utf-8").splitlines():
+                if line.strip():
+                    s = "".join(str(json.loads(line).get("text", "")).split()).lower()
+                    frozen_grams |= {s[i:i + 8] for i in range(max(0, len(s) - 8 + 1))}
+
+        def _clean(text: str) -> bool:
+            s = "".join(text.split()).lower()
+            return not ({s[i:i + 8] for i in range(max(0, len(s) - 8 + 1))} & frozen_grams)
+
+        good = [r for r in rows if r.get("role") in ("accept", "top")
+                and float(r.get("p_good") or 0) >= 0.8 and _clean(str(r.get("text", "")))]
+        bad = [r for r in rows if r.get("role") in ("reject", "audit")
+               and float(r.get("p_good") or 0) <= 0.4 and _clean(str(r.get("text", "")))]
+
+        # 1) 好样本 → quality.jsonl（兼容既有训练）
         target = ROOT / "output" / "labels" / "quality.jsonl"
         target.parent.mkdir(parents=True, exist_ok=True)
         seen = set()
@@ -402,7 +463,7 @@ class PipelineService(Service):
 
         added = 0
         with target.open("a", encoding="utf-8") as handle:
-            for row in picked:
+            for row in good:
                 key = hashlib.sha256(row["text"].encode()).hexdigest()[:16]
                 if key in seen:
                     continue
@@ -412,7 +473,39 @@ class PipelineService(Service):
                 handle.write(json.dumps(record, ensure_ascii=False) + "\n")
                 seen.add(key)
                 added += 1
-        return {"added": added, "candidates": len(picked)}
+
+        # 2) 偏好对 → preferences.jsonl（供 DPO）
+        pref_path = ROOT / "output" / "labels" / "preferences.jsonl"
+        pairs = 0
+        if good and bad:
+            bad_pool = sorted(bad, key=lambda r: float(r.get("p_good") or 0))[:max(1, len(bad) // 2)]
+            seen_pairs = set()
+            if pref_path.is_file():
+                for line in pref_path.read_text("utf-8").splitlines():
+                    if line.strip():
+                        item = json.loads(line)
+                        seen_pairs.add((hashlib.sha256(str(item.get("chosen", "")).encode()).hexdigest()[:16],
+                                        hashlib.sha256(str(item.get("rejected", "")).encode()).hexdigest()[:16]))
+            with pref_path.open("a", encoding="utf-8") as handle:
+                for index, chosen in enumerate(good):
+                    rejected = bad_pool[index % len(bad_pool)]
+                    pair_key = (hashlib.sha256(chosen["text"].encode()).hexdigest()[:16],
+                                hashlib.sha256(rejected["text"].encode()).hexdigest()[:16])
+                    if pair_key in seen_pairs or chosen["text"] == rejected["text"]:
+                        continue
+                    record = {
+                        "prompt": str(chosen.get("seed") or chosen.get("template") or ""),
+                        "chosen": chosen["text"],
+                        "rejected": rejected["text"],
+                        "reason": f"accept(p_good={chosen.get('p_good')}) vs reject(p_good={rejected.get('p_good')})",
+                        "at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                    }
+                    handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+                    seen_pairs.add(pair_key)
+                    pairs += 1
+
+        return {"accepted": len(good), "added": added, "preference_pairs": pairs,
+                "rejected_pool": len(bad), "frozen_eval_filtered": True}
 
     def _stage_evolve(self, params: dict):
         return self.ctx.evolve.step()
