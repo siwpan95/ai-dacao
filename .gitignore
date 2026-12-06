@@ -62,4 +62,5 @@ data/roleplayer_manifest.json
 data/corpus/cordis_play.log
 data/cordis_parse_manifest.json
 output/labels/preferences_dse.jsonl
-output/labels/preferences_real.jsonl
+data/rgs_manifest.json
+data/sft_rgs.manifest.json
