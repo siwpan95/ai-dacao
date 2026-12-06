@@ -105,6 +105,7 @@ docs/ABILITY-TRACK.md        # 能力轨：调研依据、E1 负结果、E2/E3 �
 docs/PEASY_CONTRACT.md       # 与 peasy-ai 的契约边界（peasy.quality.v1）
 docs/GOLD-REVIEW.md          # 金标复核判据与操作
 docs/QUALITY-MODEL.md        # 本地质量模型：合成增强、金标 0.9062、复现命令
+docs/TRAINING-GUIDE.md       # 模型训练指南：两类模型、金标门、Qwen 快照用法
 docs/QUALITY-MODEL-RESULT.json  # 机器可读评测结果
 docs/DATA_LEDGER.md          # 台账字段说明
 docs/archive/           # 历史文档（不维护，保留决策依据）
