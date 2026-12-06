@@ -154,16 +154,42 @@ def main() -> int:
     random.Random(2).shuffle(rows)
     target = ROOT / "data" / "train.jsonl"
     target.parent.mkdir(exist_ok=True)
-    target.write_text("\n".join(json.dumps(row, ensure_ascii=False) for row in rows), encoding="utf-8")
+
     counts = {split: sum(row["split"] == split for row in rows) for split in ("train", "val", "test")}
     sources = {source: sum(row["source"] == source for row in rows)
                for source in ("human", "degraded", "machine", "feedback")}
-    # P0-2：合成占比上限（≤50%，保留全部人类数据）——超限视为违规，写入 manifest 供审计
     total = max(1, len(rows))
     synthetic = sources.get("machine", 0) + sources.get("degraded", 0)
     synthetic_ratio = round(synthetic / total, 4)
+
+    # ---- 回流口径（2026-12-06 复核 2.2）----
+    # feedback（人审回流）只进 real 侧，且有独立上限 30%：
+    #   * 不占 synthetic 配额 → 飞轮回流使分母变大、synthetic 比例下降，不会第一轮就撞 50% 门；
+    #   * 独立上限防「回流淹没原始人类数据」；
+    #   * synthetic 的绝对数由 GENERATED_TARGET/DEGRADED_TARGET 固定，不随回流扩张。
+    real = sources.get("human", 0) + sources.get("feedback", 0)
+    feedback_ratio = round(sources.get("feedback", 0) / total, 4)
+    FEEDBACK_CAP = 0.30
+
+    # ---- 绝对数硬断言（复核 2.3）----
+    # 事故根因是 human 池为空而比例门仍可通过；比例门挡不住源缺失，必须校验绝对数。
+    abs_errors = []
+    if sources.get("human", 0) <= 0:
+        abs_errors.append("human 池为空（packages/write/正文 是否已 `git submodule update --init`？）")
+    if sources.get("human", 0) < GOOD_TARGET * 0.5:
+        abs_errors.append(f"human={sources.get('human', 0)} 低于目标 {GOOD_TARGET} 的一半")
+    if synthetic < (GENERATED_TARGET + DEGRADED_TARGET) * 0.5:
+        abs_errors.append(f"synthetic={synthetic} 低于目标 {GENERATED_TARGET + DEGRADED_TARGET} 的一半")
+    if len(rows) < (GOOD_TARGET + GENERATED_TARGET + DEGRADED_TARGET) * 0.5:
+        abs_errors.append(f"总行数 {len(rows)} 低于目标规模的一半")
+    if abs_errors:
+        # 写盘前失败：不覆盖既有数据集（2026-12-06 事故教训）
+        raise SystemExit("P0-2 绝对数门禁失败（未写盘）：\n  - " + "\n  - ".join(abs_errors))
+
     manifest = {"generated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "counts": counts,
-                "sha256": hashlib.sha256(target.read_bytes()).hexdigest()[:16],
+                "sha256": hashlib.sha256(
+                    "\n".join(json.dumps(row, ensure_ascii=False) for row in rows).encode("utf-8")
+                ).hexdigest()[:16],
                 "sources": sources,
                 "lineage": {
                     "required_fields": ["seed_id", "gen_model", "gen_version", "filter_verdicts"],
@@ -173,16 +199,29 @@ def main() -> int:
                     "dropped_by_frozen_eval": drop_log,
                 },
                 "mix": {
-                    "real": sources.get("human", 0),
+                    "real": real,
                     "synthetic": synthetic,
                     "synthetic_ratio": synthetic_ratio,
                     "cap": 0.5,
                     "within_cap": synthetic_ratio <= 0.5,
+                    "feedback": sources.get("feedback", 0),
+                    "feedback_ratio": feedback_ratio,
+                    "feedback_cap": FEEDBACK_CAP,
+                    "feedback_within_cap": feedback_ratio <= FEEDBACK_CAP,
+                    "policy": "回流(feedback)只计 real 侧且有 30% 独立上限；不占 synthetic 配额；"
+                              "synthetic 绝对数由 GENERATED_TARGET/DEGRADED_TARGET 固定",
+                    "absolute_targets": {"good": GOOD_TARGET, "generated": GENERATED_TARGET,
+                                         "degraded": DEGRADED_TARGET},
                 }}
     if not manifest["lineage"]["complete"]:
-        raise SystemExit("P0-2 违规：存在缺 lineage 字段的样本")
+        raise SystemExit("P0-2 违规（未写盘）：存在缺 lineage 字段的样本")
     if not manifest["mix"]["within_cap"]:
-        raise SystemExit(f"P0-2 违规：合成占比 {synthetic_ratio:.1%} 超过上限 50%")
+        raise SystemExit(f"P0-2 违规（未写盘）：合成占比 {synthetic_ratio:.1%} 超过上限 50%")
+    if not manifest["mix"]["feedback_within_cap"]:
+        raise SystemExit(f"P0-2 违规（未写盘）：回流占比 {feedback_ratio:.1%} 超过上限 30%")
+
+    # 全部门禁通过后才落盘
+    target.write_text("\n".join(json.dumps(row, ensure_ascii=False) for row in rows), encoding="utf-8")
     (ROOT / "data" / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
     # 写完立刻校验：数据集是所有下游指标的源头，坏一行会让整个评测失真。
     import sys as _sys
