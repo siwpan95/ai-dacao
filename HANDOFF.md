@@ -107,3 +107,16 @@ cd packages/write && npm run check                       # 放行判定 PASS（�
 2. 若没有 GPU：本机继续做**数据质量**（ROI 最高，已验证 +9.6pp），别碰长训练。
 3. 若有 GPU：按 `TRAINING-CAPACITY.md` 的外推表选配置，P0 优先于「更大模型」。
 4. 方法论侧：`packages/methods/` 已有统一注册表（`METHODS.md`），新增资产先登记再落地。
+
+## 八、ModelScope 纳入 AI 开发进度（2026-12-06）
+
+**ModelScope（魔搭社区，`modelscope.cn`）纳入模型/数据来源清单**——阿里系 AI 开源社区，
+模型 / 数据集 / 创空间资源丰富，国内下载比 HF 稳。
+
+对本仓的接入口径（口径不变的三条）：
+
+- **来源标注**：训练链路的数据与权重来源记录时写「HF / ModelScope」二选一，不混写；
+- **Qwen 等大模型仍是资源**（词表 / 参照 / 语料源，见 `docs/TRAINING-GUIDE.md` §4）——
+  优先从 ModelScope 取快照目录，本仓不被训练的对象只有质量判定模型；
+- **可复现**：快照目录进 `DATA_LEDGER` 时带来源与版本（revision / 快照日期），换机按
+  `TRAINING-GUIDE` §5 复现清单执行。
