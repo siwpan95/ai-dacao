@@ -48,3 +48,6 @@ data/sft_continue_aux.manifest.json
 data/corpus/
 data/sft_continue_prose.manifest.json
 data/sft_v2.manifest.json
+
+# roleplayer 偏好对（可从存档重生成）
+output/labels/preferences_roleplayer*
