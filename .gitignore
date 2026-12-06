@@ -40,3 +40,6 @@ output/labels/eval_history.jsonl
 output/labels/flywheel_gate.json
 data/train.lineage.jsonl
 data/lineage_audit.json
+
+# 辅助域语料（文史域，独立文件，是否入库由人决定）
+data/sft_continue_aux.manifest.json
