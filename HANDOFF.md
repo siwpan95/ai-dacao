@@ -132,3 +132,17 @@ cd packages/write && npm run check                       # 放行判定 PASS（�
 口径：来源只写 HF / ModelScope 二选一；权重 / 语料 / 分轨都不进 git；工具不写盘符
 （探测根走 `HF_HOME` / `MODELSCOPE_CACHE`，`--peasy-src` / `PEASY_SRC` 覆盖）。
 Qwen 缓存 tokenizer 经 `AI_DACAO_TOKENIZER` 在 paixu 链路加载并计数通过。
+
+## 十、外部调用已训练模型（1.4.0，2026-12-06）
+
+`tools/model_cli.py` 是仓内模型的外部入口（子进程直调、只读、单行 JSON）：
+
+| 子命令 | 模型 | 外部用法 | 口径 |
+|---|---|---|---|
+| `manifest` / `classify` / `route` | quality 质量判定（判别式，金标门晋级） | `--text` / stdin 逐行 / `--jsonl`（保留 id） | 真实可用；manifest 读磁盘完整清单（metrics 不丢） |
+| `generate` | `output/lm/` 0.5M smoke | `--prompt` / `--tokens`；委托 `tools/sample_lm.py` | **强制 `status=smoke` / `production_ready=false`**；禁当对外服务 |
+
+模型目录：`AI_DACAO_QUALITY_MODEL_DIR`（默认 `output/models/peasy`）；peasy 实现：
+`--peasy-src` / `PEASY_SRC` / 同级仓；都不写盘符。契约测试
+`tools/test_model_cli.py` 6 项全过〔本机 @SIWPAN 2026-12-06〕。
+**别把两个模型混成一个"AI"**——一个是判别器，一个是 0.5M 流程验证底座。

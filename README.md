@@ -65,6 +65,26 @@ python tools/separate_audio.py --check   # HTDemucs 缓存探测（--input 才�
 python main.py bench --data <dataset.jsonl> --pretrain <dir>
 ```
 
+### 外部调用已训练模型（`tools/model_cli.py`）
+
+不启服务、不装 Cordis 装配，子进程直接调用，输出为**单行 JSON**（稳定协议）：
+
+```bash
+# 质量判定模型（判别式，金标门晋级）—— 真实可用
+python tools/model_cli.py manifest
+python tools/model_cli.py classify --text "这段写得通顺、标点完整。"
+printf '%s\n' '第一段' '第二段' | python tools/model_cli.py route
+printf '%s\n' '{"id":"外部-42","text":"文字结构完整。"}' \
+  | python tools/model_cli.py classify --jsonl
+
+# 0.5M LM smoke（CPU 流程验证产物，禁止当生成质量结论）
+python tools/model_cli.py generate --prompt "他推开门" --tokens 20
+```
+
+`generate` 的每条输出都强制带 `status:"smoke"` 与 `production_ready:false`；
+模型目录走 `AI_DACAO_QUALITY_MODEL_DIR`（默认 `output/models/peasy`），
+不写盘符。契约测试：`python -m pytest tools/test_model_cli.py -q`（6 项）。
+
 `status` 的验收标准是**四行都打印且 peasy.available=True**，不是「没报错」。
 旧快照（2026-12-04 的具体条数/耗时）已不可复现，故不再抄数字；当时形如：
 

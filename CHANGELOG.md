@@ -5,6 +5,27 @@
 改造期的逐项流水（改前 → 改后、实测数字）在 `docs/CONSTRUCTION-LOG.md`，
 这里只记「对外可见的版本变化」。
 
+## [1.4.0] - 2026-12-06（已训练模型的外部 CLI 接入口）
+
+### 新增
+
+- `tools/model_cli.py`：外部进程可直接调用的模型命令行入口，只读、不改权重。
+  - quality 模型：`classify` / `route` / `manifest`，支持 `--text` 单条、stdin 逐行、
+    `--jsonl`（每行 `{"id":...,"text":...}`，保留外部 id）；结构化输出一律单行 JSON；
+  - 模型目录走 `app.paths.quality_model_dir()` / `AI_DACAO_QUALITY_MODEL_DIR`，
+    peasy 实现走 `--peasy-src` / `PEASY_SRC` / 同级仓，**不烤盘符**；
+  - `manifest` 优先读磁盘 `manifest.json`（含 metrics/dataset_sha256），避免
+    `QualityService.manifest()` 从 meta.json 构造时丢指标；
+  - LM：`generate` 子命令委托 `tools/sample_lm.py`（词表哈希断言与 id 映射不重写），
+    输出强制带 `status=smoke` / `production_ready=false` / 警告文案。
+- `tools/test_model_cli.py`：6 项子进程契约测试（JSON 协议、批量、id 保留、
+  非法 JSONL 报错、manifest 指标、smoke 标注），全部通过。
+
+### 边界
+
+- quality 是**判别式质量模型**，不是对话模型；LM 是 0.5M 流程验证产物，
+  未过金标门，禁止当生成质量结论或对外服务。两类在 CLI 层分开，不混成一个模型。
+
 ## [1.3.0] - 2026-12-06（本地缓存接入：台账 / PDF 语料 / 音频分离）
 
 ### 新增
