@@ -76,6 +76,8 @@ def main() -> int:
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--record", action="store_true")
     ap.add_argument("--accuracy", type=float, default=None, help="本次准确率（不传则读 last_eval.json）")
+    ap.add_argument("--force-reset", action="store_true", help="允许下调基线（棘轮例外，须配 --reason）")
+    ap.add_argument("--reason", default="", help="下调基线的理由（写入审计字段）")
     args = ap.parse_args()
 
     if not (args.check or args.record):
@@ -94,18 +96,38 @@ def main() -> int:
 
     if args.record:
         # 三纪律之三：必须人显式触发；把签名与指标一起写入，便于事后追责
+        # 范式补充（govrule 基线棘轮）：基线**只允许单调不降**——想降必须 --force-reset 写理由，
+        # 否则「模型变差→顺手调低基线」会把门禁变成橡皮图章。
+        previous = json.loads(BASELINE.read_text("utf-8")) if BASELINE.is_file() else None
+        new_acc = current.get("accuracy")
+        if (
+            previous is not None and not args.force_reset
+            and previous.get("accuracy") is not None and new_acc is not None
+            and float(new_acc) < float(previous["accuracy"]) - TOLERANCE["overall"]
+        ):
+            print(
+                f"⛔ 棘轮拒绝：新基线 {new_acc:.4f} 低于旧基线 {previous['accuracy']:.4f}。\n"
+                f"   基线只能升不能降；确需下调请加 --force-reset --reason \"...\"（会写入审计字段）。",
+                file=sys.stderr)
+            return 3
         baseline = {
             "recorded_at": "2026-12-06",
             "recorded_by": "human-explicit",
             "frozen_eval": sig,
-            "accuracy": current.get("accuracy"),
+            "accuracy": new_acc,
             "by_label": current.get("by_label") or {},
             "by_source": current.get("by_source") or {},
             "tolerance": TOLERANCE,
+            "ratchet": {
+                "previous_accuracy": (previous or {}).get("accuracy"),
+                "forced_reset": bool(args.force_reset),
+                "reset_reason": args.reason or "",
+            },
         }
         BASELINE.write_text(json.dumps(baseline, ensure_ascii=False, indent=1), encoding="utf-8")
         print("⚠ 已写基线（--record 由人显式触发）。请确认这不是「让期望值跟着实现走」。")
-        print(json.dumps({"frozen_eval": sig, "accuracy": baseline["accuracy"]}, ensure_ascii=False))
+        print(json.dumps({"frozen_eval": sig, "accuracy": baseline["accuracy"],
+                          "ratchet": baseline["ratchet"]}, ensure_ascii=False))
         return 0
 
     if not BASELINE.is_file():
