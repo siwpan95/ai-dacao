@@ -1,0 +1,73 @@
+{
+  "frozen_at": "2026-12-06",
+  "source": "eval/gold-graded.jsonl",
+  "excluded_v3": "eval/gold.v3.jsonl (homogeneous, uncalibrated)",
+  "kept": 16,
+  "dropped": [
+    {
+      "id": "g009",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g010",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g011",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g012",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g013",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g014",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g015",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g016",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g025",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g026",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g027",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g028",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g029",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g030",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g031",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g032",
+      "reason": "not_handwritten"
+    }
+  ],
+  "note": "v3 的 0.9398 是同源构造集准确率，不可外推；本冻结集是最小可证伪基线，非标注完成态。"
+}

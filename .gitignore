@@ -30,3 +30,6 @@ eval/gold.nonshared.final.jsonl
 
 # 旧仓 git bundle 回退源（46MB），2026-12-06 移至 ../_archive-ai-dacao/bundles
 bundles/
+
+# P0-1 人工标注工作稿（不入库，成品 freeze_eval.py 输出入库）
+eval/annotation/
