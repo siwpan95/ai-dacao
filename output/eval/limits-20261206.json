@@ -1,0 +1,508 @@
+{
+  "scope": {
+    "contract": "peasy.quality.v1",
+    "model_version": "20261206-052527",
+    "note": "数值均为本机时点实测；换机/换数据/换版本需复测。"
+  },
+  "performance": {
+    "in_domain_test": {
+      "n": 156,
+      "accuracy": 0.9167,
+      "per_class": {
+        "good": {
+          "precision": 0.9136,
+          "recall": 0.925,
+          "f1": 0.9193,
+          "support": 80
+        },
+        "bad": {
+          "precision": 0.92,
+          "recall": 0.9079,
+          "f1": 0.9139,
+          "support": 76
+        }
+      },
+      "macro_f1": 0.9166
+    },
+    "external_gold": {
+      "n": 32,
+      "accuracy": 0.9062,
+      "per_class": {
+        "good": {
+          "precision": 0.8421,
+          "recall": 1.0,
+          "f1": 0.9143,
+          "support": 16
+        },
+        "bad": {
+          "precision": 1.0,
+          "recall": 0.8125,
+          "f1": 0.8966,
+          "support": 16
+        }
+      },
+      "macro_f1": 0.9054
+    }
+  },
+  "subgroups": {
+    "connector_slop": {
+      "n": 1,
+      "accuracy": 1.0,
+      "per_class": {
+        "good": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "bad": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1
+        }
+      },
+      "macro_f1": 0.5
+    },
+    "enumeration_slop": {
+      "n": 2,
+      "accuracy": 1.0,
+      "per_class": {
+        "good": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "bad": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        }
+      },
+      "macro_f1": 0.5
+    },
+    "filler_slop": {
+      "n": 1,
+      "accuracy": 1.0,
+      "per_class": {
+        "good": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "bad": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1
+        }
+      },
+      "macro_f1": 0.5
+    },
+    "flat_sentences": {
+      "n": 2,
+      "accuracy": 1.0,
+      "per_class": {
+        "good": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "bad": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        }
+      },
+      "macro_f1": 0.5
+    },
+    "handwritten": {
+      "n": 16,
+      "accuracy": 1.0,
+      "per_class": {
+        "good": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 16
+        },
+        "bad": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        }
+      },
+      "macro_f1": 0.5
+    },
+    "jargon_slop": {
+      "n": 3,
+      "accuracy": 0.6667,
+      "per_class": {
+        "good": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "bad": {
+          "precision": 1.0,
+          "recall": 0.6667,
+          "f1": 0.8,
+          "support": 3
+        }
+      },
+      "macro_f1": 0.4
+    },
+    "no_punctuation": {
+      "n": 1,
+      "accuracy": 1.0,
+      "per_class": {
+        "good": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "bad": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1
+        }
+      },
+      "macro_f1": 0.5
+    },
+    "repetition": {
+      "n": 3,
+      "accuracy": 1.0,
+      "per_class": {
+        "good": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "bad": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3
+        }
+      },
+      "macro_f1": 0.5
+    },
+    "template_slop": {
+      "n": 3,
+      "accuracy": 0.3333,
+      "per_class": {
+        "good": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "bad": {
+          "precision": 1.0,
+          "recall": 0.3333,
+          "f1": 0.5,
+          "support": 3
+        }
+      },
+      "macro_f1": 0.25
+    }
+  },
+  "input_length": {
+    "head_20": {
+      "n": 32,
+      "accuracy": 0.875,
+      "per_class": {
+        "good": {
+          "precision": 0.8333,
+          "recall": 0.9375,
+          "f1": 0.8824,
+          "support": 16
+        },
+        "bad": {
+          "precision": 0.9286,
+          "recall": 0.8125,
+          "f1": 0.8667,
+          "support": 16
+        }
+      },
+      "macro_f1": 0.8745
+    },
+    "head_50": {
+      "n": 32,
+      "accuracy": 0.9062,
+      "per_class": {
+        "good": {
+          "precision": 0.8421,
+          "recall": 1.0,
+          "f1": 0.9143,
+          "support": 16
+        },
+        "bad": {
+          "precision": 1.0,
+          "recall": 0.8125,
+          "f1": 0.8966,
+          "support": 16
+        }
+      },
+      "macro_f1": 0.9054
+    },
+    "head_100": {
+      "n": 32,
+      "accuracy": 0.9062,
+      "per_class": {
+        "good": {
+          "precision": 0.8421,
+          "recall": 1.0,
+          "f1": 0.9143,
+          "support": 16
+        },
+        "bad": {
+          "precision": 1.0,
+          "recall": 0.8125,
+          "f1": 0.8966,
+          "support": 16
+        }
+      },
+      "macro_f1": 0.9054
+    },
+    "head_200": {
+      "n": 32,
+      "accuracy": 0.9062,
+      "per_class": {
+        "good": {
+          "precision": 0.8421,
+          "recall": 1.0,
+          "f1": 0.9143,
+          "support": 16
+        },
+        "bad": {
+          "precision": 1.0,
+          "recall": 0.8125,
+          "f1": 0.8966,
+          "support": 16
+        }
+      },
+      "macro_f1": 0.9054
+    },
+    "head_400": {
+      "n": 32,
+      "accuracy": 0.9062,
+      "per_class": {
+        "good": {
+          "precision": 0.8421,
+          "recall": 1.0,
+          "f1": 0.9143,
+          "support": 16
+        },
+        "bad": {
+          "precision": 1.0,
+          "recall": 0.8125,
+          "f1": 0.8966,
+          "support": 16
+        }
+      },
+      "macro_f1": 0.9054
+    },
+    "concat_6x": {
+      "n": 16,
+      "accuracy": 0.5,
+      "per_class": {
+        "good": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 8
+        },
+        "bad": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6667,
+          "support": 8
+        }
+      },
+      "macro_f1": 0.3333
+    },
+    "real_100": {
+      "n": 40,
+      "accuracy": 1.0,
+      "per_class": {
+        "good": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 20
+        },
+        "bad": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 20
+        }
+      },
+      "macro_f1": 1.0
+    },
+    "real_200": {
+      "n": 40,
+      "accuracy": 1.0,
+      "per_class": {
+        "good": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 20
+        },
+        "bad": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 20
+        }
+      },
+      "macro_f1": 1.0
+    },
+    "real_400": {
+      "n": 40,
+      "accuracy": 1.0,
+      "per_class": {
+        "good": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 20
+        },
+        "bad": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 20
+        }
+      },
+      "macro_f1": 1.0
+    },
+    "real_800": {
+      "n": 40,
+      "accuracy": 0.575,
+      "per_class": {
+        "good": {
+          "precision": 1.0,
+          "recall": 0.15,
+          "f1": 0.2609,
+          "support": 20
+        },
+        "bad": {
+          "precision": 0.5405,
+          "recall": 1.0,
+          "f1": 0.7018,
+          "support": 20
+        }
+      },
+      "macro_f1": 0.4814
+    }
+  },
+  "input_length_caveat": "gold 最长 56 字，head_50/100/200/400 与原文相同；长度结论以 real_* 为准。",
+  "robustness": {
+    "strip_punct": {
+      "n": 32,
+      "accuracy": 0.5,
+      "per_class": {
+        "good": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 16
+        },
+        "bad": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6667,
+          "support": 16
+        }
+      },
+      "macro_f1": 0.3333
+    },
+    "insert_de": {
+      "n": 32,
+      "accuracy": 0.8438,
+      "per_class": {
+        "good": {
+          "precision": 0.7619,
+          "recall": 1.0,
+          "f1": 0.8649,
+          "support": 16
+        },
+        "bad": {
+          "precision": 1.0,
+          "recall": 0.6875,
+          "f1": 0.8148,
+          "support": 16
+        }
+      },
+      "macro_f1": 0.8398
+    },
+    "repeat_tail": {
+      "n": 32,
+      "accuracy": 0.8438,
+      "per_class": {
+        "good": {
+          "precision": 0.7619,
+          "recall": 1.0,
+          "f1": 0.8649,
+          "support": 16
+        },
+        "bad": {
+          "precision": 1.0,
+          "recall": 0.6875,
+          "f1": 0.8148,
+          "support": 16
+        }
+      },
+      "macro_f1": 0.8398
+    },
+    "shuffle_sentences": {
+      "n": 32,
+      "accuracy": 0.9062,
+      "per_class": {
+        "good": {
+          "precision": 0.8421,
+          "recall": 1.0,
+          "f1": 0.9143,
+          "support": 16
+        },
+        "bad": {
+          "precision": 1.0,
+          "recall": 0.8125,
+          "f1": 0.8966,
+          "support": 16
+        }
+      },
+      "macro_f1": 0.9054
+    }
+  },
+  "calibration": {
+    "ece": 0.1159,
+    "brier": 0.0817
+  },
+  "latency_ms": {
+    "p50": 0.155,
+    "p95": 0.345,
+    "n": 96
+  },
+  "leakage": {
+    "gold_vs_base_overlap": 0,
+    "gold_vs_augmented_overlap": 0
+  },
+  "dataset_sha256": {
+    "gold": "af991f6ee5b7043e",
+    "augmented": "a85ea62a3e437704"
+  }
+}
