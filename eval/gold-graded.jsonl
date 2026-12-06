@@ -1,0 +1,32 @@
+{"id": "g001", "text": "雨停在傍晚，屋檐还在滴水。他把伞收拢，靠在门边，听见屋里有人翻动书页。", "label": "good", "source": "handwritten", "split": "gold", "grade": "recomputable", "prose_verdict": "pass", "prose_codes": []}
+{"id": "g002", "text": "她没再解释，只把那张旧车票放回口袋。窗外的站台一寸寸退远，像谁把话咽了回去。", "label": "good", "source": "handwritten", "split": "gold", "grade": "recomputable", "prose_verdict": "pass", "prose_codes": []}
+{"id": "g003", "text": "锅里的水开了，白汽顶起锅盖。老人拿筷子敲了敲边沿，说再等一会儿，面还没透。", "label": "good", "source": "handwritten", "split": "gold", "grade": "recomputable", "prose_verdict": "pass", "prose_codes": []}
+{"id": "g004", "text": "会议散了，走廊里只剩打印机的声音。他把没喝完的茶倒掉，杯底沉着两片发黑的叶子。", "label": "good", "source": "handwritten", "split": "gold", "grade": "recomputable", "prose_verdict": "pass", "prose_codes": []}
+{"id": "g005", "text": "巷子很窄，两边晾着衣服。风一过，水滴落在青石板上，行人侧身让了让，又继续往前走。", "label": "good", "source": "handwritten", "split": "gold", "grade": "recomputable", "prose_verdict": "pass", "prose_codes": []}
+{"id": "g006", "text": "他翻到最后一页，才发现前面几页被撕掉了。缺口很整齐，像是有人耐心地不想让他看见。", "label": "good", "source": "handwritten", "split": "gold", "grade": "recomputable", "prose_verdict": "pass", "prose_codes": []}
+{"id": "g007", "text": "夜深了，楼下还有人在搬东西。箱子磕到台阶，发出闷响，随后是一阵压低声音的道歉。", "label": "good", "source": "handwritten", "split": "gold", "grade": "recomputable", "prose_verdict": "pass", "prose_codes": []}
+{"id": "g008", "text": "她把手套摘下来，指尖冻得发红。摊主递来一杯热水，她接了，却没急着喝。", "label": "good", "source": "handwritten", "split": "gold", "grade": "recomputable", "prose_verdict": "pass", "prose_codes": []}
+{"id": "g009", "text": "打工人为什么还在茶水间？因为产品经理又加了两个字。不用 token，真香。", "label": "bad", "source": "template_slop", "split": "gold", "grade": "recomputable", "prose_verdict": "fail", "prose_codes": ["T8-net-slang"]}
+{"id": "g010", "text": "领导的私聊窗口，报销单被退回三次的人又一次对着三页需求改了八版，结果需求文档改到了第九版。反正明天还要再排一遍。", "label": "bad", "source": "template_slop", "split": "gold", "grade": "not_recomputable", "prose_verdict": "pass", "prose_codes": []}
+{"id": "g011", "text": "话说群里那个机器人为什么还待在茶水间为了对齐一下开了四十分钟会结果又开了个对齐会这活儿脚本比人稳", "label": "bad", "source": "no_punctuation", "split": "gold", "grade": "recomputable", "prose_verdict": "fail", "prose_codes": ["T1-no-punct"]}
+{"id": "g012", "text": "他他他走进走进屋里屋里，看看看见桌上上上有一封封封信，信信信没有有有拆开。", "label": "bad", "source": "repetition", "split": "gold", "grade": "recomputable", "prose_verdict": "fail", "prose_codes": ["T2-dup-char"]}
+{"id": "g013", "text": "今天天气不错。今天天气不错。今天天气不错。今天天气不错。今天天气不错。", "label": "bad", "source": "repetition", "split": "gold", "grade": "recomputable", "prose_verdict": "fail", "prose_codes": ["T5-dup-sentence"]}
+{"id": "g014", "text": "她走了。他坐下。天黑了。灯亮了。饭凉了。", "label": "bad", "source": "flat_sentences", "split": "gold", "grade": "recomputable", "prose_verdict": "fail", "prose_codes": ["T6-choppy"]}
+{"id": "g015", "text": "这个方案我们需要拉齐一下颗粒度，打通底层逻辑，形成闭环，赋能业务，沉淀方法论。", "label": "bad", "source": "jargon_slop", "split": "gold", "grade": "recomputable", "prose_verdict": "fail", "prose_codes": ["T3-jargon"]}
+{"id": "g016", "text": "第一步第二步第三步第四步第五步第六步第七步第八步第九步第十步。", "label": "bad", "source": "enumeration_slop", "split": "gold", "grade": "recomputable", "prose_verdict": "fail", "prose_codes": ["T1-no-punct", "T4-step-list"]}
+{"id": "g017", "text": "院子里那棵枣树今年没结果，叶子却长得密。他搬了把椅子坐在树下，直到日影挪过墙头。", "label": "good", "source": "handwritten", "split": "gold", "grade": "recomputable", "prose_verdict": "pass", "prose_codes": []}
+{"id": "g018", "text": "信是早上到的，邮戳糊了一半。她拆开看了两行，又折回去，放进抽屉最底下。", "label": "good", "source": "handwritten", "split": "gold", "grade": "recomputable", "prose_verdict": "pass", "prose_codes": []}
+{"id": "g019", "text": "面馆的灯管闪了两下才亮。老板把菜单推过来，塑料封皮上有一层薄薄的油。", "label": "good", "source": "handwritten", "split": "gold", "grade": "recomputable", "prose_verdict": "pass", "prose_codes": []}
+{"id": "g020", "text": "他沿着河走，鞋底沾了泥。对岸有人在放风筝，线放得很长，风却不太稳。", "label": "good", "source": "handwritten", "split": "gold", "grade": "recomputable", "prose_verdict": "pass", "prose_codes": []}
+{"id": "g021", "text": "车站的钟慢了五分钟。她看了两次，还是把票攥在手里，站在检票口旁边等。", "label": "good", "source": "handwritten", "split": "gold", "grade": "recomputable", "prose_verdict": "pass", "prose_codes": []}
+{"id": "g022", "text": "厨房的窗没关严，风把挂历吹得翻了一页。母亲伸手按住，顺手把边角抹平。", "label": "good", "source": "handwritten", "split": "gold", "grade": "recomputable", "prose_verdict": "pass", "prose_codes": []}
+{"id": "g023", "text": "他把旧收音机拆开，零件排在桌上。找了半天，才发现是电池仓里的一根线断了。", "label": "good", "source": "handwritten", "split": "gold", "grade": "recomputable", "prose_verdict": "pass", "prose_codes": []}
+{"id": "g024", "text": "楼下的小孩在练跳绳，绳子打在地上，一下一下。天快黑了，他还没数到一百。", "label": "good", "source": "handwritten", "split": "gold", "grade": "recomputable", "prose_verdict": "pass", "prose_codes": []}
+{"id": "g025", "text": "这个项目我们要打通底层逻辑，拉齐颗粒度，形成闭环，赋能生态，沉淀一套可复用的方法论。", "label": "bad", "source": "jargon_slop", "split": "gold", "grade": "recomputable", "prose_verdict": "fail", "prose_codes": ["T3-jargon"]}
+{"id": "g026", "text": "第一步调研第二步分析第三步设计第四步开发第五步测试第六步上线第七步复盘第八步优化。", "label": "bad", "source": "enumeration_slop", "split": "gold", "grade": "recomputable", "prose_verdict": "fail", "prose_codes": ["T1-no-punct", "T4-step-list"]}
+{"id": "g027", "text": "他走进屋里然后坐下然后拿起杯子然后喝了一口然后放下然后看向窗外然后叹了口气。", "label": "bad", "source": "connector_slop", "split": "gold", "grade": "recomputable", "prose_verdict": "fail", "prose_codes": ["T1-no-punct", "T7-connector"]}
+{"id": "g028", "text": "今天很开心。今天很开心。今天很开心。今天很开心。今天很开心。今天很开心。", "label": "bad", "source": "repetition", "split": "gold", "grade": "recomputable", "prose_verdict": "fail", "prose_codes": ["T5-dup-sentence", "T6-choppy"]}
+{"id": "g029", "text": "她说这个事情吧就是说怎么说呢就是那个意思你懂吧反正就是那样然后你看着办吧。", "label": "bad", "source": "filler_slop", "split": "gold", "grade": "recomputable", "prose_verdict": "fail", "prose_codes": ["T1-no-punct", "T7-connector"]}
+{"id": "g030", "text": "天黑了灯亮了人走了屋子空了桌子还在椅子还在杯子还在。", "label": "bad", "source": "flat_sentences", "split": "gold", "grade": "recomputable", "prose_verdict": "fail", "prose_codes": ["T1-no-punct"]}
+{"id": "g031", "text": "产品经理又加了一个需求，开发又改了一版，测试又提了一个 bug，老板又开了一个会。", "label": "bad", "source": "template_slop", "split": "gold", "grade": "recomputable", "prose_verdict": "fail", "prose_codes": ["T7-connector"]}
+{"id": "g032", "text": "我们需要在认知层面拉齐，在战略层面协同，在执行层面闭环，在组织层面沉淀，在生态层面赋能。", "label": "bad", "source": "jargon_slop", "split": "gold", "grade": "recomputable", "prose_verdict": "fail", "prose_codes": ["T7-connector"]}
