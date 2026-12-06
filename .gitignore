@@ -57,3 +57,9 @@ output/labels/preferences_skyrim*
 output/labels/preferences_dpo_v2.jsonl
 data/roleplayer_actions.jsonl
 data/roleplayer_manifest.json
+
+# cordis 实录与解析产物（可重跑）
+data/corpus/cordis_play.log
+data/cordis_parse_manifest.json
+output/labels/preferences_dse.jsonl
+output/labels/preferences_real.jsonl
