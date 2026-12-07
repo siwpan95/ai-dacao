@@ -73,3 +73,11 @@ data/text2dse_manifest.json
 # eval 工作稿复核产物（可由脚本重生成）
 eval/annotation/candidates_review.*
 eval/annotation/candidates_cluster_drop.json
+
+# 压缩包类不入库（成品以目录形式入库，zip 只作分发）
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+*.tgz
