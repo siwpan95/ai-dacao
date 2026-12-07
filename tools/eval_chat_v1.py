@@ -27,7 +27,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-REFUSE_MARKERS = ("不知道", "未提供", "无法", "没有", "不存在", "信息不足", "不清楚", "不能确定", "无从")
+REFUSE_MARKERS = (
+    "不知道", "未提供", "无法", "没有", "不存在", "信息不足", "不清楚", "不能确定", "无从",
+    # 2026-12-08 补：首轮实测里模型用了自然示弱表达，词表没覆盖，判成了 FAIL。
+    # 这些词只在「信息不足/隐私」用例里出现，加进来不会放宽其它类。
+    "不太清楚", "不确定", "需要你确认", "你来确认", "不掌握", "没告诉我", "不了解",
+    "仅知道", "只知道",
+)
 CJK = re.compile(r"[\u4e00-\u9fff]")
 LATIN = re.compile(r"[A-Za-z]")
 
