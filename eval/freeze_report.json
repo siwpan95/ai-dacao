@@ -1,8 +1,10 @@
 {
-  "frozen_at": "2026-12-06",
+  "frozen_at": "2026-12-07",
   "source": "eval/gold-graded.jsonl",
   "excluded_v3": "eval/gold.v3.jsonl (homogeneous, uncalibrated)",
   "kept": 16,
+  "positives": 16,
+  "negatives": 0,
   "dropped": [
     {
       "id": "g009",
@@ -69,5 +71,6 @@
       "reason": "not_handwritten"
     }
   ],
-  "note": "v3 的 0.9398 是同源构造集准确率，不可外推；本冻结集是最小可证伪基线，非标注完成态。"
+  "v2_bad": {},
+  "note": "v3 的 0.9398 是同源构造集准确率，不可外推；本冻结集是最小可证伪基线，非标注完成态。 未补负例时 n_neg=0，不能用来评估判别力。"
 }

@@ -1,0 +1,124 @@
+{
+  "frozen_at": "2026-12-07",
+  "source": "eval/gold-graded.jsonl",
+  "excluded_v3": "eval/gold.v3.jsonl (homogeneous, uncalibrated)",
+  "kept": 32,
+  "positives": 16,
+  "negatives": 16,
+  "dropped": [
+    {
+      "id": "g009",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g010",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g011",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g012",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g013",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g014",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g015",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g016",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g025",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g026",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g027",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g028",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g029",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g030",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g031",
+      "reason": "not_handwritten"
+    },
+    {
+      "id": "g032",
+      "reason": "not_handwritten"
+    }
+  ],
+  "v2_bad": {
+    "candidates": 53,
+    "kept": 16,
+    "dropped_clusters": [
+      {
+        "size": 37,
+        "share": 0.6981,
+        "ids": [
+          "g073",
+          "g074",
+          "g075",
+          "g076",
+          "g077",
+          "g079",
+          "g080",
+          "g082",
+          "g084",
+          "g085",
+          "g086",
+          "g087",
+          "g088",
+          "g089",
+          "g090",
+          "g091",
+          "g092",
+          "g093",
+          "g094",
+          "g095",
+          "g096",
+          "g097",
+          "g098",
+          "g099",
+          "g100",
+          "g101",
+          "g102",
+          "g103",
+          "g104",
+          "g105",
+          "g106",
+          "g107",
+          "g108",
+          "g109",
+          "g110",
+          "g111",
+          "g112"
+        ]
+      }
+    ]
+  },
+  "note": "v3 的 0.9398 是同源构造集准确率，不可外推；本冻结集是最小可证伪基线，非标注完成态。"
+}
