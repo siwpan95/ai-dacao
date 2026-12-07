@@ -195,3 +195,7 @@ python tools/train_quality_local.py --peasy-src ../peasy-ai/src
 旧三仓远端已删并复核 404；bundle 在 `bundles/`（write/paixu/peasy-ai 三个），
 来源与校验见 `bundles/README.md`。本地归档目录随机器环境变化，不再写死盘符；
 换机后以 bundle 为准恢复历史。
+## 许可
+
+MIT No Attribution（MIT-0，见 [LICENSE](LICENSE)）。第三方组件的来源与许可记账见
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 vendor 内各目录的记账文件。
