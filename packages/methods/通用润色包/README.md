@@ -2,6 +2,17 @@
 
 > 通用工具 + 项目分类。通用项在 `config.base.json`，项目差异在 `profiles/<分类>/`，运行前 `python3 tools/profile.py use <分类>`。
 
+> **版本 v8.4-r3（2026-12-05 本机改造，2026-12-07 复核并入）**：这批做的是**去蜀山化**。
+> ① **品类参数下放**——`min_han / target_han / style / hard / quality / deslop` 从 `config.base.json` 移到各分类 `profile.json`；
+> `profile.py` 新增 `REQUIRED`（min_han，缺则拒绝生成）与 `RECOMMENDED`（target_han/style/quality/deslop，缺则提示）校验，
+> 不再让工具的 3000 兜底悄悄把蜀山标准安到别的品类头上。
+> ② **`profiles/_template`**——新品类三步接入，字段自带说明。
+> ③ **`tools/golden.py`**——金标自检，10 项读数逐位比对，防工具链漂移；已接入 selftest 第 23 项。
+> ④ **`skills.py` 支持包根 SKILL.md**（一级＋二级都扫，原来只看 `skills/<name>/`）。
+> ⑤ **`SKILL.md` 重写**——本书专属（3000 字、零全角括号）改标为品类参数，通用只留 3 条红线＋"不推断卷的规模"。
+> ⑥ **selftest Windows 适配**——候选加 `E:/Python314/python.exe`，用例前自动建 src/draft。
+> ⑦ **`docs/27-随手记`**——包根 `备注.txt` 整理入档：复沓判准、句长、Summary/Scene、规格限≠控制限、微张力、配置分层三例，按问题查随查随用。
+>
 > **版本 v8.4（2026-12-03）**：换环境的两个硬伤。① **路径占位**——`profiles/*/profile.json` 改 `${WORKSPACE}/uploads`，由 `tools/profile.py use` 展开；新增 `tools/paths.py` 统一 `WORKSPACE`/`PACKAGE` 与兜底默认值，工具里 15 处 `'/sandbox/workspace/...'` 全部清掉。验证：整包复制到 `/tmp/wstest/` 后 `use`，路径自动变成 `/tmp/wstest/*`。② **解释器探测**——`selftest.sh` 头部按候选逐个试，**优先选带 python-docx 的**，全脚本统一用 `$PY`，24 处写死的 `python3` 清零。③ **上传脚本也可配**——`config.base.upload_script` 默认 `${WORKSPACE}/skills/ima-knowledge/scripts/upload_file.py`，找不到时提示改哪一行。见 `docs/20` 第八节。
 >
 > **版本 v8.3（2026-12-03）**：补上七步法的**「搜」**。新增 `tools/materials.py` 素材库——拿本章高频物件去语料库检索前文写法，再把 docs 里命中的技法与教训列出，出一张素材卡。对应公文七步法（问·搜·搭·填·顺·亮·磨）与「广搜—细选—活用」。语料取 `config.corpus_dirs`。三条纪律：样本只参照语气密度不许整句搬、技法条目只是提醒、放不进骨架单元的素材就是这一章不需要。见 `docs/26`。selftest 22 项。

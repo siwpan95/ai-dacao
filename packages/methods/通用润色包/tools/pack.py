@@ -12,7 +12,7 @@
 
 约定
     包名：通用润色包-v{版本}-{YYYYMMDD}.zip
-    排除：__pycache__/、brief/、ear/、*.pyc、*.bak、.git/
+    排除：__pycache__/、brief/、ear/、*.pyc、*.bak、.git/、config.json（生成物，含本机路径）
 """
 import os
 import re
@@ -25,6 +25,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SKIP_DIRS = {'__pycache__', '.git', 'brief', 'ear'}
 SKIP_EXT = ('.pyc', '.bak')
+# config.json 是 profile.py use 的生成物，含本机绝对路径，打进去只会误导
+SKIP_FILES = {'config.json'}
 
 
 def read_version():
@@ -56,7 +58,7 @@ def main():
         for dp, dn, fn in os.walk(ROOT):
             dn[:] = [d for d in dn if d not in SKIP_DIRS]
             for f in fn:
-                if f.endswith(SKIP_EXT):
+                if f in SKIP_FILES or f.endswith(SKIP_EXT):
                     continue
                 p = os.path.join(dp, f)
                 arc = os.path.join(os.path.basename(ROOT), os.path.relpath(p, ROOT))

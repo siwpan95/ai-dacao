@@ -355,6 +355,16 @@ PYEOF
 [ $? -ne 0 ] && FAIL=1
 
 echo
+echo "== 23. golden.py 金标自检（v8.4）"
+"$PY" tools/golden.py > /tmp/golden_selftest.out 2>&1
+if [ $? -eq 0 ] && grep -q "结论：PASS" /tmp/golden_selftest.out; then
+  echo "  PASS"
+else
+  echo "  FAIL：$(tail -2 /tmp/golden_selftest.out | tr '\n' ' ' | cut -c1-70)"
+  FAIL=1
+fi
+rm -f /tmp/golden_selftest.out
+
 if [ $FAIL -eq 0 ]; then
   echo "全部通过，可以开工。"
 else
