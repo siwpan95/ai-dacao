@@ -8,7 +8,7 @@
 |---|---|---|
 | `packages/methods/` | 方法论四包（模板/零件/母题/润色） | 本仓 |
 | `packages/paixu/` | 排版与资产引擎 | 本仓 |
-| **`packages/write/`** | **内容仓（正文/设定/审校）** | **submodule → [ai-dacao-write](https://gitee.com/siwpan98/ai-dacao-write)** |
+| **`../ai-dacao-write/`** | **内容仓（正文/设定/审校）** | **独立仓 [ai-dacao-write](https://gitee.com/siwpan98/ai-dacao-write)，相对路径 `../ai-dacao-write` 自愈发现** |
 | `app/` `ports/` `adapters/` `contracts/` `stack/` | 核心代码与契约 | 本仓 |
 
 > 〔2026-12-06 @SIWPAN 时点〕正文 141MB 已拆到独立仓，本仓归档约 **10MB**（体积数字会漂，以 `du` 现场为准）。旧仓 bundle 回退源移至
@@ -22,11 +22,13 @@
 
 ```bash
 # 代码侧工作（〔2026-12-06 时点〕8 MB）：改 stack / contracts / ports，跑契约与冒烟
-git clone --filter=blob:none --sparse --depth=1 \n  --recurse-submodules https://gitee.com/siwpan98/ai-dacao
+git clone --filter=blob:none --sparse --depth=1 https://gitee.com/siwpan98/ai-dacao
 cd ai-dacao
 git sparse-checkout set --skip-checks \
   stack tools contracts ports adapters app main.py pyproject.toml README.md CHANGELOG.md \
-  vendor eval data packages/paixu packages/write/tools packages/write/package.json
+  vendor eval data packages/paixu
+# write 内容仓是独立仓，约定检出在同级：../ai-dacao-write（write_service 按相对路径自愈发现）
+git clone https://gitee.com/siwpan98/ai-dacao-write ../ai-dacao-write
 ```
 
 这条路径能跑 `tools/contract_selftest.py`、`contract_smoke.py`、`migrate_data --check`；
@@ -46,9 +48,8 @@ git sparse-checkout set --skip-checks \
 # 「服务未就绪: ['peasy', 'evolve', 'pipeline']」——不是代码坏了，是依赖没齐。
 python -m pip install -e ".[textgen,ml,cst,gguf,peasy]"
 
-# PKM 索引是派生物，不入库；第一次 status 之前必须先建，否则报
-# FileNotFoundError: packages/write/output/pkm/index.json
-cd packages/write && npm ci --no-audit --no-fund && npm run pkm:build && cd ../..
+# PKM 索引是派生物，不入库；第一次 status 之前必须先建，否则索引摘要为空
+cd ../ai-dacao-write && npm ci --no-audit --no-fund && npm run pkm:build
 
 python main.py status          # 挂载服务并打印健康（退出码 0/1/2）
 python main.py check           # 《格物录》世界观 SSOT 校验
@@ -184,7 +185,7 @@ python tools/train_quality_local.py --peasy-src ../peasy-ai/src
 - `python main.py eval` 走老 `tools/eval_gold.py`，它依赖本仓 venv 里不存在的 `easy_ai.ai.{calibration,model_store,rules}`；质量金标请用 `tools/eval_quality_gold.py`（默认金标 `eval/gold.v3.jsonl`）。
 - 质量模型口径（哪个版本、哪个金标、多少分）见 `docs/QUALITY-MODEL-STATUS.md`；跨机 json 不能当本机结论。
 - dse-core 已于 2026-12-05 退役：`checker-dse` 从 `cordis.yml` 注销，插件归档到 `tools/plugins/retired/`，CI 不再安装该依赖。
-- `packages/write` 未带 `node_modules`；全量 `npm run check` 需先 `npm install`（新仓已验：0 错误 / 2 警告 / PASS）。
+- `../ai-dacao-write` 未带 `node_modules`；全量 `npm run check` 需先 `npm install`（新仓已验：0 错误 / 2 警告 / PASS）。
 - pipeline 已接 train/review/select（peasy-ai）；review 三档：accept/audit/negative。
 - `span` 默认只验 AST；token 扫描按需，tokenizer 缓存后首载 0.44s。
 - tokenizer 可选，用 `AI_DACAO_TOKENIZER` 指定；不设则 span 只验 AST（不烤盘符）。

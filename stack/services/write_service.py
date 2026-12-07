@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -9,12 +10,55 @@ from pathlib import Path
 
 from cordis import Service
 
+# write 已于 2026-12-07 解绑 submodule，独立成仓：不注册、不挂 .gitmodules，
+# 仅靠约定相对位置 ../ai-dacao-write 自愈发现彼此（不烤盘符）。
+WRITE_REPO_NAME = "ai-dacao-write"
+WRITE_REPO_URL = "https://gitee.com/siwpan98/ai-dacao-write.git"
+
+
+def _looks_like_write_repo(path: Path) -> bool:
+    return (path / "PKM").is_dir() or (path / "package.json").is_file()
+
+
+def locate_write_root(repo_root: Path, config_root: str | None = None) -> Path:
+    """定位 write 独立仓。
+
+    候选顺序：
+      1. 显式配置（cordis.yml write.root）
+      2. 环境变量 AI_DACAO_WRITE_PATH
+      3. 约定相对位置 <repo>/../ai-dacao-write（正解）
+      4. 旧 submodule 位置 <repo>/packages/write（回退，内容可能陈旧）
+    全部落空时自愈：向约定位置从 origin clone 一次。
+    """
+    candidates: list[Path] = []
+    if config_root:
+        candidates.append(repo_root / config_root)
+    env_root = os.environ.get("AI_DACAO_WRITE_PATH")
+    if env_root:
+        candidates.append(Path(env_root))
+    canonical = repo_root.parent / WRITE_REPO_NAME
+    candidates.append(canonical)
+    candidates.append(repo_root / "packages" / "write")
+    for c in candidates:
+        if _looks_like_write_repo(c):
+            return c.resolve()
+    if shutil.which("git"):
+        print(f"[write] ../{WRITE_REPO_NAME} 不存在，正在从 origin 自愈 clone …",
+              file=sys.stderr)
+        subprocess.run(["git", "clone", WRITE_REPO_URL, str(canonical)], check=False)
+        if _looks_like_write_repo(canonical):
+            return canonical.resolve()
+    raise FileNotFoundError(
+        f"write 独立仓未找到：期望相对路径 ../{WRITE_REPO_NAME}；"
+        f"可设 AI_DACAO_WRITE_PATH 或手动 git clone {WRITE_REPO_URL}"
+    )
+
 
 class WriteService(Service):
     def __init__(self, ctx, config=None):
         super().__init__(ctx, "write")
         base = Path(__file__).resolve().parents[2]
-        self.root = (base / (config or {}).get("root", "../write")).resolve()
+        self.root = locate_write_root(base, (config or {}).get("root"))
 
     def summary(self) -> dict:
         # 索引缓存 2026-12-05 起落 output/pkm/（PKM/ 只放知识资产）；旧路径保留回退。
@@ -26,7 +70,7 @@ class WriteService(Service):
             if path.is_file():
                 return json.loads(path.read_text("utf-8")).get("summary", {})
         return {"docs": 0, "total_links": 0,
-                "_hint": "索引未建立：在 packages/write 下跑 npm run pkm:build"}
+                "_hint": "索引未建立：在 write 独立仓（../ai-dacao-write）下跑 npm run pkm:build"}
 
     def kb(self, query: str) -> str:
         result = subprocess.run(

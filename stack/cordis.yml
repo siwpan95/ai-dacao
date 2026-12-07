@@ -3,7 +3,7 @@
 services:
   - id: write
     config:
-      root: packages/write
+      root: ../ai-dacao-write
   - id: paixu
     config:
       root: packages/paixu

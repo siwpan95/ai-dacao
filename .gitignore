@@ -20,11 +20,7 @@ eval/gold-candidates.jsonl
 # 提交信息临时文件
 .tmp*
 
-# PKM 派生文件（index_committed: false）：可重建，不入库。
-# 手写内容（00-原子笔记 / 01-MOC / 02-索引/*.md）必须入库，不要整目录忽略。
-packages/write/PKM/index.json
-packages/write/PKM/graph.json
-packages/write/PKM/02-索引/标签索引.jsonl
+# PKM 派生文件规则随 write 拆独立仓移交 ai-dacao-write（2026-12-07 解绑 submodule）
 eval/gold.nonshared.jsonl
 eval/gold.nonshared.final.jsonl
 
@@ -81,3 +77,8 @@ eval/annotation/candidates_cluster_drop.json
 *.tar
 *.tar.gz
 *.tgz
+
+# write 已拆独立仓（2026-12-07 解绑 submodule）：约定位置 ../ai-dacao-write，
+# 由 stack/services/write_service.py 按相对路径自愈发现。
+# packages/write/ 仅剩旧 submodule 时代本地陈旧副本，确认后可删。
+packages/write/
