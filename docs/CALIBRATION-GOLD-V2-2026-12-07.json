@@ -1,0 +1,77 @@
+[
+ {
+  "group": "全量 125",
+  "accuracy": 0.672,
+  "n": 125,
+  "tp": 68,
+  "fp": 37,
+  "tn": 16,
+  "fn": 4,
+  "sensitivity": 0.9444,
+  "sensitivity_ci95": [
+   0.8657,
+   0.9782
+  ],
+  "specificity": 0.3019,
+  "specificity_ci95": [
+   0.1952,
+   0.4354
+  ],
+  "observed_positive": 0.84,
+  "rogan_gladen_corrected": 0.576,
+  "cohen_kappa": 0.2684,
+  "false_kill_rate": 0.0556,
+  "passed": false,
+  "note": "金标必须非同源人工标注（目标 300 条）；n<300 时 passed 永远为 false，防小样本假通过"
+ },
+ {
+  "group": "剔除最大簇",
+  "accuracy": 0.9091,
+  "n": 88,
+  "tp": 68,
+  "fp": 4,
+  "tn": 12,
+  "fn": 4,
+  "sensitivity": 0.9444,
+  "sensitivity_ci95": [
+   0.8657,
+   0.9782
+  ],
+  "specificity": 0.75,
+  "specificity_ci95": [
+   0.505,
+   0.8982
+  ],
+  "observed_positive": 0.8182,
+  "rogan_gladen_corrected": 0.8182,
+  "cohen_kappa": 0.6945,
+  "false_kill_rate": 0.0556,
+  "passed": false,
+  "note": "金标必须非同源人工标注（目标 300 条）；n<300 时 passed 永远为 false，防小样本假通过"
+ },
+ {
+  "group": "仅 handwritten",
+  "accuracy": 0.9444,
+  "n": 72,
+  "tp": 68,
+  "fp": 0,
+  "tn": 0,
+  "fn": 4,
+  "sensitivity": 0.9444,
+  "sensitivity_ci95": [
+   0.8657,
+   0.9782
+  ],
+  "specificity": 0.0,
+  "specificity_ci95": [
+   0.0,
+   0.0
+  ],
+  "observed_positive": 0.9444,
+  "rogan_gladen_corrected": null,
+  "cohen_kappa": -0.0008,
+  "false_kill_rate": 0.0556,
+  "passed": false,
+  "note": "金标必须非同源人工标注（目标 300 条）；n<300 时 passed 永远为 false，防小样本假通过"
+ }
+]
