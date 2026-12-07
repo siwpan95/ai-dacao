@@ -1,7 +1,7 @@
 # agent 总控契约：内容质量路由与流水线
 schema: agent-entry-contract/v1
 repo: ai-dacao
-role: 内容质量路由/流水线（peasy 快筛 + 规则门 + 可选 govrule 裁判）
+role: 内容质量路由/流水线（peasy 快筛 + 规则门 + 可选 govrule 裁判；对话能力仅作模型能力验证，不承担会话总控）
 entrypoint: python main.py status
 verification: python main.py eval
 controlled_by: agent
