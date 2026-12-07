@@ -69,3 +69,7 @@ data/dse_scenes.jsonl
 data/dse_dialogue.jsonl
 data/dse_dialogue_topics.jsonl
 data/text2dse_manifest.json
+
+# eval 工作稿复核产物（可由脚本重生成）
+eval/annotation/candidates_review.*
+eval/annotation/candidates_cluster_drop.json
