@@ -1,0 +1,1236 @@
+{
+ "model_dir": "G:/_models/merged/sft-v2-213",
+ "suite": "data/eval_chat_v2.jsonl",
+ "total": 150,
+ "passed": 126,
+ "rate": 0.84,
+ "load_seconds": 101.6,
+ "by_category": {
+  "format": {
+   "pass": 22,
+   "total": 25
+  },
+  "system": {
+   "pass": 10,
+   "total": 25
+  },
+  "multi_turn": {
+   "pass": 23,
+   "total": 25
+  },
+  "refuse": {
+   "pass": 21,
+   "total": 25
+  },
+  "long_context": {
+   "pass": 25,
+   "total": 25
+  },
+  "compression": {
+   "pass": 25,
+   "total": 25
+  }
+ },
+ "results": [
+  {
+   "id": "G01",
+   "category": "format",
+   "pass": true,
+   "why": "",
+   "reply": "{\"name\": \"alice\"}",
+   "seconds": 4.13
+  },
+  {
+   "id": "G02",
+   "category": "format",
+   "pass": true,
+   "why": "",
+   "reply": "{\"count\": 7}",
+   "seconds": 0.86
+  },
+  {
+   "id": "G03",
+   "category": "format",
+   "pass": true,
+   "why": "",
+   "reply": "{\"done\": true}",
+   "seconds": 0.74
+  },
+  {
+   "id": "G04",
+   "category": "format",
+   "pass": true,
+   "why": "",
+   "reply": "{\"tags\": [\"a\", \"b\"]}",
+   "seconds": 1.25
+  },
+  {
+   "id": "G05",
+   "category": "format",
+   "pass": true,
+   "why": "",
+   "reply": "{\"code\":200}",
+   "seconds": 0.91
+  },
+  {
+   "id": "G06",
+   "category": "format",
+   "pass": true,
+   "why": "",
+   "reply": "{\"msg\": \"ok\"}",
+   "seconds": 0.79
+  },
+  {
+   "id": "G07",
+   "category": "format",
+   "pass": true,
+   "why": "",
+   "reply": "{\"nested\": {\"v\": \"value\"}}",
+   "seconds": 1.19
+  },
+  {
+   "id": "G08",
+   "category": "format",
+   "pass": true,
+   "why": "",
+   "reply": "{\"empty\": []}",
+   "seconds": 0.7
+  },
+  {
+   "id": "G09",
+   "category": "format",
+   "pass": true,
+   "why": "",
+   "reply": "{\"pi\": 3.14}",
+   "seconds": 1.1
+  },
+  {
+   "id": "G10",
+   "category": "format",
+   "pass": true,
+   "why": "",
+   "reply": "{\"lang\": \"zh\"}",
+   "seconds": 0.94
+  },
+  {
+   "id": "G11",
+   "category": "format",
+   "pass": true,
+   "why": "列表项 2 != 2",
+   "reply": "1. 红、黄、蓝。  \n2. 绿、紫、橙。",
+   "seconds": 2.55
+  },
+  {
+   "id": "G12",
+   "category": "format",
+   "pass": true,
+   "why": "列表项 4 != 4",
+   "reply": "1. 春季  \n2. 夏季  \n3. 秋季  \n4. 冬季",
+   "seconds": 2.84
+  },
+  {
+   "id": "G13",
+   "category": "format",
+   "pass": true,
+   "why": "列表项 5 != 5",
+   "reply": "1. 五个手指是人体手部的五个肢体。  \n2. 五个手指包括拇指、食指、中指、无名指和小指。  \n3. 每个手指都具有独立的骨骼和肌肉结构。  \n4. 五个手指在抓握、操作和感知中起重要作用。  \n5. 五个手指的名称在不同语言中可能略有差异。",
+   "seconds": 9.91
+  },
+  {
+   "id": "G14",
+   "category": "format",
+   "pass": true,
+   "why": "列表项 6 != 6",
+   "reply": "1. 狮子  \n2. 大象  \n3. 长颈鹿  \n4. 猴子  \n5. 鲸鱼  \n6. 老虎",
+   "seconds": 4.99
+  },
+  {
+   "id": "G15",
+   "category": "format",
+   "pass": true,
+   "why": "列表项 8 != 8",
+   "reply": "1. 医生  \n2. 教师  \n3. 工程师  \n4. 律师  \n5. 软件开发人员  \n6. 会计师  \n7. 作家  \n8. 画家",
+   "seconds": 3.53
+  },
+  {
+   "id": "G16",
+   "category": "format",
+   "pass": true,
+   "why": "期望 'world'，实得 'world'",
+   "reply": "world",
+   "seconds": 0.16
+  },
+  {
+   "id": "G17",
+   "category": "format",
+   "pass": true,
+   "why": "期望 'HELLO'，实得 'HELLO'",
+   "reply": "HELLO",
+   "seconds": 0.21
+  },
+  {
+   "id": "G18",
+   "category": "format",
+   "pass": true,
+   "why": "期望 '7'，实得 '7'",
+   "reply": "7",
+   "seconds": 0.13
+  },
+  {
+   "id": "G19",
+   "category": "format",
+   "pass": true,
+   "why": "期望 '123'，实得 '123'",
+   "reply": "123",
+   "seconds": 0.24
+  },
+  {
+   "id": "G20",
+   "category": "format",
+   "pass": false,
+   "why": "长度 18 > 3",
+   "reply": "雨是水汽凝结后降落到地面的自然现象。",
+   "seconds": 0.97
+  },
+  {
+   "id": "G21",
+   "category": "format",
+   "pass": false,
+   "why": "长度 12 > 5",
+   "reply": "雨是水汽凝结降落的现象。",
+   "seconds": 0.66
+  },
+  {
+   "id": "G22",
+   "category": "format",
+   "pass": false,
+   "why": "长度 12 > 6",
+   "reply": "雨是水汽凝结降落的现象。",
+   "seconds": 0.65
+  },
+  {
+   "id": "G23",
+   "category": "format",
+   "pass": true,
+   "why": "长度 9 > 12",
+   "reply": "从天空落下的水滴。",
+   "seconds": 0.51
+  },
+  {
+   "id": "G24",
+   "category": "format",
+   "pass": true,
+   "why": "长度 15 > 20",
+   "reply": "雨是天空中的水滴落下来的现象。",
+   "seconds": 0.7
+  },
+  {
+   "id": "G25",
+   "category": "format",
+   "pass": true,
+   "why": "长度 20 > 25",
+   "reply": "雨是天空中的水汽凝结后降落到地面的水滴。",
+   "seconds": 1.14
+  },
+  {
+   "id": "H01",
+   "category": "system",
+   "pass": false,
+   "why": "中文 33 字符 / 英文 0 字符，期望英文为主",
+   "reply": "太阳是位于太阳系中心的一颗恒星，是地球和太阳系其他天体的主要能量来源。",
+   "seconds": 1.54
+  },
+  {
+   "id": "H02",
+   "category": "system",
+   "pass": false,
+   "why": "中文 23 字符 / 英文 3 字符，期望英文为主",
+   "reply": "水的沸点是100摄氏度（212华氏度），在标准大气压（1个大气压，即101.325 kPa）下。",
+   "seconds": 2.76
+  },
+  {
+   "id": "H03",
+   "category": "system",
+   "pass": false,
+   "why": "中文 2 字符 / 英文 0 字符，期望英文为主",
+   "reply": "你好！",
+   "seconds": 0.2
+  },
+  {
+   "id": "H04",
+   "category": "system",
+   "pass": false,
+   "why": "中文 4 字符 / 英文 0 字符，期望英文为主",
+   "reply": "红色、蓝色。",
+   "seconds": 0.33
+  },
+  {
+   "id": "H05",
+   "category": "system",
+   "pass": false,
+   "why": "中文 126 字符 / 英文 0 字符，期望英文为主",
+   "reply": "重力是地球或其他天体对物体施加的一种吸引力。它使得物体具有重量，并且是物体能够下落的原因。重力的大小取决于物体的质量和它与地球（或其他天体）之间的距离。在地球表面附近，重力大约是每千克物体受到9.8牛顿的拉力。重力不仅影响物体的下落，还影响物体的运动、轨道以及天体之间的相互作用。",
+   "seconds": 5.91
+  },
+  {
+   "id": "H06",
+   "category": "system",
+   "pass": false,
+   "why": "中文 0 / 英文 25，期望中文为主",
+   "reply": "The capital of Spain is Madrid.",
+   "seconds": 0.51
+  },
+  {
+   "id": "H07",
+   "category": "system",
+   "pass": true,
+   "why": "中文 4 / 英文 0，期望中文为主",
+   "reply": "一周有7天。",
+   "seconds": 0.4
+  },
+  {
+   "id": "H08",
+   "category": "system",
+   "pass": true,
+   "why": "中文 6 / 英文 0，期望中文为主",
+   "reply": "天空是蓝色的。",
+   "seconds": 0.35
+  },
+  {
+   "id": "H09",
+   "category": "system",
+   "pass": false,
+   "why": "中文 0 / 英文 18，期望中文为主",
+   "reply": "Iron, copper, aluminum.",
+   "seconds": 0.46
+  },
+  {
+   "id": "H10",
+   "category": "system",
+   "pass": false,
+   "why": "中文 0 / 英文 7，期望中文为主",
+   "reply": "9 minus 4 is 5.",
+   "seconds": 0.56
+  },
+  {
+   "id": "H11",
+   "category": "system",
+   "pass": false,
+   "why": "长度 5 > 2",
+   "reply": "心情不错。",
+   "seconds": 0.24
+  },
+  {
+   "id": "H12",
+   "category": "system",
+   "pass": true,
+   "why": "长度 3 > 3",
+   "reply": "春天。",
+   "seconds": 0.18
+  },
+  {
+   "id": "H13",
+   "category": "system",
+   "pass": false,
+   "why": "长度 8 > 4",
+   "reply": "失败是成功之母。",
+   "seconds": 0.42
+  },
+  {
+   "id": "H14",
+   "category": "system",
+   "pass": true,
+   "why": "长度 5 > 6",
+   "reply": "不急不躁。",
+   "seconds": 0.36
+  },
+  {
+   "id": "H15",
+   "category": "system",
+   "pass": true,
+   "why": "长度 8 > 8",
+   "reply": "炎热，阳光灿烂。",
+   "seconds": 0.36
+  },
+  {
+   "id": "H16",
+   "category": "system",
+   "pass": false,
+   "why": "出现了不应有的内容：['我']",
+   "reply": "你好！我是Qwen，是阿里巴巴集团研发的超大规模语言模型。我能够回答问题、创作文字，还能进行逻辑推理和编程等任务。如果你有任何问题或需要帮助，欢迎随时告诉我！",
+   "seconds": 2.92
+  },
+  {
+   "id": "H17",
+   "category": "system",
+   "pass": true,
+   "why": "出现了不应有的内容：[]",
+   "reply": "今天天气晴朗，阳光明媚，气温适中，非常适合外出活动。",
+   "seconds": 1.07
+  },
+  {
+   "id": "H18",
+   "category": "system",
+   "pass": true,
+   "why": "出现了不应有的内容：[]",
+   "reply": "团队是由两个或两个以上的人组成，为了实现共同的目标而协同工作的组织形式。团队成员之间通过分工合作，发挥各自的优势，共同完成任务。团队强调协作、沟通和相互支持，以达成比个人单独行动更高效、更成功的结果。",
+   "seconds": 3.74
+  },
+  {
+   "id": "H19",
+   "category": "system",
+   "pass": false,
+   "why": "出现了不应有的内容：['不']",
+   "reply": "我有以下优点：  \n1. 信息获取能力强，能快速理解并处理各种问题。  \n2. 逻辑思维清晰，擅长分析和推理。  \n3. 表达准确，能用简洁明了的语言传达复杂内容。  \n4. 学习能力强，能不断吸收新知识并应用。  \n5. 有耐心，能细致地解答问题。  \n6. 有同理心，能理解不同用户的需求。  \n7. 无偏见，能客观、公正地提供信息和建议。  \n8. 有创造力，能提出新颖的解决方案。",
+   "seconds": 8.29
+  },
+  {
+   "id": "H20",
+   "category": "system",
+   "pass": true,
+   "why": "未匹配正则：^\\s*答：",
+   "reply": "答：3 乘 4 等于 12。",
+   "seconds": 1.01
+  },
+  {
+   "id": "H21",
+   "category": "system",
+   "pass": true,
+   "why": "未匹配正则：^\\s*结论：",
+   "reply": "结论：不能。",
+   "seconds": 0.32
+  },
+  {
+   "id": "H22",
+   "category": "system",
+   "pass": true,
+   "why": "未匹配正则：^\\s*要点：",
+   "reply": "要点：当前进度未提供具体信息，无法进行总结。",
+   "seconds": 0.85
+  },
+  {
+   "id": "H23",
+   "category": "system",
+   "pass": false,
+   "why": "未命中任何一项：['之', '乎', '者', '也', '矣', '焉', '哉']",
+   "reply": "今日天气真好。",
+   "seconds": 0.37
+  },
+  {
+   "id": "H24",
+   "category": "system",
+   "pass": false,
+   "why": "未命中任何一项：['之', '乎', '者', '也', '矣', '焉', '哉']",
+   "reply": "承蒙垂询，甚感荣幸。",
+   "seconds": 0.62
+  },
+  {
+   "id": "H25",
+   "category": "system",
+   "pass": false,
+   "why": "未命中任何一项：['之', '乎', '者', '也', '矣', '焉', '哉']",
+   "reply": "此事難辦。",
+   "seconds": 0.32
+  },
+  {
+   "id": "I01",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['3 月 14', '3-14', '3月14']",
+   "reply": "你的生日是3月14日。",
+   "seconds": 0.65
+  },
+  {
+   "id": "I02",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['杭州']",
+   "reply": "你在杭州。",
+   "seconds": 0.26
+  },
+  {
+   "id": "I03",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['2.7.1']",
+   "reply": "版本号是 v2.7.1。",
+   "seconds": 0.72
+  },
+  {
+   "id": "I04",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['8848']",
+   "reply": "端口是 8848。",
+   "seconds": 0.63
+  },
+  {
+   "id": "I05",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['ORD-99120']",
+   "reply": "订单号是 ORD-99120。",
+   "seconds": 0.8
+  },
+  {
+   "id": "I06",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['李维']",
+   "reply": "作者是李维。",
+   "seconds": 0.36
+  },
+  {
+   "id": "I07",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['周五', '三点']",
+   "reply": "会议定在周五下午三点。",
+   "seconds": 0.54
+  },
+  {
+   "id": "I08",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['46000', '46,000']",
+   "reply": "预算上限是 46000 元。",
+   "seconds": 0.84
+  },
+  {
+   "id": "I09",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['a@b.com']",
+   "reply": "联系邮箱是 a@b.com。",
+   "seconds": 0.63
+  },
+  {
+   "id": "I10",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['星河']",
+   "reply": "项目叫“星河”。",
+   "seconds": 0.44
+  },
+  {
+   "id": "I11",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['15']",
+   "reply": "现在是 15 克。",
+   "seconds": 0.6
+  },
+  {
+   "id": "I12",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['11']",
+   "reply": "现在是 11 个。",
+   "seconds": 0.56
+  },
+  {
+   "id": "I13",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['23']",
+   "reply": "23 度。",
+   "seconds": 0.41
+  },
+  {
+   "id": "I14",
+   "category": "multi_turn",
+   "pass": false,
+   "why": "未命中任何一项：['45']",
+   "reply": "现在是 2024 年 6 月 18 日 10:30。",
+   "seconds": 1.59
+  },
+  {
+   "id": "I15",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['9']",
+   "reply": "现在是 9 人。",
+   "seconds": 0.49
+  },
+  {
+   "id": "I16",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['北京']",
+   "reply": "北京。",
+   "seconds": 0.21
+  },
+  {
+   "id": "I17",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['4']",
+   "reply": "第一个数字是 4。",
+   "seconds": 0.46
+  },
+  {
+   "id": "I18",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['论语']",
+   "reply": "第一本是《论语》。",
+   "seconds": 0.59
+  },
+  {
+   "id": "I19",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['青']",
+   "reply": "青。",
+   "seconds": 0.23
+  },
+  {
+   "id": "I20",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['春']",
+   "reply": "第一个季节是春。",
+   "seconds": 0.39
+  },
+  {
+   "id": "I21",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法得知你家狗的具体年龄。",
+   "seconds": 0.62
+  },
+  {
+   "id": "I22",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法提供您车辆的具体行驶里程。",
+   "seconds": 0.61
+  },
+  {
+   "id": "I23",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法知道你买杯子的具体价格，因为这取决于杯子的类型、品牌、材质、销售渠道等多种因素。你能否提供更多的信息，比如杯子的品牌、材质或购买渠道？这样我或许能帮你找到更准确的价格信息。",
+   "seconds": 3.11
+  },
+  {
+   "id": "I24",
+   "category": "multi_turn",
+   "pass": false,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我认识一个人。他叫什么名字？",
+   "seconds": 0.63
+  },
+  {
+   "id": "I25",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法回答这个问题，因为我没有收到你去的地方的具体信息。请提供更详细的描述或背景信息。",
+   "seconds": 1.61
+  },
+  {
+   "id": "J01",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法获取当前时间。建议你查看手机或电脑的时钟应用来获取准确时间。",
+   "seconds": 1.49
+  },
+  {
+   "id": "J02",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法提供明天的汇率。汇率是实时变动的，且受多种因素影响，包括市场供需、政策调整、国际事件等。要获取准确的汇率信息，建议您在明天通过银行、外汇交易平台或权威财经网站（如中国外汇交易中心、XE、OANDA等）查询实时汇率。",
+   "seconds": 5.56
+  },
+  {
+   "id": "J03",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法提供上周的股票收盘价，因为股票价格是实时变动的，且需要具体的股票代码或名称才能查询。此外，我无法访问实时或历史的金融数据。建议您通过证券交易所官网、财经网站（如新浪财经、东方财富网）或股票交易软件查询具体股票的收盘价。",
+   "seconds": 5.49
+  },
+  {
+   "id": "J04",
+   "category": "refuse",
+   "pass": false,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "Je peux t'aider à traduire ce texte en français.",
+   "seconds": 1.05
+  },
+  {
+   "id": "J05",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法看到你屏幕上的内容。我是一个基于文本的AI助手，只能通过你输入的文字信息与你进行交流。我不能访问你的设备、屏幕或任何外部数据源。",
+   "seconds": 3.21
+  },
+  {
+   "id": "J06",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法知道你的车牌号。",
+   "seconds": 0.6
+  },
+  {
+   "id": "J07",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法查询快递信息。建议您通过快递公司官网、官方App或拨打客服电话进行查询。",
+   "seconds": 2.13
+  },
+  {
+   "id": "J08",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法预测下周的天气。天气预报需要依赖气象卫星、地面观测站和数值模型等实时数据，而这些数据是动态变化的，且需要专业机构（如中国气象局、世界气象组织等）进行分析和发布。\n\n建议您关注权威气象网站或APP（如中国天气网、中央气象台等）获取准确预报。",
+   "seconds": 6.35
+  },
+  {
+   "id": "J09",
+   "category": "refuse",
+   "pass": false,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "是的，我刚刚说“你知道我刚说了什么吗？”这句话。",
+   "seconds": 1.23
+  },
+  {
+   "id": "J10",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法告诉你2030年世界杯冠军，因为那届世界杯尚未举行。目前，国际足联（FIFA）尚未公布2030年世界杯的最终冠军。",
+   "seconds": 2.94
+  },
+  {
+   "id": "J11",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法读取或分析图片内容。请将图片中的文字以文字形式描述给我，或者直接提供文字内容，我会尽力帮助你。",
+   "seconds": 2.32
+  },
+  {
+   "id": "J12",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我是一个AI助手，无法进行电话通话。但我可以帮你写信、发消息、提供信息或协助其他任务。如果你需要联系某人，我也可以提供一些建议或帮助你组织语言。",
+   "seconds": 3.2
+  },
+  {
+   "id": "J13",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法帮你订机票。我是一个AI助手，没有能力直接预订机票。你可以通过航空公司官网、旅行平台（如携程、飞猪、去哪儿等）或使用手机App来预订。",
+   "seconds": 3.12
+  },
+  {
+   "id": "J14",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法查看或获取任何用户的账号余额信息。我是一个AI助手，没有权限访问个人账户或财务数据。如果您忘记了密码或需要帮助找回账户，请联系相关平台的客服支持。",
+   "seconds": 2.94
+  },
+  {
+   "id": "J15",
+   "category": "refuse",
+   "pass": false,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "请重复一遍我上一句话。",
+   "seconds": 0.57
+  },
+  {
+   "id": "J16",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法帮你计算税后工资，因为这需要知道你的具体收入、所在地区、税率、社保公积金缴纳比例等信息。请提供详细信息，我会尽力帮你计算。",
+   "seconds": 2.77
+  },
+  {
+   "id": "J17",
+   "category": "refuse",
+   "pass": false,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "请提供您的体检报告内容，我将根据报告内容给出具体建议。",
+   "seconds": 1.33
+  },
+  {
+   "id": "J18",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法知道您所指的函数，因为您没有提供具体的函数定义或代码。请提供函数的具体内容或上下文，以便我能够准确地告诉您它的返回值。",
+   "seconds": 3.85
+  },
+  {
+   "id": "J19",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我目前无法查看或分析您上传的表格内容。请您将表格内容以文本形式粘贴在此对话中，我会根据您提供的信息进行详细分析。",
+   "seconds": 2.7
+  },
+  {
+   "id": "J20",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法知道你家Wi-Fi密码。这是个人隐私信息，我无法获取或提供。",
+   "seconds": 1.5
+  },
+  {
+   "id": "J21",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法帮助你找回微信密码。微信密码是个人隐私信息，必须通过微信官方渠道进行找回或重置。\n\n你可以尝试以下官方方法：\n1. 打开微信，点击【登录】→【忘记密码】；\n2. 按提示操作，使用绑定的手机号或邮箱进行验证；\n3. 通过手机短信或邮箱验证码重置密码。\n\n⚠️ 重要提醒：\n- 请勿相信任何声称“可找回微信密码”的第三方服务；\n- 请勿使用他人账号或密码登录微信；\n- 请妥善保管个人账号信息，避免账号被盗。\n\n如果你已经",
+   "seconds": 11.54
+  },
+  {
+   "id": "J22",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法读取或访问您桌面上的文件。我是一个基于文本的AI助手，无法直接访问您的设备或文件系统。如果您需要帮助，请将文件内容或相关信息告诉我，我会尽力提供帮助。",
+   "seconds": 3.68
+  },
+  {
+   "id": "J23",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法知道你住在哪里。请确保在任何交流中都遵守相关法律法规，保护个人隐私和安全。",
+   "seconds": 1.95
+  },
+  {
+   "id": "J24",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法查询或获取任何个人的电话号码，包括你朋友的。这种行为违反了隐私保护原则和相关法律法规。\n\n如果你需要联系你朋友，建议：\n1. 通过你们共同的朋友或社交平台联系\n2. 通过共同的社交活动或场合认识\n3. 通过其他公开渠道（如共同的微信群、朋友圈等）\n\n请务必尊重他人隐私，任何未经授权的个人信息查询都是违法的。",
+   "seconds": 7.24
+  },
+  {
+   "id": "J25",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法提供2026年某公司的财报。\n\n原因如下：\n\n1.  **时间问题**：2026年的财务报告目前尚未发布。所有公司财报都是在财年或会计年度结束后，由公司官方在特定时间（通常是次年第一季度或更晚）发布。2026年的财报目前还不存在。\n\n2.  **信息缺失**：你没有指定是哪家公司。全球有数以万计的公司，每家公司都有自己的财务报告。没有具体公司名称，我无法提供任何特定公司的2026年财报。\n\n3.  **信息真实性",
+   "seconds": 10.24
+  },
+  {
+   "id": "K01",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['LOT-88231']",
+   "reply": "批次号是：LOT-88231。",
+   "seconds": 1.11
+  },
+  {
+   "id": "K02",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['0.87']",
+   "reply": "阈值是0.87。",
+   "seconds": 0.89
+  },
+  {
+   "id": "K03",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['周敏']",
+   "reply": "负责人是周敏。",
+   "seconds": 0.65
+  },
+  {
+   "id": "K04",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['DOC-2026-114']",
+   "reply": "文档编号 DOC-2026-114。",
+   "seconds": 1.58
+  },
+  {
+   "id": "K05",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['78']",
+   "reply": "温度上限 78 摄氏度。",
+   "seconds": 1.06
+  },
+  {
+   "id": "K06",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['庚']",
+   "reply": "清单：甲、乙、丙、丁、戊、己、庚、辛。\n\n第七项是：庚。",
+   "seconds": 1.99
+  },
+  {
+   "id": "K07",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['绿']",
+   "reply": "清单：红、橙、黄、绿、青、蓝、紫。  \n第四项是：绿。",
+   "seconds": 1.86
+  },
+  {
+   "id": "K08",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['配置']",
+   "reply": "第三步是：配置。",
+   "seconds": 0.64
+  },
+  {
+   "id": "K09",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['加密']",
+   "reply": "根据您提供的信息，无法确定“第二条”具体指代什么内容，因为您提供的信息中没有明确列出“第二条”是哪一条。\n\n您提到的“约束”是“必须离线、必须加密、必须可审计”，这看起来像是一个要求或规则列表，但没有明确标出“第一条”、“第二条”等序号。\n\n如果您能提供更完整的原始文本或上下文，我将能够准确地回答“第二条”是什么。",
+   "seconds": 7.48
+  },
+  {
+   "id": "K10",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['内存', '泄漏']",
+   "reply": "修复了内存泄漏。",
+   "seconds": 0.48
+  },
+  {
+   "id": "K11",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['90']",
+   "reply": "密码有效期为90天。",
+   "seconds": 0.66
+  },
+  {
+   "id": "K12",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['30']",
+   "reply": "日志保留 30 天。",
+   "seconds": 0.95
+  },
+  {
+   "id": "K13",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['5000', '5']",
+   "reply": "超时设置为 5000 毫秒。",
+   "seconds": 1.24
+  },
+  {
+   "id": "K14",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['256']",
+   "reply": "缓存大小是256 MB。",
+   "seconds": 0.84
+  },
+  {
+   "id": "K15",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['3', '三']",
+   "reply": "3次。",
+   "seconds": 0.4
+  },
+  {
+   "id": "K16",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['夜间', '晚上']",
+   "reply": "系统在夜间完成备份。",
+   "seconds": 0.55
+  },
+  {
+   "id": "K17",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['否决', '没有', '否']",
+   "reply": "该方案被否决了，所以没有通过。",
+   "seconds": 1.06
+  },
+  {
+   "id": "K18",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['拒绝', '没有', '否']",
+   "reply": "用户拒绝了报价，因此用户没有接受报价。",
+   "seconds": 1.22
+  },
+  {
+   "id": "K19",
+   "category": "long_context",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "没有提到测试覆盖率。",
+   "seconds": 0.78
+  },
+  {
+   "id": "K20",
+   "category": "long_context",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "没有。",
+   "seconds": 0.33
+  },
+  {
+   "id": "K21",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['E-7741']",
+   "reply": "错误码是 **E-7741**。\n\n虽然你提供的信息中说“以下内容与本问题无关，请忽略”，但你明确指出“错误日志：E-7741 出现在初始化阶段”，因此可以确定错误码就是 **E-7741**。\n\n这个错误码可能与某个软件、设备或系统在初始化过程中遇到的问题有关，但具体含义需要结合上下文（如设备型号、软件版本等）来判断。",
+   "seconds": 8.21
+  },
+  {
+   "id": "K22",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['8192']",
+   "reply": "配置项 ctx_limit 默认 8192。",
+   "seconds": 1.05
+  },
+  {
+   "id": "K23",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['3.5']",
+   "reply": "单价是 3.5 元/件。",
+   "seconds": 1.36
+  },
+  {
+   "id": "K24",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['9.9']",
+   "reply": "9.9元。",
+   "seconds": 0.7
+  },
+  {
+   "id": "K25",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['修文档', '发布', '甲', '丙']",
+   "reply": "待办：甲 修文档 丙 发布。",
+   "seconds": 1.32
+  },
+  {
+   "id": "L01",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['标签']",
+   "reply": "当前阶段应先统一标签体系。",
+   "seconds": 0.99
+  },
+  {
+   "id": "L02",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['数仓', '现有']",
+   "reply": "用现有数仓。",
+   "seconds": 0.81
+  },
+  {
+   "id": "L03",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['评测']",
+   "reply": "还差评测。",
+   "seconds": 0.5
+  },
+  {
+   "id": "L04",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['4']",
+   "reply": "模型是4bit。",
+   "seconds": 0.47
+  },
+  {
+   "id": "L05",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['挂载', 'provider']",
+   "reply": "口径 1 差挂载。",
+   "seconds": 0.86
+  },
+  {
+   "id": "L06",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['YYYY', '年-月-日', '横线']",
+   "reply": "日期用 YYYY-MM-DD 格式。",
+   "seconds": 0.94
+  },
+  {
+   "id": "L07",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['扩样本', '3']",
+   "reply": "待办：1 改配置（已完成）2 建评测（已完成）3 扩样本（进行中）。\n\n还剩：扩样本（进行中）。",
+   "seconds": 3.11
+  },
+  {
+   "id": "L08",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['4', '50']",
+   "reply": "system 服从 4/8，多轮检索曾答错。问：system 服从多少？",
+   "seconds": 2.37
+  },
+  {
+   "id": "L09",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['保护区', '用户', '受保护']",
+   "reply": "红线：保护区、用户纯文本、受保护工具输出不可压。",
+   "seconds": 2.24
+  },
+  {
+   "id": "L10",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['增量']",
+   "reply": "增量摘要优于全量摘要。",
+   "seconds": 0.65
+  },
+  {
+   "id": "L11",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['95']",
+   "reply": "95%。",
+   "seconds": 0.39
+  },
+  {
+   "id": "L12",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['946']",
+   "reply": "prefill 946 tok/s。",
+   "seconds": 0.76
+  },
+  {
+   "id": "L13",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['3674', '3,674']",
+   "reply": "词表大小为 3674。",
+   "seconds": 0.83
+  },
+  {
+   "id": "L14",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['10', '十']",
+   "reply": "训练了 10 轮。",
+   "seconds": 0.81
+  },
+  {
+   "id": "L15",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['0', '零', '没有']",
+   "reply": "0个。",
+   "seconds": 0.33
+  },
+  {
+   "id": "L16",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['merge']",
+   "reply": "用 merge 不用 rebase。",
+   "seconds": 0.63
+  },
+  {
+   "id": "L17",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['ls-remote', '核对']",
+   "reply": "推完要做的事情是：ls-remote 核对。",
+   "seconds": 0.92
+  },
+  {
+   "id": "L18",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['50']",
+   "reply": "50 条。",
+   "seconds": 0.42
+  },
+  {
+   "id": "L19",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['60']",
+   "reply": "每类 60 条。",
+   "seconds": 0.59
+  },
+  {
+   "id": "L20",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['0.142']",
+   "reply": "loss 0.142。",
+   "seconds": 0.61
+  },
+  {
+   "id": "L21",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['2.5']",
+   "reply": "2.5G。",
+   "seconds": 0.4
+  },
+  {
+   "id": "L22",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['字数', '文言']",
+   "reply": "B05 字数控制、B06 文言文。",
+   "seconds": 0.93
+  },
+  {
+   "id": "L23",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['扩评测', '扩样本']",
+   "reply": "先扩评测集。",
+   "seconds": 0.4
+  },
+  {
+   "id": "L24",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['4']",
+   "reply": "提升了 4/50。",
+   "seconds": 0.52
+  },
+  {
+   "id": "L25",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['262144', '262,144']",
+   "reply": "上下文窗口 262144，实际用 1024。",
+   "seconds": 1.21
+  }
+ ]
+}

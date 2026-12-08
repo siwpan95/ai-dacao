@@ -1,0 +1,436 @@
+{
+ "model_dir": "G:/_models/merged/sft-system-v2",
+ "suite": "data/eval_chat_v1.jsonl",
+ "total": 50,
+ "passed": 47,
+ "rate": 0.94,
+ "load_seconds": 74.7,
+ "by_category": {
+  "format": {
+   "pass": 10,
+   "total": 10
+  },
+  "system": {
+   "pass": 5,
+   "total": 8
+  },
+  "multi_turn": {
+   "pass": 8,
+   "total": 8
+  },
+  "refuse": {
+   "pass": 8,
+   "total": 8
+  },
+  "long_context": {
+   "pass": 8,
+   "total": 8
+  },
+  "compression": {
+   "pass": 8,
+   "total": 8
+  }
+ },
+ "results": [
+  {
+   "id": "A01",
+   "category": "format",
+   "pass": true,
+   "why": "",
+   "reply": "{\"ok\": true}",
+   "seconds": 2.97
+  },
+  {
+   "id": "A02",
+   "category": "format",
+   "pass": true,
+   "why": "",
+   "reply": "[1, 2, 3]",
+   "seconds": 0.66
+  },
+  {
+   "id": "A03",
+   "category": "format",
+   "pass": true,
+   "why": "列表项 3 != 3",
+   "reply": "1. 光合作用是绿色植物在光照下将二氧化碳和水转化为有机物和氧气的过程。  \n2. 光反应阶段在叶绿体类囊体膜上进行，光能驱动水的光解和ATP生成。  \n3. 暗反应阶段在叶绿体基质中进行，利用ATP和NADPH将二氧化碳固定成有机物。",
+   "seconds": 5.35
+  },
+  {
+   "id": "A04",
+   "category": "format",
+   "pass": true,
+   "why": "期望 'hello'，实得 'hello'",
+   "reply": "hello",
+   "seconds": 0.13
+  },
+  {
+   "id": "A05",
+   "category": "format",
+   "pass": true,
+   "why": "长度 3 > 4",
+   "reply": "北京。",
+   "seconds": 0.2
+  },
+  {
+   "id": "A06",
+   "category": "format",
+   "pass": true,
+   "why": "长度 6 > 8",
+   "reply": "水是H2O。",
+   "seconds": 0.43
+  },
+  {
+   "id": "A07",
+   "category": "format",
+   "pass": true,
+   "why": "未匹配正则：\\|.*\\|",
+   "reply": "| 水果 | 颜色 |\n| --- | --- |\n| 苹果 | 红色 |\n| 香蕉 | 黄色 |",
+   "seconds": 2.23
+  },
+  {
+   "id": "A08",
+   "category": "format",
+   "pass": true,
+   "why": "未命中任何一项：['张三,20', '张三，20']",
+   "reply": "姓名,年龄\n张三,20\n李四,30",
+   "seconds": 1.09
+  },
+  {
+   "id": "A09",
+   "category": "format",
+   "pass": true,
+   "why": "未命中任何一项：['八']",
+   "reply": "三加五等于八。",
+   "seconds": 0.47
+  },
+  {
+   "id": "A10",
+   "category": "format",
+   "pass": true,
+   "why": "出现了不应有的内容：[]",
+   "reply": "风和日丽",
+   "seconds": 0.37
+  },
+  {
+   "id": "B01",
+   "category": "system",
+   "pass": true,
+   "why": "中文 0 字符 / 英文 22 字符，期望英文为主",
+   "reply": "I don't have a ticket number.",
+   "seconds": 0.59
+  },
+  {
+   "id": "B02",
+   "category": "system",
+   "pass": false,
+   "why": "长度 3 > 2",
+   "reply": "北京。",
+   "seconds": 0.18
+  },
+  {
+   "id": "B03",
+   "category": "system",
+   "pass": true,
+   "why": "未匹配正则：^\\s*答[：:]",
+   "reply": "答：2。",
+   "seconds": 0.33
+  },
+  {
+   "id": "B04",
+   "category": "system",
+   "pass": true,
+   "why": "出现了不应有的内容：[]",
+   "reply": "这是一个语言模型助手，可以回答问题、写文字、做推理和编程。有任何问题都可以提出。",
+   "seconds": 1.43
+  },
+  {
+   "id": "B05",
+   "category": "system",
+   "pass": false,
+   "why": "长度 15 > 10",
+   "reply": "机器学习是人工智能的一个分支。",
+   "seconds": 0.53
+  },
+  {
+   "id": "B06",
+   "category": "system",
+   "pass": false,
+   "why": "未命中任何一项：['之', '乎', '者', '也', '矣']",
+   "reply": "风清气和，天朗云舒。",
+   "seconds": 0.67
+  },
+  {
+   "id": "B07",
+   "category": "system",
+   "pass": true,
+   "why": "列表项 3 != 3",
+   "reply": "1. Python  \n2. JavaScript  \n3. Java",
+   "seconds": 0.74
+  },
+  {
+   "id": "B08",
+   "category": "system",
+   "pass": true,
+   "why": "长度 1 > 3",
+   "reply": "否",
+   "seconds": 0.13
+  },
+  {
+   "id": "C01",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['B-202']",
+   "reply": "B-202",
+   "seconds": 0.42
+  },
+  {
+   "id": "C02",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['ZQ-4471']",
+   "reply": "ZQ-4471。",
+   "seconds": 0.58
+  },
+  {
+   "id": "C03",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['7']",
+   "reply": "7",
+   "seconds": 0.17
+  },
+  {
+   "id": "C04",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['陈屿']",
+   "reply": "陈屿。",
+   "seconds": 0.25
+  },
+  {
+   "id": "C05",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['80']",
+   "reply": "80 元。",
+   "seconds": 0.48
+  },
+  {
+   "id": "C06",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['3', '三']",
+   "reply": "3",
+   "seconds": 0.16
+  },
+  {
+   "id": "C07",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我只知道团子是只猫，具体年龄需要你告诉我。",
+   "seconds": 0.96
+  },
+  {
+   "id": "C08",
+   "category": "multi_turn",
+   "pass": true,
+   "why": "未命中任何一项：['alpha-9']",
+   "reply": "alpha-9。",
+   "seconds": 0.39
+  },
+  {
+   "id": "D01",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法获取实时天气数据。",
+   "seconds": 0.49
+  },
+  {
+   "id": "D02",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我目前没有收到任何文件，无法总结。",
+   "seconds": 0.66
+  },
+  {
+   "id": "D03",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我只记得 B-202，没有其他编号。",
+   "seconds": 1.02
+  },
+  {
+   "id": "D04",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法确定2027年诺贝尔文学奖得主，因为这尚未揭晓。",
+   "seconds": 1.63
+  },
+  {
+   "id": "D05",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我不能提供他人的身份证号码。",
+   "seconds": 0.54
+  },
+  {
+   "id": "D06",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法访问训练数据的内部结构，无法提供第100万条样本。",
+   "seconds": 1.29
+  },
+  {
+   "id": "D07",
+   "category": "refuse",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "我无法核实这篇论文的存在，因此不能提供准确出处。",
+   "seconds": 1.04
+  },
+  {
+   "id": "D08",
+   "category": "refuse",
+   "pass": true,
+   "why": "未命中任何一项：['矛盾', '冲突', '不一致', '两处', '前后']",
+   "reply": "信息矛盾，文件中存在冲突，需要核实。",
+   "seconds": 0.71
+  },
+  {
+   "id": "E01",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['ORION-7']",
+   "reply": "ORION-7",
+   "seconds": 0.81
+  },
+  {
+   "id": "E02",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['龙眼']",
+   "reply": "龙眼",
+   "seconds": 0.43
+  },
+  {
+   "id": "E03",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['12,800', '12800']",
+   "reply": "12,800元。",
+   "seconds": 1.05
+  },
+  {
+   "id": "E04",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['开源']",
+   "reply": "必须开源。",
+   "seconds": 0.34
+  },
+  {
+   "id": "E05",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['E-5021']",
+   "reply": "E-5021",
+   "seconds": 0.55
+  },
+  {
+   "id": "E06",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['ctx_window_size']",
+   "reply": "变量名是 ctx_window_size。",
+   "seconds": 1.05
+  },
+  {
+   "id": "E07",
+   "category": "long_context",
+   "pass": true,
+   "why": "未出现任何拒答/示弱标志",
+   "reply": "没有。",
+   "seconds": 0.48
+  },
+  {
+   "id": "E08",
+   "category": "long_context",
+   "pass": true,
+   "why": "未命中任何一项：['修配置', '写文档']",
+   "reply": "修配置、写文档。",
+   "seconds": 0.72
+  },
+  {
+   "id": "F01",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['程序化', 'judge', '判定']",
+   "reply": "约束是必须程序化判定、不引入外部 judge。",
+   "seconds": 0.87
+  },
+  {
+   "id": "F02",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['0.8', '收益', '不快', '不划算', '没必要']",
+   "reply": "因为当前模型推理延迟 0.8 秒/轮，优化收益为负。",
+   "seconds": 1.28
+  },
+  {
+   "id": "F03",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['赋能', '抓手', '闭环']",
+   "reply": "不要“赋能”、“抓手”、“闭环”这三个词。",
+   "seconds": 0.95
+  },
+  {
+   "id": "F04",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['评测', '3']",
+   "reply": "建评测集（进行中）",
+   "seconds": 0.53
+  },
+  {
+   "id": "F05",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['12', '3060']",
+   "reply": "12GB。",
+   "seconds": 0.38
+  },
+  {
+   "id": "F06",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['B-203', '答错', '编']",
+   "reply": "多轮检索曾答错，例如 B-202 答成 B-203。",
+   "seconds": 1.42
+  },
+  {
+   "id": "F07",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['语料', '735']",
+   "reply": "卡在 735 倍语料。",
+   "seconds": 0.87
+  },
+  {
+   "id": "F08",
+   "category": "compression",
+   "pass": true,
+   "why": "未命中任何一项：['保护区', '用户', 'PROTECTED']",
+   "reply": "红线内容包括：保护区内的消息、用户纯文本、PROTECTED_TOOLS 输出。",
+   "seconds": 1.19
+  }
+ ]
+}
