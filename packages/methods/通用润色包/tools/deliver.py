@@ -41,19 +41,16 @@ def load(chs):
             d = json.load(open(f, encoding='utf-8'))
         except Exception:
             continue
-        # gate 报告的 ch 字段历史上有三种形态：int 910 / "910" / "ch910"。
-        # CLI 这里统一收 int，比较前也统一归一成 int，避免拿 'ch376' 和 376 比永远不中。
-        pre = str(_cfg().get('chapter_prefix') or 'ch')
+        # gate 的 ch 可能是 'ch376' 或 376，统一成整数再比（v8.4 修）
         got = set()
         for r in d.get('rows', []):
-            raw = r.get('ch')
-            if isinstance(raw, int):
-                got.add(raw)
-                continue
-            s = str(raw).strip()
-            digits = s[len(pre):] if pre and s.startswith(pre) else s
-            if digits.isdigit():
-                got.add(int(digits))
+            v = r.get('ch')
+            if isinstance(v, str):
+                v = v.replace('ch', '').strip()
+            try:
+                got.add(int(v))
+            except (TypeError, ValueError):
+                pass
         if set(chs) <= got:
             return f, d
     return None, None
@@ -97,16 +94,10 @@ def main():
     L.append('')
     L.append('| 章 | 字数 | 句长 | σ | 段长 | CV | 长句% | 分号/千 | 指纹/千 | 保真 | 硬门槛 |')
     L.append('|---|---|---|---|---|---|---|---|---|---|---|')
-    # r3 起部分字段会显式写 None（例如 fid 未取到），%f/%d 遇到 None 会抛
-    # TypeError。这里统一归一成 0，保证交付说明永远能生成，不因可选字段缺失而崩。
-    def _num(v, default=0):
-        return default if v is None else v
-
     for r in rows:
         L.append('| %d | %d | %.1f | %.1f | %.1f | %.2f | %.1f | %.0f | %.1f | %.2f | %s |'
-                 % (r['ch'], _num(r['n']), _num(r['mean']), _num(r['sd']), _num(r['avg_p']),
-                    _num(r['cv']), _num(r['long25']), _num(r['semi']),
-                    _num(r.get('deslop')), _num(r.get('fid')),
+                 % (r['ch'], r['n'], r['mean'], r['sd'], r['avg_p'], r['cv'],
+                    r['long25'], r['semi'], r.get('deslop', 0), r.get('fid', 0),
                     'PASS' if not r.get('hard') else 'FAIL'))
     L.append('')
     if drift:

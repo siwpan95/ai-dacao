@@ -528,24 +528,6 @@ def main():
     paths = [p for p in paths if os.path.exists(p)]
     if not paths:
         print('没有可检查的草稿'); return 2
-
-    # v8.4-r3+：deliver.py 从 config.report_dir 找 gate-*.json。以前不传 --json
-    # 就不落报告，deliver 必然"没找到"——这里给一个默认落点：
-    #   --start/--end → gate-<start>-<end>.json；文件模式 → gate-<首章>-<末章>.json。
-    # 显式传 --json 时完全尊重用户路径，不覆盖。
-    if not a.json:
-        rep = c.get('report_dir') or _D('reports')
-        os.makedirs(rep, exist_ok=True)
-        chs = []
-        for p in paths:
-            base = os.path.basename(p)
-            stem = os.path.splitext(base)[0]
-            digits = stem[len(pre):] if pre and stem.startswith(pre) else stem
-            if digits.isdigit():
-                chs.append(int(digits))
-        tag = ('%d-%d' % (a.start, a.end or a.start)) if a.start else (
-            '%d-%d' % (min(chs), max(chs)) if chs else 'adhoc')
-        a.json = os.path.join(rep, 'gate-%s.json' % tag)
     return run(paths, strict=a.strict, md=a.md, json_out=a.json)
 
 
