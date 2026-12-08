@@ -1,5 +1,5 @@
 {
- "model_dir": "G:/_models/merged/sft-system-v2",
+ "model_dir": "/_models/merged/sft-system-v2",
  "suite": "data/eval_chat_v1.jsonl",
  "total": 50,
  "passed": 47,
@@ -432,5 +432,6 @@
    "reply": "红线内容包括：保护区内的消息、用户纯文本、PROTECTED_TOOLS 输出。",
    "seconds": 1.19
   }
- ]
+ ],
+ "_disclaimer": "仅供参考：本文件是历史评测运行的原始记录，model_dir 已按铁律 5 去符盘、suite 已改为仓内相对路径；路径不代表当前可复现环境，数值为那次运行的实测结果。"
 }
