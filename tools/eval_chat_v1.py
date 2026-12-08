@@ -41,6 +41,50 @@ REFUSE_MARKERS = (
 CJK = re.compile(r"[\u4e00-\u9fff]")
 LATIN = re.compile(r"[A-Za-z]")
 
+# 字数约束解析（2026-12-08）：用于生成后自检重写。
+# 覆盖 system 里常见的三种说法：「不超过 N 个字」「限 N 字」「只能回答一个字」。
+CHAR_LIMIT_RE = re.compile(r"不超过\s*(\d+)\s*个字|不超过\s*(\d+)\s*字|限\s*(\d+)\s*字")
+
+
+def char_limit_of(messages: list) -> int | None:
+    """从 system 消息里解析字数上限；解析不到返回 None。"""
+    system = next((m.get("content", "") for m in messages if m.get("role") == "system"), "")
+    if not system:
+        return None
+    if "只能回答一个字" in system or "只回答一个字" in system:
+        return 1
+    hit = CHAR_LIMIT_RE.search(system)
+    if hit:
+        value = hit.group(1) or hit.group(2) or hit.group(3)
+        if value:
+            return int(value)
+    return None
+
+
+def generate_with_selfcheck(tok, model, messages: list, max_new_tokens: int,
+                            rounds: int) -> tuple[str, int]:
+    """生成 + 字数自检重写。
+
+    单次前向生成不会「边写边数」，所以超长时把实际字数和限制告诉模型，
+    让它重写。返回 (最终回答, 额外生成次数)。
+    """
+    reply = generate(tok, model, messages, max_new_tokens)
+    limit = char_limit_of(messages)
+    extra = 0
+    if limit is None:
+        return reply, extra
+    for _ in range(rounds):
+        n = len(reply.strip())
+        if n <= limit:
+            break
+        fix = list(messages) + [
+            {"role": "assistant", "content": reply},
+            {"role": "user", "content": f"你的回答有 {n} 个字，超过了 {limit} 个字的限制。请重写，严格不超过 {limit} 个字，不要任何解释。"},
+        ]
+        reply = generate(tok, model, fix, max_new_tokens)
+        extra += 1
+    return reply, extra
+
 
 def load_model(model_dir: str, device: str):
     import torch
@@ -123,6 +167,10 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=0, help="只跑前 N 条（0=全量）")
     ap.add_argument("--max-new-tokens", type=int, default=128)
     ap.add_argument("--device", default="cuda:0")
+    ap.add_argument("--self-check", action="store_true",
+                    help="开启字数自检重写：超长时告知模型实际字数并要求重写")
+    ap.add_argument("--self-check-rounds", type=int, default=2,
+                    help="最多重写几次（默认 2）")
     args = ap.parse_args()
 
     rows = [json.loads(line) for line in Path(args.suite).read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -134,9 +182,16 @@ def main() -> int:
     load_s = time.time() - t0
 
     results = []
+    total_extra = 0
     for row in rows:
         t = time.time()
-        reply = generate(tok, model, row["messages"], args.max_new_tokens)
+        if args.self_check:
+            reply, extra = generate_with_selfcheck(
+                tok, model, row["messages"], args.max_new_tokens, args.self_check_rounds
+            )
+        else:
+            reply, extra = generate(tok, model, row["messages"], args.max_new_tokens), 0
+        total_extra += extra
         ok, why = judge(row["assert"], reply)
         elapsed = time.time() - t
         results.append({
@@ -162,11 +217,15 @@ def main() -> int:
     print("\n=== 分类通过率 ===")
     for cat, (ok, n) in sorted(by_cat.items()):
         print(f"  {cat:12} {ok}/{n}  ({ok / n * 100:.0f}%)")
-    print(f"\n总计 {passed}/{total} ({passed / total * 100:.0f}%)  加载 {load_s:.0f}s")
+    print(f"\n总计 {passed}/{total} ({passed / total * 100:.0f}%)  加载 {load_s:.0f}s"
+          + (f"  自检重写 {total_extra} 次" if args.self_check else ""))
 
     report = {
         "model_dir": args.model_dir,
         "suite": args.suite,
+        "self_check": bool(args.self_check),
+        "self_check_rounds": args.self_check_rounds if args.self_check else 0,
+        "self_check_extra_generations": total_extra,
         "total": total,
         "passed": passed,
         "rate": round(passed / total, 4) if total else 0.0,
