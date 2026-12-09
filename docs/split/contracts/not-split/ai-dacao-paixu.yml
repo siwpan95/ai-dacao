@@ -6,3 +6,30 @@ verification: python -m pytest tests -q
 controlled_by: agent
 owns: 生成器/数据 artifact 生产
 forbids: 模型权重/质量判定/会话总控
+
+# 消费者登记（2026-12-09 加）
+#
+# 为什么必须登记：paixu 从「只有一个消费者」变成「有两个」，改动前必须知道有谁在用。
+# 否则本仓改了 textgen 或 tokenizer，SOP 那边是静默失效——不会报错，只会在某天
+# 发现 token 数或产物对不上。
+consumers:
+  - repo: SOP
+    kind: vendor
+    path: vendor/paixu/          # SOP 仓内的落点
+    since: "2026-12-09"
+    scope: 整包复制（paixu/ content/ packs/ taxonomy/ fingerprints/ tests/ tools/
+           stack/ examples/ docs/ + README + LICENSE + pyproject）
+    excluded: __pycache__/ .git/ .github/ *.egg-info/ .venv/
+    sync: 手动 rsync —— 步骤与命令写在 SOP/vendor/paixu/VENDOR.md
+    code_change: |
+      SOP 侧仅一处改动，且不在本副本内：
+      SOP/sop_bpe.py 是本包 paixu/textgen/tokenizer.py 的副本，修了它的预分词正则
+      （原式 [^\s] 把所有空白挡在门外，导致 token 计数偏低、encode→decode 不还原）。
+      vendor/paixu/ 下的文件与本仓逐字节一致，未做任何改动。
+    why: |
+      paixu 的字面意思是「排版」，SOP 处理的是「字模」（token）。
+      活版印刷 = 字模 + 字盘 + 排版 + 印刷，四件事在同一个仓里才完整；
+      见 SOP/docs/活版印刷调研-2026-12-09.md。
+
+# 待办：本仓若升级 tokenizer，需同步 SOP 的 sop_bpe.py（那是带 bug 修复的副本，
+# 不能直接覆盖，要先看上游是否已修同一处）。

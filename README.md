@@ -7,7 +7,7 @@
 | 目录 | 是什么 | 在版本控制里 |
 |---|---|---|
 | `packages/methods/` | 方法论四包（模板/零件/母题/润色） | 本仓 |
-| `packages/paixu/` | 排版与资产引擎 | 本仓 |
+| `packages/paixu/` | 排版与资产引擎（**已被 SOP 整包 vendored** → `SOP/vendor/paixu/`，契约见 `docs/split/contracts/not-split/ai-dacao-paixu.yml` 的 `consumers`） | 本仓 |
 | **`../ai-dacao-write/`** | **内容仓（正文/设定/审校）** | **独立仓 [ai-dacao-write](https://gitee.com/siwpan98/ai-dacao-write)，相对路径 `../ai-dacao-write` 自愈发现** |
 | `app/` `ports/` `adapters/` `contracts/` `stack/` | 核心代码与契约 | 本仓 |
 
