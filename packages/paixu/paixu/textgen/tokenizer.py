@@ -164,6 +164,18 @@ class Tokenizer:
         return tuple(self.id_of[part] for part in parts if part in self.id_of)
 
     def encode(self, text: str) -> List[int]:
+        # ⚠ 已知缺陷（2026-12-09 由 SOP 侧发现，此处**故意不改**）
+        #
+        # 下面的预分词正则里 `[^\s]` 把所有空白排除在外，于是：
+        #   · count() 偏低——空白在 BPE 里是真实 token（byte-level 的 Ġ / Ċ），
+        #     实测 SOP 的 input/poem.txt 151 字只算出 133 token；
+        #   · encode → decode **不还原**（空白丢失），往返必失败。
+        #
+        # 下游修法是把正则补上 `\s+`（SOP 的 sop_bpe.py 已经这么做，往返通过）。
+        # 但**本仓不能照抄**：span.py 的 token_spans 依赖「token 序列与 piece 对齐」，
+        # 一旦空白进 token 流，坐标就会和文本片段错位。要修得同时改 span.py 的对齐逻辑，
+        # 并重跑 tests。在那之前，这里的口径（不含空白）是自洽的——只是不能拿它
+        # 去和模型的真实 token 数对齐。
         ids: List[int] = []
         for piece in re.findall(r" ?[A-Za-z]+| ?\d+|[\u4e00-\u9fff]|[^\s]", text):
             ids.extend(self._encode_piece(piece))
