@@ -1,0 +1,55 @@
+# 行尾契约（2026-12-09 加）
+#
+# 本仓此前**没有** .gitattributes，靠各机 core.autocrlf 猜。实测本机 autocrlf=true 时
+# 工作区 312/768 个文件带 CRLF（168 个 .py、67 个 .md、30 个 .jsonl），
+# 而**入库侧本来就全是 LF**（git ls-files --eol 实测 index: lf 759 / -text 2 / none 7）。
+#
+# 所以问题在**检出行为**，不在历史数据。但有一处是真的坏了：
+# docs/STATUS-2026-12-05.md 工作区是 **mixed**（部分行 LF、部分 CRLF），
+# 入库是 LF —— 这是某次编辑混了行尾，重新检出即可恢复。
+#
+# 数据文件尤其不能漂：本仓有 31 个 .jsonl（评测集、语料、记录），
+# 行尾就是记录分隔符，CRLF 会让 json.loads 把 '\r' 留在字符串末尾。
+
+* text=auto eol=lf
+
+*.py     text eol=lf
+*.md     text eol=lf
+*.txt    text eol=lf
+*.json   text eol=lf
+*.jsonl  text eol=lf
+*.toml   text eol=lf
+*.cfg    text eol=lf
+*.yml    text eol=lf
+*.yaml   text eol=lf
+*.html   text eol=lf
+*.css    text eol=lf
+*.js     text eol=lf
+*.in     text eol=lf
+*.sh     text eol=lf
+
+# Windows 脚本必须 CRLF
+*.ps1    text eol=crlf
+*.bat    text eol=crlf
+*.cmd    text eol=crlf
+
+# 二进制：模型权重 / 归档不能做换行转换
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.ico    binary
+*.pdf    binary
+*.zip    binary
+*.gz     binary
+*.whl    binary
+*.gguf   binary
+*.ggml   binary
+*.bin    binary
+*.pt     binary
+*.pth    binary
+*.safetensors binary
+*.onnx   binary
+*.pkl    binary
+*.npy    binary
+*.npz    binary
