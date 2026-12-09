@@ -28,6 +28,19 @@ pip install -e ".[textgen]"   # 想用随机文案生成器时（多一个 PyYAM
 需要 Python ≥ 3.9。装好后有 `paixu` 命令（以及可选的 `paixu-textgen`）；
 不装也能用 `python -m paixu` / `python -m paixu.textgen`。
 
+### Python 3.13 上的两个坑（2026-12-09 实测）
+
+跑 `pytest tests -q` 时踩到两个**环境**问题（不是代码问题，但会让测试全挂）：
+
+| 症状 | 根因 | 修法 |
+|---|---|---|
+| `ModuleNotFoundError: No module named 'typing.io'` | 测试间接引入 `omegaconf` → `antlr4-python3-runtime 4.7.2`，而 4.7.2 的 `Lexer.py` 有 `from typing.io import TextIO`；Python 3.13 移除了 `typing.io` | 升到 **4.9.3**（`omegaconf 2.3.1` 要求 `==4.9.*`，4.7.2 本来就是装错了）。注意 `latex2sympy2` 声明要 4.7.2，实测在 4.9.3 下仍可用，只多一条版本警告 |
+| `test_cli` 断言失败：期望 `['2. 李四', '1. 张三']`，实得 `['1. 张三', '2. 李四']` | 缺 `pypinyin` → 排序降级为 Unicode 码位序（张 U+5F20 < 李 U+674E） | `pip install "pypinyin>=0.50"`（它在 `dependencies` 里，是**必装**） |
+
+补齐后：**118 passed**（Python 3.13 + antlr4 4.9.3 + pypinyin 0.55 + PyYAML 6.0.3）。
+
+> 同一台机器上还有 `hydra-core` / `modelscope` 依赖 omegaconf，所以 antlr4 的版本不能随手降回 4.7.2。
+
 ## 一、排序（`paixu`）
 
 ```bash
